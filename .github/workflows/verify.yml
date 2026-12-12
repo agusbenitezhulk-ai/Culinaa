@@ -1,0 +1,26 @@
+name: Verificación (lint, build, pruebas)
+
+on:
+  push:
+    branches: [feat/stable-persistence]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - name: Diferencia del lockfile
+        run: git diff bun.lock || true
+      - run: npm run lint
+      - run: npm run build
