@@ -50,12 +50,12 @@ function ProfileSetupScreen({ selectedProfile, onSelect, onComplete }: {
 import { FormEvent, useEffect, useState } from 'react';
 import App from '../App';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { pushCulinaState, restoreAndMergeCulinaState } from '../lib/cloudSync';
+import { pushCulinaState, readCulinaLocalSnapshot, restoreAndMergeCulinaState } from '../lib/cloudSync';
 import { KITCHEN_PROFILES } from '../data/kitchenCatalogData';
 import { KitchenProfilePreference } from '../types/kitchen';
 import { changeKitchenProfilePreference, createDefaultKitchenState, saveKitchenState } from '../utils/kitchenStorage';
 
-type AuthMode = 'login' | 'signup' | 'reset';
+type AuthMode = 'login' | 'signup' | 'reset' | 'recovery';
 
 export function AuthGate() {
   const [session, setSession] = useState<any>(null);
@@ -88,8 +88,13 @@ export function AuthGate() {
       setCheckingSession(false);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
+      if (event === 'PASSWORD_RECOVERY') {
+        setMode('recovery');
+        setPassword('');
+        setMessage('Ingresá tu nueva contraseña para recuperar el acceso.');
+      }
       setError('');
     });
 
@@ -266,8 +271,14 @@ export function AuthGate() {
           password,
         });
         if (authError) throw authError;
+      } else if (mode === 'recovery') {
+        const { error: authError } = await supabase.auth.updateUser({ password });
+        if (authError) throw authError;
+        setPassword('');
+        setMode('login');
+        setMessage('Contraseña actualizada. Ya podés iniciar sesión con la nueva contraseña.');
       } else {
-        const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined;
+        const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/` : undefined;
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
           redirectTo,
         });
@@ -370,7 +381,7 @@ export function AuthGate() {
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--culina-accent-gold)]">Academia culinaria</p>
             <h1 className="mt-2 text-3xl font-bold">Culina</h1>
             <p className="mt-2 text-sm text-[var(--culina-text-secondary)]">
-              {mode === 'signup' ? 'Creá tu cuenta y prepará tu espacio personal.' : mode === 'reset' ? 'Recuperá el acceso a tu cuenta.' : 'Ingresá para acceder a tu cuenta.'}
+              {mode === 'signup' ? 'Creá tu cuenta y prepará tu espacio personal.' : mode === 'reset' ? 'Recuperá el acceso a tu cuenta.' : mode === 'recovery' ? 'Elegí una contraseña nueva para tu cuenta.' : 'Ingresá para acceder a tu cuenta.'}
             </p>
           </div>
 
@@ -388,7 +399,7 @@ export function AuthGate() {
             {mode !== 'reset' && (
               <label className="block text-sm font-medium">
                 Contraseña
-                <input type="password" required minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} className="mt-1 w-full rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--culina-accent-primary)]" placeholder="Mínimo 6 caracteres" />
+                <input type="password" required minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} className="mt-1 w-full rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--culina-accent-primary)]" placeholder="Mínimo 6 caracteres" />
               </label>
             )}
 
@@ -396,7 +407,7 @@ export function AuthGate() {
             {message && <p role="status" className="rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-700">{message}</p>}
 
             <button disabled={busy} className="w-full rounded-xl bg-[var(--culina-accent-primary)] px-4 py-3 font-semibold text-white disabled:opacity-60">
-              {busy ? 'Un momento…' : mode === 'signup' ? 'Crear cuenta' : mode === 'reset' ? 'Enviar instrucciones' : 'Iniciar sesión'}
+              {busy ? 'Un momento…' : mode === 'signup' ? 'Crear cuenta' : mode === 'reset' ? 'Enviar instrucciones' : mode === 'recovery' ? 'Guardar nueva contraseña' : 'Iniciar sesión'}
             </button>
           </form>
 
@@ -411,12 +422,24 @@ export function AuthGate() {
             <button type="button" disabled={busy} onClick={() => {
               const owner = localStorage.getItem('culina_cloud_owner_v1');
               if (owner) {
+                const snapshot = readCulinaLocalSnapshot();
+                localStorage.setItem(`culina_account_backup_v1:${owner}`, JSON.stringify(snapshot));
                 const privateKeys: string[] = [];
                 for (let index = 0; index < localStorage.length; index += 1) {
                   const key = localStorage.key(index);
-                  if (key?.startsWith('culina_') && key !== 'culina_community_channels_v1') privateKeys.push(key);
+                  if (key?.startsWith('culina_') && key !== 'culina_cloud_owner_v1' &&
+                    key !== 'culina_guest_snapshot_v1' && !key.startsWith('culina_account_backup_v1:')) privateKeys.push(key);
                 }
                 privateKeys.forEach((key) => localStorage.removeItem(key));
+                localStorage.removeItem('culina_cloud_owner_v1');
+                try {
+                  const guestSnapshot = JSON.parse(localStorage.getItem('culina_guest_snapshot_v1') || '{}') as Record<string, string>;
+                  for (const [key, value] of Object.entries(guestSnapshot)) {
+                    if (key.startsWith('culina_') && typeof value === 'string') localStorage.setItem(key, value);
+                  }
+                } catch {
+                  localStorage.removeItem('culina_guest_snapshot_v1');
+                }
               }
               setSession({ user: { isGuest: true } });
             }} className="rounded-xl border border-[var(--culina-border)] px-4 py-3 text-[var(--culina-text-secondary)] disabled:opacity-60">Continuar sin cuenta por ahora</button>
