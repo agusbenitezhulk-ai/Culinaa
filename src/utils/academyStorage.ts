@@ -1,3 +1,4 @@
+import { personalStorage } from '../lib/sync/personalStorage';
 import { BOOKS, RECIPES } from '../data/culinaData';
 import {
   COLLECTIBLE_BADGES,
@@ -147,7 +148,7 @@ export function createDefaultAcademyState(initialPassedRecipeIds: string[] = [])
 
 export function loadAcademyState(initialPassedRecipeIds: string[] = []): AcademyState {
   try {
-    const raw = localStorage.getItem(ACADEMY_STATE_KEY);
+    const raw = personalStorage.getItem(ACADEMY_STATE_KEY);
     if (!raw) return createDefaultAcademyState(initialPassedRecipeIds);
     const parsed = JSON.parse(raw) as Partial<AcademyState>;
     const defaults = createDefaultAcademyState(initialPassedRecipeIds);
@@ -214,7 +215,7 @@ export function loadAcademyState(initialPassedRecipeIds: string[] = []): Academy
 
 export function saveAcademyState(state: AcademyState): void {
   try {
-    localStorage.setItem(ACADEMY_STATE_KEY, JSON.stringify(state));
+    personalStorage.setItem(ACADEMY_STATE_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage quota restrictions
   }

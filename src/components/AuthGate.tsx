@@ -1,3 +1,102 @@
+import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import App from '../App';
+import { KITCHEN_PROFILES } from '../data/kitchenCatalogData';
+import {
+  AUTH_STORAGE_KEY,
+  authLinkError,
+  isSupabaseConfigured,
+  openedFromRecoveryLink,
+  supabase,
+} from '../lib/supabase';
+import { hasMeaningfulData, moveGuestData, SyncEngine, SyncStatus } from '../lib/sync/engine';
+import { onPersonalWrite, personalStorage, scopedKey, setStorageOwner } from '../lib/sync/personalStorage';
+import { LOCAL_ONLY_KEYS, SYNC_SPECS } from '../lib/sync/registry';
+import { createScheduler } from '../lib/sync/scheduler';
+import { createSupabaseRemote } from '../lib/sync/supabaseRemote';
+import { KitchenProfilePreference } from '../types/kitchen';
+import { changeKitchenProfilePreference, loadKitchenState, saveKitchenState } from '../utils/kitchenStorage';
+import { createDefaultProgress, loadProgress, saveProgress } from '../utils/storage';
+import { applyThemeToDocument, loadThemePreferences } from '../utils/themeStorage';
+import { AccountContext, AccountInfo } from './account/AccountContext';
+
+type AuthMode = 'login' | 'signup' | 'reset';
+
+interface AuthUser {
+  id: string;
+  email: string | null;
+  displayName: string | null;
+}
+
+type View =
+  | { phase: 'loading' }
+  | { phase: 'access' }
+  | { phase: 'error'; message: string }
+  | { phase: 'migrate' }
+  | { phase: 'app'; userId: string | null };
+
+const GUEST_KEY = 'culina_auth_mode_v1';
+const WELCOME_KEY = 'culina_welcome_seen_v1';
+const KITCHEN_KEY = 'culina_kitchen_3d_v1';
+const LEGACY_OWNER_KEY = 'culina_cloud_owner_v1';
+const DATA_KEYS = [...SYNC_SPECS.map((s) => s.storageKey), ...LOCAL_ONLY_KEYS];
+const migrationDeclinedKey = (userId: string) => `culina_migration_declined_v1:${userId}`;
+
+// Una versión previa guardaba los datos de la cuenta en las claves de invitado.
+const legacyOwner = localStorage.getItem(LEGACY_OWNER_KEY);
+if (legacyOwner) {
+  moveGuestData(DATA_KEYS, localStorage, legacyOwner);
+  localStorage.removeItem(LEGACY_OWNER_KEY);
+}
+
+function toAuthUser(user: any): AuthUser {
+  return {
+    id: user.id,
+    email: user.email ?? null,
+    displayName: user.user_metadata?.display_name ?? null,
+  };
+}
+
+/** Sesión guardada en el dispositivo: permite entrar sin conexión. */
+function storedUser(): AuthUser | null {
+  try {
+    const session = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
+    return session?.user?.id ? toAuthUser(session.user) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Evita que una red lenta deje la app esperando para siempre. */
+function withTimeout<T>(promise: Promise<T>, ms = 10_000): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error('Tiempo de espera agotado')), ms);
+    promise.then(resolve, reject).finally(() => window.clearTimeout(timer));
+  });
+}
+
+const nextTick = () => new Promise((resolve) => window.setTimeout(resolve, 0));
+
+function createEngine(userId: string): SyncEngine {
+  const remote = createSupabaseRemote(supabase!);
+  return new SyncEngine(
+    userId,
+    {
+      fetchAll: (id) =>
+        navigator.onLine ? withTimeout(remote.fetchAll(id)) : Promise.reject(new Error('Sin conexión')),
+      write: (...args) => withTimeout(remote.write(...args)),
+    },
+    SYNC_SPECS,
+    localStorage
+  );
+}
+
+function authErrorText(caught: unknown): string {
+  const text = caught instanceof Error ? caught.message : '';
+  if (/invalid login credentials/i.test(text)) return 'El correo o la contraseña no son correctos.';
+  if (/already registered/i.test(text)) return 'Ya existe una cuenta con ese correo.';
+  if (/fetch|network/i.test(text)) return 'No hay conexión con el servidor. Probá de nuevo más tarde.';
+  return text || 'No se pudo completar la operación.';
+}
 
 function LoadingScreen() {
   return <div className="min-h-screen grid place-items-center bg-[var(--culina-bg-canvas)] text-[var(--culina-text-primary)]">Preparando tu espacio de Culina…</div>;
@@ -47,225 +146,231 @@ function ProfileSetupScreen({ selectedProfile, onSelect, onComplete }: {
   </main>;
 }
 
-import { FormEvent, useEffect, useState } from 'react';
-import App from '../App';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import {
-  clearLocalAccountData,
-  pushCulinaState,
-  readCulinaLocalSnapshot,
-  restoreAndMergeCulinaState,
-  restoreGuestCommunity,
-} from '../lib/cloudSync';
-import { KITCHEN_PROFILES } from '../data/kitchenCatalogData';
-import { KitchenProfilePreference } from '../types/kitchen';
-import { changeKitchenProfilePreference, createDefaultKitchenState, saveKitchenState } from '../utils/kitchenStorage';
-
-type AuthMode = 'login' | 'signup' | 'reset' | 'recovery';
-
 export function AuthGate() {
-  const [session, setSession] = useState<any>(null);
-  const [checkingSession, setCheckingSession] = useState(Boolean(supabase));
-  const [cloudReadyUser, setCloudReadyUser] = useState<string | null>(null);
-  const [restoreAttempt, setRestoreAttempt] = useState(0);
-  const [mode, setMode] = useState<AuthMode>('login');
-  const [welcomeStarted, setWelcomeStarted] = useState(false);
-  const [onboardingChecked, setOnboardingChecked] = useState(false);
+  const [authUser, setAuthUser] = useState<AuthUser | null | undefined>(
+    supabase ? undefined : null
+  );
+  const [guest, setGuest] = useState(() => localStorage.getItem(GUEST_KEY) === 'guest');
+  const [welcomeSeen, setWelcomeSeen] = useState(() => localStorage.getItem(WELCOME_KEY) === '1');
+  const [recovering, setRecovering] = useState(openedFromRecoveryLink);
+  const [view, setView] = useState<View>({ phase: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const [generation, setGeneration] = useState(0);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('synced');
+  const [remoteChanges, setRemoteChanges] = useState(false);
   const [needsProfileSetup, setNeedsProfileSetup] = useState(false);
   const [selectedProfile, setSelectedProfile] = useState<KitchenProfilePreference>('hogar');
+  const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(authLinkError ?? '');
+
+  const engineRef = useRef<SyncEngine | null>(null);
+  const schedulerRef = useRef<ReturnType<typeof createScheduler> | null>(null);
+  const remoteEmptyRef = useRef(false);
+
+  const userId = authUser?.id;
 
   useEffect(() => {
-    if (!supabase) {
-      setCheckingSession(false);
-      return;
-    }
-
-    let mounted = true;
-    supabase.auth.getSession().then(({ data, error: sessionError }) => {
-      if (!mounted) return;
-      if (sessionError) setError(sessionError.message);
-      setSession(data.session);
-      setCheckingSession(false);
-    });
-
-    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      setSession(nextSession);
-      if (event === 'PASSWORD_RECOVERY') {
-        setMode('recovery');
-        setPassword('');
-        setMessage('Ingresá tu nueva contraseña para recuperar el acceso.');
+    if (!supabase) return;
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true);
+      if (session) {
+        const next = toAuthUser(session.user);
+        setAuthUser((prev) => (prev?.id === next.id ? prev : next));
+      } else if (event === 'SIGNED_OUT') {
+        setAuthUser(null);
+      } else if (event === 'INITIAL_SESSION') {
+        // Sin red no se puede renovar el token, pero la sesión sigue guardada.
+        setAuthUser(storedUser());
       }
-      setError('');
     });
-
-    return () => {
-      mounted = false;
-      listener.subscription.unsubscribe();
-    };
+    if (!navigator.onLine && storedUser()) setAuthUser(storedUser());
+    return () => listener.subscription.unsubscribe();
   }, []);
 
-  useEffect(() => {
-    const ready = !supabase || Boolean(session?.user?.isGuest) ||
-      Boolean(session?.user?.id && cloudReadyUser === session.user.id);
-    if (!ready) return;
-    setNeedsProfileSetup(!localStorage.getItem('culina_kitchen_3d_v1'));
-    setOnboardingChecked(true);
-  }, [session, cloudReadyUser]);
+  const stopSync = useCallback(() => {
+    onPersonalWrite(null);
+    schedulerRef.current?.stop();
+    schedulerRef.current = null;
+  }, []);
 
-  async function completeProfileSetup() {
-    const current = (() => {
-      try {
-        const raw = localStorage.getItem('culina_kitchen_3d_v1');
-        return raw ? JSON.parse(raw) : createDefaultKitchenState();
-      } catch {
-        return createDefaultKitchenState();
-      }
-    })();
-    const next = changeKitchenProfilePreference(current, selectedProfile);
-    saveKitchenState(next);
-    setNeedsProfileSetup(false);
-    if (supabase && authenticatedUserId && !isGuestSession) {
-      try {
-        await pushCulinaState(supabase, authenticatedUserId);
-      } catch (syncError) {
-        console.error('[Culina onboarding sync]', syncError);
-        setError('Tu perfil quedó guardado en este dispositivo. La sincronización se reintentará al próximo cambio.');
+  /** Monta la app para la cuenta ya descargada y arranca la sincronización. */
+  const openAccount = useCallback((user: AuthUser, engine: SyncEngine) => {
+    setStorageOwner(user.id);
+    const isNew = remoteEmptyRef.current;
+    if (isNew && user.displayName) {
+      const progress = personalStorage.getItem('culina_user_progress_v1') ? loadProgress() : createDefaultProgress();
+      if (progress.userName === createDefaultProgress().userName) {
+        saveProgress({ ...progress, userName: user.displayName });
       }
     }
-  }
+    applyThemeToDocument(loadThemePreferences());
+    const scheduler = createScheduler(engine, (status, changes) => {
+      setSyncStatus(status);
+      setRemoteChanges(changes);
+    });
+    schedulerRef.current = scheduler;
+    onPersonalWrite(() => scheduler.changed());
+    setNeedsProfileSetup(isNew && !personalStorage.getItem(KITCHEN_KEY));
+    setGeneration((value) => value + 1);
+    setView({ phase: 'app', userId: user.id });
+    void scheduler.flush();
+  }, []);
 
-  const authenticatedUserId = session?.user?.id as string | undefined;
-  const isGuestSession = Boolean(session?.user?.isGuest);
-
-  // Restore the account snapshot before mounting App, then keep its local-first
-  // storage synchronized in the background. The community channel cache stays local.
+  // Único lugar que cambia de dueño del almacenamiento, siempre con la app desmontada.
   useEffect(() => {
-    const client = supabase;
-    if (!client || !authenticatedUserId || isGuestSession) return;
+    if (authUser === undefined) return;
+    let cancelled = false;
+    stopSync();
+    setView({ phase: 'loading' });
+    setRemoteChanges(false);
 
-    let disposed = false;
-    let debounceTimer: number | undefined;
-    let syncing = false;
-    let syncRequested = false;
-    let storagePatched = false;
+    void (async () => {
+      await nextTick();
+      if (cancelled) return;
 
-    const runSync = async () => {
-      if (disposed) return;
-      if (syncing) {
-        syncRequested = true;
+      if (authUser && !recovering) {
+        const engine = createEngine(authUser.id);
+        engineRef.current = engine;
+        remoteEmptyRef.current = false;
+        try {
+          remoteEmptyRef.current = (await engine.hydrate()).remoteEmpty;
+        } catch (caught) {
+          console.warn('Culina: no se pudo descargar la cuenta', caught);
+          // Sin copia local no se muestra nada: un estado vacío no debe subirse.
+          if (!engine.isHydrated()) {
+            if (!cancelled) {
+              setView({
+                phase: 'error',
+                message: 'No pudimos descargar los datos de esta cuenta. Revisá la conexión y volvé a intentar.',
+              });
+            }
+            return;
+          }
+        }
+        if (cancelled) return;
+        if (
+          remoteEmptyRef.current &&
+          !localStorage.getItem(migrationDeclinedKey(authUser.id)) &&
+          hasMeaningfulData(SYNC_SPECS, localStorage, null)
+        ) {
+          setView({ phase: 'migrate' });
+          return;
+        }
+        openAccount(authUser, engine);
         return;
       }
 
-      syncing = true;
-      try {
-        do {
-          syncRequested = false;
-          await pushCulinaState(client, authenticatedUserId);
-        } while (syncRequested && !disposed);
-      } catch (syncError) {
-        if (!disposed) {
-          setError('No se pudo sincronizar el último cambio. Tus avances locales siguen guardados y volveremos a intentar al próximo cambio.');
-          console.error('[Culina cloud sync]', syncError);
-        }
-      } finally {
-        syncing = false;
+      engineRef.current = null;
+      setStorageOwner(null);
+      applyThemeToDocument(loadThemePreferences());
+      if (!authUser && guest) {
+        setNeedsProfileSetup(!personalStorage.getItem(KITCHEN_KEY));
+        setGeneration((value) => value + 1);
+        setView({ phase: 'app', userId: null });
+      } else {
+        setView({ phase: 'access' });
       }
-    };
-
-    const scheduleSync = () => {
-      if (disposed || !storagePatched) return;
-      if (debounceTimer !== undefined) window.clearTimeout(debounceTimer);
-      debounceTimer = window.setTimeout(() => {
-        void runSync();
-      }, 1200);
-    };
-
-    const originalSetItem = Storage.prototype.setItem;
-    const originalRemoveItem = Storage.prototype.removeItem;
-
-    const installStorageSync = () => {
-      if (storagePatched) return;
-      storagePatched = true;
-
-      Storage.prototype.setItem = function (key: string, value: string) {
-        originalSetItem.call(this, key, value);
-        if (
-          this === window.localStorage &&
-          key.startsWith('culina_') &&
-          key !== 'culina_guest_snapshot_v1' && !key.startsWith('culina_account_backup_v1:')
-        ) scheduleSync();
-      };
-
-      Storage.prototype.removeItem = function (key: string) {
-        originalRemoveItem.call(this, key);
-        if (
-          this === window.localStorage &&
-          key.startsWith('culina_') &&
-          key !== 'culina_guest_snapshot_v1' && !key.startsWith('culina_account_backup_v1:')
-        ) scheduleSync();
-      };
-
-    };
-
-    const handleOnline = () => scheduleSync();
-
-    const handleOtherTabStorage = (event: StorageEvent) => {
-      if (
-        event.storageArea === window.localStorage &&
-        (!event.key || (event.key.startsWith('culina_') && event.key !== 'culina_guest_snapshot_v1' && !event.key.startsWith('culina_account_backup_v1:')))
-      ) scheduleSync();
-    };
-
-    const initializeCloudState = async () => {
-      let restoreSucceeded = false;
-      try {
-        await restoreAndMergeCulinaState(client, authenticatedUserId);
-        if (disposed) return;
-        restoreSucceeded = true;
-        installStorageSync();
-        window.addEventListener('storage', handleOtherTabStorage);
-      } catch (syncError) {
-        if (!disposed) {
-          const localOwner = localStorage.getItem('culina_cloud_owner_v1');
-          const hasLocalData = Object.keys(readCulinaLocalSnapshot()).length > 0;
-          if (localOwner === authenticatedUserId && hasLocalData) {
-            // A previously verified session may continue from its own local
-            // cache while offline. Never use this fallback for another account
-            // or for an unclaimed browser cache.
-            restoreSucceeded = true;
-            installStorageSync();
-            window.addEventListener('storage', handleOtherTabStorage);
-            window.addEventListener('online', handleOnline);
-            setError('Sin conexión con la nube. Estás usando los datos guardados de esta cuenta en este dispositivo; se sincronizarán al recuperar internet.');
-          } else {
-            setError('No pudimos recuperar los datos de esta cuenta. Para proteger la privacidad, Culina no mostrará datos locales hasta completar la sincronización. Revisá la conexión y volvé a intentar.');
-          }
-          console.error('[Culina cloud restore]', syncError);
-        }
-      } finally {
-        if (!disposed && restoreSucceeded) setCloudReadyUser(authenticatedUserId);
-      }
-    };
-
-    void initializeCloudState();
+    })();
 
     return () => {
-      disposed = true;
-      if (debounceTimer !== undefined) window.clearTimeout(debounceTimer);
-      window.removeEventListener('storage', handleOtherTabStorage);
-      window.removeEventListener('online', handleOnline);
-      if (storagePatched) {
-        Storage.prototype.setItem = originalSetItem;
-        Storage.prototype.removeItem = originalRemoveItem;
-      }
+      cancelled = true;
     };
-  }, [authenticatedUserId, isGuestSession, restoreAttempt]);
+  }, [userId, authUser === undefined, guest, recovering, attempt, openAccount, stopSync]);
+
+  useEffect(() => stopSync, [stopSync]);
+
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') void schedulerRef.current?.refresh();
+      else void schedulerRef.current?.flush();
+    };
+    const offline = () => schedulerRef.current && setSyncStatus('offline');
+    window.addEventListener('online', refresh);
+    window.addEventListener('offline', offline);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.removeEventListener('online', refresh);
+      window.removeEventListener('offline', offline);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+
+  function chooseGuest() {
+    localStorage.setItem(GUEST_KEY, 'guest');
+    setError('');
+    setGuest(true);
+  }
+
+  function openAccess() {
+    localStorage.removeItem(GUEST_KEY);
+    setGuest(false);
+  }
+
+  function resolveMigration(accept: boolean) {
+    const engine = engineRef.current;
+    if (!authUser || !engine) return;
+    try {
+      if (accept) moveGuestData(DATA_KEYS, localStorage, authUser.id);
+      else localStorage.setItem(migrationDeclinedKey(authUser.id), '1');
+    } catch {
+      setView({
+        phase: 'error',
+        message: 'No se pudo copiar el progreso: el almacenamiento del navegador está lleno. Tu progreso de invitado sigue intacto.',
+      });
+      return;
+    }
+    openAccount(authUser, engine);
+  }
+
+  /** Trae los cambios de otro dispositivo. Desmonta la app para no pisarlos. */
+  async function applyRemoteChanges() {
+    const engine = engineRef.current;
+    if (!authUser || !engine) return;
+    stopSync();
+    setView({ phase: 'loading' });
+    await nextTick();
+    try {
+      await engine.hydrate();
+    } catch (caught) {
+      console.warn('Culina: no se pudieron traer los cambios', caught);
+    }
+    remoteEmptyRef.current = false;
+    setRemoteChanges(false);
+    openAccount(authUser, engine);
+  }
+
+  async function signOut() {
+    if (!supabase) return;
+    const engine = engineRef.current;
+    const scheduler = schedulerRef.current;
+    onPersonalWrite(null);
+    setView({ phase: 'loading' });
+    await nextTick();
+    try {
+      if (scheduler) await withTimeout(scheduler.flush(), 8000);
+    } catch {
+      // Lo pendiente queda guardado en el espacio privado de la cuenta.
+    }
+    stopSync();
+    engine?.purgeIfClean();
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    localStorage.removeItem(GUEST_KEY);
+    setStorageOwner(null);
+    setPassword('');
+    setMode('login');
+    setMessage('');
+    setError('');
+    setGuest(false);
+    setRecovering(false);
+    setAuthUser(null);
+    setAttempt((value) => value + 1);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -273,217 +378,172 @@ export function AuthGate() {
     setBusy(true);
     setError('');
     setMessage('');
-
+    const redirectTo = `${window.location.origin}/`;
     try {
-      if (mode === 'signup') {
+      if (recovering) {
+        const { error: authError } = await supabase.auth.updateUser({ password });
+        if (authError) throw authError;
+        setPassword('');
+        setRecovering(false);
+      } else if (mode === 'signup') {
         const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { display_name: displayName.trim() || 'Chef' } },
+          options: { data: { display_name: displayName.trim() || 'Chef' }, emailRedirectTo: redirectTo },
         });
         if (authError) throw authError;
         if (!data.session) {
           setMessage('Cuenta creada. Revisá tu correo para confirmar la dirección antes de iniciar sesión.');
-        } else {
-          setMessage('¡Cuenta creada correctamente!');
         }
       } else if (mode === 'login') {
-        const { error: authError } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
-        if (authError) throw authError;
-      } else if (mode === 'recovery') {
-        const { error: authError } = await supabase.auth.updateUser({ password });
+        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (authError) throw authError;
         setPassword('');
-        setMode('login');
-        setMessage('Contraseña actualizada. Ya podés iniciar sesión con la nueva contraseña.');
       } else {
-        const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/` : undefined;
-        const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo,
-        });
+        const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
         if (authError) throw authError;
         setMessage('Si existe una cuenta con ese correo, recibirás instrucciones para restablecer la contraseña.');
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'No se pudo completar la operación.');
+      setError(authErrorText(caught));
     } finally {
       setBusy(false);
     }
   }
 
-  async function handleSignOut() {
-    if (!supabase || !authenticatedUserId) return;
-    setBusy(true);
-    setError('');
-    try {
-      await pushCulinaState(supabase, authenticatedUserId);
-      const { error: signOutError } = await supabase.auth.signOut();
-      if (signOutError) throw signOutError;
-      clearLocalAccountData(authenticatedUserId);
-      localStorage.removeItem('culina_cloud_owner_v1');
-      restoreGuestCommunity();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'No se pudo cerrar la sesión de forma segura.');
-    } finally {
-      setBusy(false);
-    }
+  function completeProfileSetup() {
+    saveKitchenState(changeKitchenProfilePreference(loadKitchenState(), selectedProfile));
+    setNeedsProfileSetup(false);
   }
 
-  async function handleExitAfterRestoreFailure() {
-    if (!supabase || !authenticatedUserId) return;
-    setBusy(true);
-    const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) {
-      setError(signOutError.message);
-      setBusy(false);
-      return;
-    }
+  const card = 'w-full max-w-md rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-surface)] p-6 shadow-xl';
+  const screen = 'min-h-screen grid place-items-center bg-[var(--culina-bg-canvas)] px-4 py-8 text-[var(--culina-text-primary)]';
+  const primary = 'w-full rounded-xl bg-[var(--culina-accent-primary)] px-4 py-3 font-semibold text-white disabled:opacity-60';
+  const secondary = 'w-full rounded-xl border border-[var(--culina-border)] px-4 py-3 text-[var(--culina-text-secondary)]';
+  const field = 'mt-1 w-full rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--culina-accent-primary)]';
 
-    const previousOwner = localStorage.getItem('culina_cloud_owner_v1');
-    if (previousOwner && previousOwner !== authenticatedUserId) {
-      // Preserve the previous account's local cache before isolating it.
-      localStorage.setItem(
-        `culina_account_backup_v1:${previousOwner}`,
-        JSON.stringify(readCulinaLocalSnapshot())
-      );
-      clearLocalAccountData(previousOwner);
-      localStorage.removeItem('culina_cloud_owner_v1');
-      restoreGuestCommunity();
-    }
-    // With no previous owner, local data is unclaimed guest progress. Keep it
-    // unclaimed rather than assigning it to an account whose cloud restore failed.
-    setBusy(false);
-  }
+  if (view.phase === 'loading') return <LoadingScreen />;
 
-  if (checkingSession) {
-    return <div className="min-h-screen grid place-items-center bg-[var(--culina-bg-canvas)] text-[var(--culina-text-primary)]">Cargando tu cuenta de Culina…</div>;
-  }
-
-  if (!isSupabaseConfigured || !supabase) {
-    if (!welcomeStarted) return <WelcomeScreen onContinue={() => setWelcomeStarted(true)} />;
-    if (!session) return <AccessScreen onGuest={() => setSession({ user: { isGuest: true } })} />;
-    if (!onboardingChecked) return <LoadingScreen />;
-    if (needsProfileSetup) return <ProfileSetupScreen selectedProfile={selectedProfile} onSelect={setSelectedProfile} onComplete={completeProfileSetup} />;
-    return <><div className="fixed z-50 bottom-3 left-3 right-3 mx-auto max-w-xl rounded-xl border border-amber-500/40 bg-[var(--culina-bg-surface)] p-3 text-sm text-[var(--culina-text-primary)] shadow-lg"><strong>Modo local:</strong> tus avances se guardan en este dispositivo.</div><App /></>;
-  }
-
-  if (authenticatedUserId && !isGuestSession && cloudReadyUser !== authenticatedUserId) {
+  if (view.phase === 'error') {
     return (
-      <div className="min-h-screen grid place-items-center bg-[var(--culina-bg-canvas)] px-6 text-center text-[var(--culina-text-primary)]">
-        <div className="w-full max-w-md">
-          <p className="text-lg font-semibold">{error ? 'No pudimos recuperar tu espacio' : 'Preparando tu espacio de Culina…'}</p>
-          <p className="mt-2 text-sm text-[var(--culina-text-secondary)]">{error || 'Estamos recuperando tus avances de forma segura.'}</p>
-          {error && (
-            <button type="button" onClick={() => { setError(''); setRestoreAttempt((value) => value + 1); }} className="mt-5 rounded-xl bg-[var(--culina-accent-primary)] px-5 py-3 font-semibold text-white">
-              Volver a intentar
-            </button>
-          )}
-          {error && (
-            <button type="button" disabled={busy} onClick={handleExitAfterRestoreFailure} className="mt-4 block w-full text-sm font-semibold text-[var(--culina-text-secondary)] disabled:opacity-60">
-              Salir sin sincronizar
-            </button>
-          )}
-        </div>
-      </div>
+      <main className={screen}>
+        <section className={`${card} space-y-4 text-center`}>
+          <p role="alert">{view.message}</p>
+          <button type="button" className={primary} onClick={() => setAttempt((value) => value + 1)}>Volver a intentar</button>
+          <button type="button" className={secondary} onClick={signOut}>Cerrar sesión</button>
+        </section>
+      </main>
     );
   }
 
-  if (!session) {
-    if (!welcomeStarted) return <WelcomeScreen onContinue={() => setWelcomeStarted(true)} />;
+  if (view.phase === 'migrate') {
     return (
-      <main className="min-h-screen grid place-items-center bg-[var(--culina-bg-canvas)] px-4 py-8 text-[var(--culina-text-primary)]">
-        <section className="w-full max-w-md rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-surface)] p-6 shadow-xl">
+      <main className={screen}>
+        <section className={`${card} space-y-4 text-center`}>
+          <h1 className="text-2xl font-bold">¿Traer tu progreso de invitado?</h1>
+          <p className="text-sm text-[var(--culina-text-secondary)]">
+            En este dispositivo hay avances sin cuenta. Podés pasarlos a {authUser?.email}.
+          </p>
+          <button type="button" className={primary} onClick={() => resolveMigration(true)}>Sí, traer mi progreso</button>
+          <button type="button" className={secondary} onClick={() => resolveMigration(false)}>No, empezar de cero</button>
+        </section>
+      </main>
+    );
+  }
+
+  if (!welcomeSeen && !recovering && !authUser && !guest) {
+    return (
+      <WelcomeScreen
+        onContinue={() => {
+          localStorage.setItem(WELCOME_KEY, '1');
+          setWelcomeSeen(true);
+        }}
+      />
+    );
+  }
+
+  if (view.phase === 'access') {
+    if (!isSupabaseConfigured) return <AccessScreen onGuest={chooseGuest} />;
+    const newPassword = recovering && Boolean(authUser);
+    return (
+      <main className={screen}>
+        <section className={card}>
           <div className="mb-6 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--culina-accent-gold)]">Academia culinaria</p>
             <h1 className="mt-2 text-3xl font-bold">Culina</h1>
             <p className="mt-2 text-sm text-[var(--culina-text-secondary)]">
-              {mode === 'signup' ? 'Creá tu cuenta y prepará tu espacio personal.' : mode === 'reset' ? 'Recuperá el acceso a tu cuenta.' : mode === 'recovery' ? 'Elegí una contraseña nueva para tu cuenta.' : 'Ingresá para acceder a tu cuenta.'}
+              {newPassword ? 'Elegí tu nueva contraseña.' : mode === 'signup' ? 'Creá tu cuenta y prepará tu espacio personal.' : mode === 'reset' ? 'Recuperá el acceso a tu cuenta.' : 'Ingresá para acceder a tu cuenta.'}
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === 'signup' && (
+            {!newPassword && mode === 'signup' && (
               <label className="block text-sm font-medium">
                 Nombre de chef
-                <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} autoComplete="nickname" className="mt-1 w-full rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--culina-accent-primary)]" placeholder="Cómo querés que te llamemos" />
+                <input value={displayName} maxLength={28} onChange={(event) => setDisplayName(event.target.value)} autoComplete="nickname" className={field} placeholder="Cómo querés que te llamemos" />
               </label>
             )}
-            {mode !== 'recovery' && (
+            {!newPassword && (
               <label className="block text-sm font-medium">
                 Correo electrónico
-                <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" className="mt-1 w-full rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--culina-accent-primary)]" placeholder="tu@correo.com" />
+                <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" className={field} placeholder="tu@correo.com" />
               </label>
             )}
-            {mode !== 'reset' && (
+            {(newPassword || mode !== 'reset') && (
               <label className="block text-sm font-medium">
-                Contraseña
-                <input type="password" required minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} className="mt-1 w-full rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--culina-accent-primary)]" placeholder="Mínimo 6 caracteres" />
+                {newPassword ? 'Nueva contraseña' : 'Contraseña'}
+                <input type="password" required minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={newPassword || mode === 'signup' ? 'new-password' : 'current-password'} className={field} placeholder="Mínimo 6 caracteres" />
               </label>
             )}
 
             {error && <p role="alert" className="rounded-xl bg-red-500/10 p-3 text-sm text-red-600">{error}</p>}
             {message && <p role="status" className="rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-700">{message}</p>}
 
-            <button disabled={busy} className="w-full rounded-xl bg-[var(--culina-accent-primary)] px-4 py-3 font-semibold text-white disabled:opacity-60">
-              {busy ? 'Un momento…' : mode === 'signup' ? 'Crear cuenta' : mode === 'reset' ? 'Enviar instrucciones' : mode === 'recovery' ? 'Guardar nueva contraseña' : 'Iniciar sesión'}
+            <button disabled={busy} className={primary}>
+              {busy ? 'Un momento…' : newPassword ? 'Guardar contraseña' : mode === 'signup' ? 'Crear cuenta' : mode === 'reset' ? 'Enviar instrucciones' : 'Iniciar sesión'}
             </button>
           </form>
 
-          <div className="mt-5 flex flex-col gap-3 text-center text-sm">
-            {mode === 'login' && (
-              <>
-                <button type="button" onClick={() => { setMode('signup'); setError(''); setMessage(''); }} className="font-semibold text-[var(--culina-accent-primary)]">Crear una cuenta</button>
-                <button type="button" onClick={() => { setMode('reset'); setError(''); setMessage(''); }} className="text-[var(--culina-text-secondary)]">Olvidé mi contraseña</button>
-              </>
-            )}
-            {mode !== 'login' && <button type="button" onClick={() => { setMode('login'); setError(''); setMessage(''); }} className="font-semibold text-[var(--culina-accent-primary)]">Volver a iniciar sesión</button>}
-            <button type="button" disabled={busy} onClick={() => {
-              const owner = localStorage.getItem('culina_cloud_owner_v1');
-              if (owner) {
-                const snapshot = readCulinaLocalSnapshot();
-                localStorage.setItem(`culina_account_backup_v1:${owner}`, JSON.stringify(snapshot));
-                clearLocalAccountData(owner);
-                localStorage.removeItem('culina_cloud_owner_v1');
-                restoreGuestCommunity();
-                try {
-                  const guestSnapshot = JSON.parse(localStorage.getItem('culina_guest_snapshot_v1') || '{}') as Record<string, string>;
-                  for (const [key, value] of Object.entries(guestSnapshot)) {
-                    if (key.startsWith('culina_') && typeof value === 'string') localStorage.setItem(key, value);
-                  }
-                } catch {
-                  localStorage.removeItem('culina_guest_snapshot_v1');
-                }
-              }
-              setSession({ user: { isGuest: true } });
-            }} className="rounded-xl border border-[var(--culina-border)] px-4 py-3 text-[var(--culina-text-secondary)] disabled:opacity-60">Continuar sin cuenta por ahora</button>
-          </div>
-          <p className="mt-5 text-center text-xs text-[var(--culina-text-muted)]">Podés continuar como invitado. Tus datos locales no se borran.</p>
+          {!newPassword && (
+            <div className="mt-5 flex flex-col gap-3 text-center text-sm">
+              {mode === 'login' && (
+                <>
+                  <button type="button" onClick={() => { setMode('signup'); setError(''); setMessage(''); }} className="font-semibold text-[var(--culina-accent-primary)]">Crear una cuenta</button>
+                  <button type="button" onClick={() => { setMode('reset'); setError(''); setMessage(''); }} className="text-[var(--culina-text-secondary)]">Olvidé mi contraseña</button>
+                </>
+              )}
+              {mode !== 'login' && <button type="button" onClick={() => { setMode('login'); setError(''); setMessage(''); }} className="font-semibold text-[var(--culina-accent-primary)]">Volver a iniciar sesión</button>}
+              <button type="button" disabled={busy} onClick={chooseGuest} className={secondary}>Continuar sin cuenta por ahora</button>
+              <p className="text-xs text-[var(--culina-text-muted)]">Podés continuar como invitado. Tus datos locales no se borran.</p>
+            </div>
+          )}
         </section>
       </main>
     );
   }
 
-  if (!onboardingChecked) return <LoadingScreen />;
-  if (needsProfileSetup) return <ProfileSetupScreen selectedProfile={selectedProfile} onSelect={setSelectedProfile} onComplete={completeProfileSetup} />;
+  if (needsProfileSetup) {
+    return <ProfileSetupScreen selectedProfile={selectedProfile} onSelect={setSelectedProfile} onComplete={completeProfileSetup} />;
+  }
 
-  const isGuest = Boolean(session.user?.isGuest);
+  const account: AccountInfo = {
+    mode: view.userId ? 'user' : isSupabaseConfigured ? 'guest' : 'local',
+    email: authUser?.email ?? null,
+    syncStatus,
+    signOut,
+    openAccess,
+    allowEmptyOnce: () => view.userId && engineRef.current?.allowEmptyOnce(),
+  };
+
   return (
-    <>
-      {error && (
-        <div role="status" className="fixed bottom-3 left-3 right-3 z-[60] mx-auto max-w-xl rounded-xl border border-amber-500/40 bg-[var(--culina-bg-surface)] p-3 text-sm text-[var(--culina-text-primary)] shadow-lg">
-          {error}
+    <AccountContext.Provider value={account}>
+      <App key={`${view.userId ?? scopedKey(null, 'guest')}:${generation}`} />
+      {remoteChanges && (
+        <div role="status" className="fixed bottom-24 left-3 right-3 z-[60] mx-auto flex max-w-xl items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-[var(--culina-bg-surface)] p-3 text-sm text-[var(--culina-text-primary)] shadow-lg">
+          <span>Hay cambios de esta cuenta hechos en otro dispositivo.</span>
+          <button type="button" onClick={applyRemoteChanges} className="shrink-0 font-semibold text-[var(--culina-accent-primary)]">Actualizar</button>
         </div>
       )}
-      {!isGuest && (
-        <div className="fixed right-3 top-3 z-50 flex items-center gap-2 rounded-full border border-[var(--culina-border)] bg-[var(--culina-bg-surface)] px-3 py-2 text-xs shadow-md">
-          <span className="max-w-[45vw] truncate text-[var(--culina-text-secondary)]">{session.user?.email}</span>
-          <button type="button" disabled={busy} onClick={handleSignOut} className="font-semibold text-[var(--culina-accent-primary)]">Salir</button>
-        </div>
-      )}
-      <App />
-    </>
+    </AccountContext.Provider>
   );
 }

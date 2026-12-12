@@ -1,3 +1,4 @@
+import { personalStorage } from '../lib/sync/personalStorage';
 import { CULINA_TUTORIALS, getTutorialById } from '../data/guideTutorialsData';
 import {
   GuideAssistanceLevel,
@@ -253,7 +254,7 @@ export function sanitizeGuideMemory(raw: unknown): GuideMemoryState {
 
 export function loadGuideMemory(): GuideMemoryState {
   try {
-    const raw = localStorage.getItem(GUIDE_MEMORY_STORAGE_KEY);
+    const raw = personalStorage.getItem(GUIDE_MEMORY_STORAGE_KEY);
     if (!raw) return createDefaultGuideMemory();
     return sanitizeGuideMemory(JSON.parse(raw));
   } catch {
@@ -263,7 +264,7 @@ export function loadGuideMemory(): GuideMemoryState {
 
 export function saveGuideMemory(state: GuideMemoryState): void {
   try {
-    localStorage.setItem(GUIDE_MEMORY_STORAGE_KEY, JSON.stringify(state));
+    personalStorage.setItem(GUIDE_MEMORY_STORAGE_KEY, JSON.stringify(state));
   } catch {
     // Ignore quota errors cleanly
   }

@@ -1,3 +1,4 @@
+import { personalStorage } from '../../lib/sync/personalStorage';
 import { geminiTtsClient } from './geminiTtsClient';
 import {
   NarrationPlaybackState,
@@ -64,7 +65,7 @@ export const DEFAULT_NARRATION_PREFERENCES: NarrationPreferences = {
 
 export function loadNarrationPreferences(): NarrationPreferences {
   try {
-    const raw = localStorage.getItem(TTS_PREFS_STORAGE_KEY);
+    const raw = personalStorage.getItem(TTS_PREFS_STORAGE_KEY);
     if (!raw) return DEFAULT_NARRATION_PREFERENCES;
     const parsed = JSON.parse(raw) as Partial<NarrationPreferences>;
 
@@ -94,7 +95,7 @@ export function loadNarrationPreferences(): NarrationPreferences {
 
 export function saveNarrationPreferences(prefs: NarrationPreferences): void {
   try {
-    localStorage.setItem(TTS_PREFS_STORAGE_KEY, JSON.stringify(prefs));
+    personalStorage.setItem(TTS_PREFS_STORAGE_KEY, JSON.stringify(prefs));
   } catch {
     // Ignore storage quota errors
   }

@@ -4,6 +4,7 @@
  */
 
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useAccount } from './components/account/AccountContext';
 import { BookExamModal } from './components/BookExamModal';
 import { BooksView } from './components/BooksView';
 import { CertificationMissionModal } from './components/CertificationMissionModal';
@@ -189,6 +190,7 @@ interface ActivePlayerSession {
 }
 
 export default function App() {
+  const account = useAccount();
   const [activeTab, setActiveTab] = useState<TabId>('inicio');
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
   const [channels, setChannels] = useState<CommunityChannel[]>(() => loadChannels());
@@ -1198,6 +1200,7 @@ export default function App() {
   };
 
   const handleResetDemo = () => {
+    account.allowEmptyOnce();
     const fresh = resetAllDemoData();
     setProgress(fresh.progress);
     setChannels(fresh.channels);

@@ -7,6 +7,9 @@ COPY package*.json ./
 RUN npm install
 
 COPY . .
+# Valores públicos de Supabase: Vite los necesita al compilar (nunca service_role).
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_ANON_KEY
 RUN npm run build
 
 # Etapa 2: ejecución de producción con Express y tsx

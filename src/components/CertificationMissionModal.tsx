@@ -420,7 +420,7 @@ export const CertificationMissionModal: React.FC<CertificationMissionModalProps>
                   disabled={remainingAttempts <= 0 && !alreadyPassed}
                   onClick={handleStartMission}
                   className={`inline-flex min-h-[46px] items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold transition-colors ${
-                    remainingAttempts > 0
+                    remainingAttempts > 0 || alreadyPassed
                       ? 'bg-[#3F5234] text-white hover:bg-[#2F4026]'
                       : 'cursor-not-allowed bg-[#E4DBC9] text-[#6E675C]'
                   }`}

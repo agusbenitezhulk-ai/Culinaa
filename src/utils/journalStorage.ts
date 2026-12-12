@@ -1,3 +1,5 @@
+import { personalStorage } from '../lib/sync/personalStorage';
+
 export type CookingOutcomeTag =
   | 'punto_exacto'
   | 'quedo_seca'
@@ -44,7 +46,7 @@ const JOURNAL_STORAGE_KEY = 'culina_cooking_journal_v1';
 
 export function loadCookingJournal(): CookingJournalEntry[] {
   try {
-    const raw = localStorage.getItem(JOURNAL_STORAGE_KEY);
+    const raw = personalStorage.getItem(JOURNAL_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as CookingJournalEntry[];
     return Array.isArray(parsed) ? parsed : [];
@@ -55,7 +57,7 @@ export function loadCookingJournal(): CookingJournalEntry[] {
 
 export function saveCookingJournal(entries: CookingJournalEntry[]): void {
   try {
-    localStorage.setItem(JOURNAL_STORAGE_KEY, JSON.stringify(entries));
+    personalStorage.setItem(JOURNAL_STORAGE_KEY, JSON.stringify(entries));
   } catch {
     // Ignore storage quota errors
   }
