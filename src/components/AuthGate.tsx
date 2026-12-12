@@ -235,6 +235,10 @@ export function AuthGate() {
       }
       privateKeys.forEach((key) => localStorage.removeItem(key));
     }
+    // If this device had no recorded owner yet, associate its preserved local
+    // progress with the account whose restore was attempted. A later account
+    // switch will then clear it instead of importing it into another profile.
+    localStorage.setItem('culina_cloud_owner_v1', authenticatedUserId ?? '');
     setBusy(false);
   }
 
