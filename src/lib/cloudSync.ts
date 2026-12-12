@@ -84,26 +84,26 @@ export async function restoreAndMergeCulinaState(
       ? (data.state as CulinaLocalSnapshot)
       : null;
 
-  // Do not erase the previous account's local cache until the cloud read has
-  // succeeded. A temporary network failure must never destroy local progress.
-  if (switchingAccounts) clearPreviousAccountData();
-
   const finalState: CulinaLocalSnapshot = cloudState
     ? { ...localSnapshot, ...cloudState }
     : localSnapshot;
 
-  for (const [key, value] of Object.entries(finalState)) {
-    if (isSyncableKey(key) && typeof value === 'string') {
-      localStorage.setItem(key, value);
-    }
-  }
-
+  // Persist the new account's snapshot before clearing another account's
+  // local cache. If the write fails, the previous account's data stays intact.
   if (!cloudState || JSON.stringify(finalState) !== JSON.stringify(cloudState)) {
     const { error: saveError } = await client.from('user_app_state').upsert({
       user_id: userId,
       state: finalState,
     });
     if (saveError) throw saveError;
+  }
+
+  if (switchingAccounts) clearPreviousAccountData();
+
+  for (const [key, value] of Object.entries(finalState)) {
+    if (isSyncableKey(key) && typeof value === 'string') {
+      localStorage.setItem(key, value);
+    }
   }
 
   await syncProfile(client, userId, finalState);
