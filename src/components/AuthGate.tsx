@@ -319,7 +319,7 @@ export function AuthGate() {
     } catch {
       setView({
         phase: 'error',
-        message: 'No se pudo copiar el progreso: el almacenamiento del navegador está lleno. Tu progreso de invitado sigue intacto.',
+        message: 'No se pudo combinar todo el progreso. No se borró la copia de invitado; revisá el espacio disponible o los datos en conflicto e intentá de nuevo.',
       });
       return;
     }
