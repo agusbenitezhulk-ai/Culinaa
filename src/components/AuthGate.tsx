@@ -207,6 +207,8 @@ export function AuthGate() {
 
     };
 
+    const handleOnline = () => scheduleSync();
+
     const handleOtherTabStorage = (event: StorageEvent) => {
       if (
         event.storageArea === window.localStorage &&
@@ -224,7 +226,20 @@ export function AuthGate() {
         window.addEventListener('storage', handleOtherTabStorage);
       } catch (syncError) {
         if (!disposed) {
-          setError('No pudimos recuperar los datos de esta cuenta. Para proteger la privacidad, Culina no mostrará datos locales hasta completar la sincronización. Revisá la conexión y volvé a intentar.');
+          const localOwner = localStorage.getItem('culina_cloud_owner_v1');
+          const hasLocalData = Object.keys(readCulinaLocalSnapshot()).length > 0;
+          if (localOwner === authenticatedUserId && hasLocalData) {
+            // A previously verified session may continue from its own local
+            // cache while offline. Never use this fallback for another account
+            // or for an unclaimed browser cache.
+            restoreSucceeded = true;
+            installStorageSync();
+            window.addEventListener('storage', handleOtherTabStorage);
+            window.addEventListener('online', handleOnline);
+            setError('Sin conexión con la nube. Estás usando los datos guardados de esta cuenta en este dispositivo; se sincronizarán al recuperar internet.');
+          } else {
+            setError('No pudimos recuperar los datos de esta cuenta. Para proteger la privacidad, Culina no mostrará datos locales hasta completar la sincronización. Revisá la conexión y volvé a intentar.');
+          }
           console.error('[Culina cloud restore]', syncError);
         }
       } finally {
@@ -238,6 +253,7 @@ export function AuthGate() {
       disposed = true;
       if (debounceTimer !== undefined) window.clearTimeout(debounceTimer);
       window.removeEventListener('storage', handleOtherTabStorage);
+      window.removeEventListener('online', handleOnline);
       if (storagePatched) {
         Storage.prototype.setItem = originalSetItem;
         Storage.prototype.removeItem = originalRemoveItem;
@@ -328,14 +344,13 @@ export function AuthGate() {
       const privateKeys: string[] = [];
       for (let index = 0; index < localStorage.length; index += 1) {
         const key = localStorage.key(index);
-        if (key?.startsWith('culina_') && key !== 'culina_community_channels_v1') privateKeys.push(key);
+        if (key?.startsWith('culina_') && key !== 'culina_guest_snapshot_v1' &&
+          !key.startsWith('culina_account_backup_v1:')) privateKeys.push(key);
       }
       privateKeys.forEach((key) => localStorage.removeItem(key));
     }
-    // If this device had no recorded owner yet, associate its preserved local
-    // progress with the account whose restore was attempted. A later account
-    // switch will then clear it instead of importing it into another profile.
-    localStorage.setItem('culina_cloud_owner_v1', authenticatedUserId);
+    // With no previous owner, local data is unclaimed guest progress. Keep it
+    // unclaimed rather than assigning it to an account whose cloud restore failed.
     setBusy(false);
   }
 
