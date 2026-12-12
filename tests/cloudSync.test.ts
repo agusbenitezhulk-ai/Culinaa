@@ -45,13 +45,18 @@ beforeEach(() => storage.clear());
 afterEach(() => storage.clear());
 
 describe('Culina cloud persistence', () => {
-  it('excludes community cache and owner marker from personal snapshots', () => {
+  it('includes account-owned community content but excludes owner and backup markers', () => {
     storage.setItem('culina_progress', 'ok');
-    storage.setItem('culina_community_channels_v1', 'community');
+    storage.setItem('culina_community_channels_v1', 'account-community');
     storage.setItem('culina_cloud_owner_v1', 'user-a');
+    storage.setItem('culina_guest_snapshot_v1', 'guest-only');
+    storage.setItem('culina_account_backup_v1:user-a', 'account-backup');
     storage.setItem('unrelated_key', 'other');
 
-    assert.deepEqual(readCulinaLocalSnapshot(), { culina_progress: 'ok' });
+    assert.deepEqual(readCulinaLocalSnapshot(), {
+      culina_progress: 'ok',
+      culina_community_channels_v1: 'account-community',
+    });
   });
 
   it('uploads local progress on the first account restore and records the owner', async () => {
@@ -100,11 +105,16 @@ describe('Culina cloud persistence', () => {
   it('does not import the previous account data when switching accounts', async () => {
     storage.setItem('culina_cloud_owner_v1', 'user-a');
     storage.setItem('culina_private_progress', 'user-a-secret');
-    const mock = mockSupabase({ cloudState: { culina_private_progress: 'user-b-data' } });
+    storage.setItem('culina_community_channels_v1', 'user-a-community');
+    const mock = mockSupabase({ cloudState: {
+      culina_private_progress: 'user-b-data',
+      culina_community_channels_v1: 'user-b-community',
+    } });
 
     await restoreAndMergeCulinaState(mock.client, 'user-b');
 
     assert.equal(storage.getItem('culina_private_progress'), 'user-b-data');
+    assert.equal(storage.getItem('culina_community_channels_v1'), 'user-b-community');
     assert.equal(storage.getItem('culina_cloud_owner_v1'), 'user-b');
   });
 
