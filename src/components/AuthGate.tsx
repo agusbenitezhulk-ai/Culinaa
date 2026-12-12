@@ -396,8 +396,11 @@ export function AuthGate() {
           setMessage('Cuenta creada. Revisá tu correo para confirmar la dirección antes de iniciar sesión.');
         }
       } else if (mode === 'login') {
-        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (authError) throw authError;
+        // No dependemos únicamente del evento asíncrono onAuthStateChange:
+        // aplicamos la sesión devuelta por Supabase inmediatamente.
+        if (data.session?.user) setAuthUser(toAuthUser(data.session.user));
         setPassword('');
       } else {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
