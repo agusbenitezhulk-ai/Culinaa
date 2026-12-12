@@ -212,7 +212,7 @@ export function AuthGate() {
     const handleOtherTabStorage = (event: StorageEvent) => {
       if (
         event.storageArea === window.localStorage &&
-        (!event.key || (event.key.startsWith('culina_') && event.key !== 'culina_guest_snapshot_v1' && !key.startsWith('culina_account_backup_v1:')))
+        (!event.key || (event.key.startsWith('culina_') && event.key !== 'culina_guest_snapshot_v1' && !event.key.startsWith('culina_account_backup_v1:')))
       ) scheduleSync();
     };
 
