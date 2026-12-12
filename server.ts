@@ -238,9 +238,47 @@ function setAudioCache(key: string, audio: CachedTtsAudio) {
   audioCache.set(key, audio);
 }
 
+// Límite de pedidos por IP (en memoria, por instancia) para proteger la cuota de Gemini
+function createRateLimiter(maxRequests: number, windowMs: number) {
+  const hits = new Map<string, { count: number; resetAt: number }>();
+
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const now = Date.now();
+    const key = req.ip ?? 'desconocida';
+    let entry = hits.get(key);
+
+    if (!entry || now >= entry.resetAt) {
+      if (hits.size >= 5000) {
+        for (const [ip, value] of hits) {
+          if (now >= value.resetAt) hits.delete(ip);
+        }
+      }
+      entry = { count: 0, resetAt: now + windowMs };
+      hits.set(key, entry);
+    }
+
+    if (entry.count >= maxRequests) {
+      res.setHeader('Retry-After', String(Math.ceil((entry.resetAt - now) / 1000)));
+      res.status(429).json({
+        error: 'Hiciste muchas consultas seguidas. Esperá un momento e intentá de nuevo.',
+        code: 'QUOTA_EXCEEDED',
+      });
+      return;
+    }
+
+    entry.count += 1;
+    next();
+  };
+}
+
 async function createApp() {
   const app = express();
+  // Cloud Run pone un proxy delante: así req.ip es la IP del visitante
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '64kb' }));
+
+  const ttsLimiter = createRateLimiter(30, 60_000);
+  const professorLimiter = createRateLimiter(12, 60_000);
 
   app.get('/api/tts/status', (_req, res) => {
     const activeKey = getConfiguredApiKey();
@@ -272,7 +310,7 @@ async function createApp() {
     });
   });
 
-  app.post('/api/tts/speak', async (req, res) => {
+  app.post('/api/tts/speak', ttsLimiter, async (req, res) => {
     if (!ttsAi) {
       res.status(503).json({
         error: 'Gemini TTS no está disponible porque falta configurar la clave de API.',
@@ -376,7 +414,7 @@ async function createApp() {
     });
   });
 
-  app.post('/api/professor/chat', async (req, res) => {
+  app.post('/api/professor/chat', professorLimiter, async (req, res) => {
     if (req.body?.lessonMode === 'evaluation') {
       res.status(403).json({
         error:
@@ -528,7 +566,7 @@ async function createApp() {
     }
   });
 
-  app.post('/api/professor/intervene', async (req, res) => {
+  app.post('/api/professor/intervene', professorLimiter, async (req, res) => {
     if (req.body?.lessonMode === 'evaluation') {
       res.status(403).json({
         error: 'No se permiten intervenciones pedagógicas durante evaluaciones formales.',
@@ -707,7 +745,7 @@ Generá una intervención pedagógica breve, exigente pero paciente:
     'avanzado',
   ]);
 
-  app.post('/api/gym/generate-drill', async (req, res) => {
+  app.post('/api/gym/generate-drill', professorLimiter, async (req, res) => {
     if (!professorAi) {
       res.status(503).json({
         error: 'Se requiere GEMINI_API_KEY para generar entrenamientos dinámicos en el Gimnasio.',
