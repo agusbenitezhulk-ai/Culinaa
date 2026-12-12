@@ -1,12 +1,14 @@
 import { FormEvent, useEffect, useState } from 'react';
 import App from '../App';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { pushCulinaState, restoreAndMergeCulinaState } from '../lib/cloudSync';
 
 type AuthMode = 'login' | 'signup' | 'reset';
 
 export function AuthGate() {
   const [session, setSession] = useState<any>(null);
   const [checkingSession, setCheckingSession] = useState(Boolean(supabase));
+  const [cloudReadyUser, setCloudReadyUser] = useState<string | null>(null);
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,6 +41,107 @@ export function AuthGate() {
       listener.subscription.unsubscribe();
     };
   }, []);
+
+  const authenticatedUserId = session?.user?.id as string | undefined;
+  const isGuestSession = Boolean(session?.user?.isGuest);
+
+  // Restore the account snapshot before mounting App, then keep its local-first
+  // storage synchronized in the background. The community channel cache stays local.
+  useEffect(() => {
+    if (!supabase || !authenticatedUserId || isGuestSession) return;
+
+    let disposed = false;
+    let debounceTimer: number | undefined;
+    let syncing = false;
+    let storagePatched = false;
+
+    const scheduleSync = () => {
+      if (disposed || !storagePatched) return;
+      if (debounceTimer !== undefined) window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(() => {
+        if (syncing || disposed) return;
+        syncing = true;
+        void pushCulinaState(supabase, authenticatedUserId)
+          .catch((syncError) => {
+            if (!disposed) {
+              setError('No se pudo sincronizar el último cambio. Tus datos locales siguen guardados.');
+              console.error('[Culina cloud sync]', syncError);
+            }
+          })
+          .finally(() => {
+            syncing = false;
+          });
+      }, 1200);
+    };
+
+    const originalSetItem = Storage.prototype.setItem;
+    const originalRemoveItem = Storage.prototype.removeItem;
+    const originalClear = Storage.prototype.clear;
+
+    const installStorageSync = () => {
+      if (storagePatched) return;
+      storagePatched = true;
+
+      Storage.prototype.setItem = function (key: string, value: string) {
+        originalSetItem.call(this, key, value);
+        if (
+          this === window.localStorage &&
+          key.startsWith('culina_') &&
+          key !== 'culina_community_channels_v1'
+        ) scheduleSync();
+      };
+
+      Storage.prototype.removeItem = function (key: string) {
+        originalRemoveItem.call(this, key);
+        if (
+          this === window.localStorage &&
+          key.startsWith('culina_') &&
+          key !== 'culina_community_channels_v1'
+        ) scheduleSync();
+      };
+
+      Storage.prototype.clear = function () {
+        originalClear.call(this);
+        if (this === window.localStorage) scheduleSync();
+      };
+    };
+
+    const handleOtherTabStorage = (event: StorageEvent) => {
+      if (
+        event.storageArea === window.localStorage &&
+        (!event.key || (event.key.startsWith('culina_') && event.key !== 'culina_community_channels_v1'))
+      ) scheduleSync();
+    };
+
+    const initializeCloudState = async () => {
+      try {
+        await restoreAndMergeCulinaState(supabase, authenticatedUserId);
+        if (disposed) return;
+        installStorageSync();
+        window.addEventListener('storage', handleOtherTabStorage);
+      } catch (syncError) {
+        if (!disposed) {
+          setError('La cuenta inició sesión, pero falta completar la sincronización de Supabase. Tus avances locales se conservan.');
+          console.error('[Culina cloud restore]', syncError);
+        }
+      } finally {
+        if (!disposed) setCloudReadyUser(authenticatedUserId);
+      }
+    };
+
+    void initializeCloudState();
+
+    return () => {
+      disposed = true;
+      if (debounceTimer !== undefined) window.clearTimeout(debounceTimer);
+      window.removeEventListener('storage', handleOtherTabStorage);
+      if (storagePatched) {
+        Storage.prototype.setItem = originalSetItem;
+        Storage.prototype.removeItem = originalRemoveItem;
+        Storage.prototype.clear = originalClear;
+      }
+    };
+  }, [authenticatedUserId, isGuestSession]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -101,6 +204,17 @@ export function AuthGate() {
         </div>
         <App />
       </>
+    );
+  }
+
+  if (authenticatedUserId && !isGuestSession && cloudReadyUser !== authenticatedUserId) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-[var(--culina-bg-canvas)] px-6 text-center text-[var(--culina-text-primary)]">
+        <div>
+          <p className="text-lg font-semibold">Preparando tu espacio de Culina…</p>
+          <p className="mt-2 text-sm text-[var(--culina-text-secondary)]">Estamos recuperando tus avances de forma segura.</p>
+        </div>
+      </div>
     );
   }
 
