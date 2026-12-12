@@ -134,7 +134,7 @@ await scenario('1. Invitado: guardar, cerrar y volver a abrir', async () => {
 await scenario('2. Registro desde invitado: migra el progreso', async () => {
   await button(main.page, 'Crear cuenta o iniciar sesión').click();
   await signUp(main.page, emailA, 'Cuenta A');
-  await button(main.page, 'Sí, traer mi progreso').click();
+  await button(main.page, 'Sí, combinar ambos progresos').click();
   await openProfile(main.page);
   await saved(main.page);
   a = await session(emailA);
