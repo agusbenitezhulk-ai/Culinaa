@@ -440,12 +440,12 @@ export function AuthGate() {
     return (
       <main className={screen}>
         <section className={`${card} space-y-4 text-center`}>
-          <h1 className="text-2xl font-bold">¿Traer tu progreso de invitado?</h1>
+          <h1 className="text-2xl font-bold">Guardá tu progreso en tu cuenta</h1>
           <p className="text-sm text-[var(--culina-text-secondary)]">
-            En este dispositivo hay avances sin cuenta. Podés pasarlos a {authUser?.email}.
+            Encontramos tu progreso de invitado en este dispositivo. Vamos a copiarlo a {authUser?.email} antes de abrir tu cuenta. Se conservarán tus recetas, evaluaciones, nivel, XP, monedas, insignias y demás avances.
           </p>
-          <button type="button" className={primary} onClick={() => resolveMigration(true)}>Sí, traer mi progreso</button>
-          <button type="button" className={secondary} onClick={() => resolveMigration(false)}>No, empezar de cero</button>
+          <button type="button" className={primary} onClick={() => resolveMigration(true)}>Sí, transferir todo mi progreso</button>
+          <button type="button" className={secondary} onClick={() => resolveMigration(false)}>Ahora no</button>
         </section>
       </main>
     );
