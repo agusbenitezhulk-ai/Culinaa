@@ -216,6 +216,28 @@ export function AuthGate() {
     }
   }
 
+  async function handleExitAfterRestoreFailure() {
+    if (!supabase) return;
+    setBusy(true);
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) {
+      setError(signOutError.message);
+      setBusy(false);
+      return;
+    }
+
+    const previousOwner = localStorage.getItem('culina_cloud_owner_v1');
+    if (previousOwner && previousOwner !== authenticatedUserId) {
+      const privateKeys: string[] = [];
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (key?.startsWith('culina_') && key !== 'culina_community_channels_v1') privateKeys.push(key);
+      }
+      privateKeys.forEach((key) => localStorage.removeItem(key));
+    }
+    setBusy(false);
+  }
+
   if (checkingSession) {
     return <div className="min-h-screen grid place-items-center bg-[var(--culina-bg-canvas)] text-[var(--culina-text-primary)]">Cargando tu cuenta de Culina…</div>;
   }
@@ -240,6 +262,11 @@ export function AuthGate() {
           {error && (
             <button type="button" onClick={() => { setError(''); setRestoreAttempt((value) => value + 1); }} className="mt-5 rounded-xl bg-[var(--culina-accent-primary)] px-5 py-3 font-semibold text-white">
               Volver a intentar
+            </button>
+          )}
+          {error && (
+            <button type="button" disabled={busy} onClick={handleExitAfterRestoreFailure} className="mt-4 block w-full text-sm font-semibold text-[var(--culina-text-secondary)] disabled:opacity-60">
+              Salir sin sincronizar
             </button>
           )}
         </div>
