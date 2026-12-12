@@ -242,9 +242,6 @@ export function AuthGate() {
               Volver a intentar
             </button>
           )}
-          <button type="button" disabled={busy} onClick={handleSignOut} className="mt-4 block w-full text-sm font-semibold text-[var(--culina-text-secondary)] disabled:opacity-60">
-            Cerrar sesión
-          </button>
         </div>
       </div>
     );
