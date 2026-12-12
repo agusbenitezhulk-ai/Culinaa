@@ -192,7 +192,7 @@ export function AuthGate() {
         if (
           this === window.localStorage &&
           key.startsWith('culina_') &&
-          key !== 'culina_community_channels_v1'
+          key !== 'culina_guest_snapshot_v1' && !key.startsWith('culina_account_backup_v1:')
         ) scheduleSync();
       };
 
@@ -201,7 +201,7 @@ export function AuthGate() {
         if (
           this === window.localStorage &&
           key.startsWith('culina_') &&
-          key !== 'culina_community_channels_v1'
+          key !== 'culina_guest_snapshot_v1' && !key.startsWith('culina_account_backup_v1:')
         ) scheduleSync();
       };
 
@@ -212,7 +212,7 @@ export function AuthGate() {
     const handleOtherTabStorage = (event: StorageEvent) => {
       if (
         event.storageArea === window.localStorage &&
-        (!event.key || (event.key.startsWith('culina_') && event.key !== 'culina_community_channels_v1'))
+        (!event.key || (event.key.startsWith('culina_') && event.key !== 'culina_guest_snapshot_v1' && !key.startsWith('culina_account_backup_v1:')))
       ) scheduleSync();
     };
 
@@ -319,7 +319,7 @@ export function AuthGate() {
       const privateKeys: string[] = [];
       for (let index = 0; index < localStorage.length; index += 1) {
         const key = localStorage.key(index);
-        if (key?.startsWith('culina_') && key !== 'culina_community_channels_v1') privateKeys.push(key);
+        if (key?.startsWith('culina_') && key !== 'culina_guest_snapshot_v1' && !key.startsWith('culina_account_backup_v1:')) privateKeys.push(key);
       }
       privateKeys.forEach((key) => localStorage.removeItem(key));
     } catch (caught) {
