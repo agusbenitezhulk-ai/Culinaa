@@ -1,4 +1,4 @@
-name: Verificación (lint, build, pruebas)
+name: Verificación (lint, pruebas y build)
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  lint-build:
+  lint-test-build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -22,5 +22,9 @@ jobs:
       - run: bun install
       - name: Diferencia del lockfile
         run: git diff bun.lock || true
-      - run: npm run lint
-      - run: npm run build
+      - name: Verificar tipos
+        run: npm run lint
+      - name: Ejecutar pruebas
+        run: npm test
+      - name: Compilar aplicación
+        run: npm run build
