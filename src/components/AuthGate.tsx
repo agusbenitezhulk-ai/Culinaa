@@ -8,7 +8,7 @@ import {
   openedFromRecoveryLink,
   supabase,
 } from '../lib/supabase';
-import { hasMeaningfulData, mergeGuestData, moveGuestData, SyncEngine, SyncStatus } from '../lib/sync/engine';
+import { hasMeaningfulData, mergeGuestData, moveGuestData, recoverGuestMerge, SyncEngine, SyncStatus } from '../lib/sync/engine';
 import { onPersonalWrite, personalStorage, scopedKey, setStorageOwner } from '../lib/sync/personalStorage';
 import { LOCAL_ONLY_KEYS, SYNC_SPECS } from '../lib/sync/registry';
 import { createScheduler } from '../lib/sync/scheduler';
@@ -234,6 +234,21 @@ export function AuthGate() {
       if (cancelled) return;
 
       if (authUser && !recovering) {
+        // Completa cualquier migración interrumpida antes de descargar la nube
+        // o comprobar si todavía quedan datos invitados para ofrecer combinar.
+        try {
+          recoverGuestMerge(localStorage, authUser.id);
+        } catch (caught) {
+          console.warn('Culina: no se pudo recuperar la migración de invitado', caught);
+          if (!cancelled) {
+            setView({
+              phase: 'error',
+              message: 'Hay una migración de progreso pendiente que no pudo completarse. Tus copias se conservaron; liberá espacio o revisá el almacenamiento y volvé a intentar.',
+            });
+          }
+          return;
+        }
+
         const engine = createEngine(authUser.id);
         engineRef.current = engine;
         remoteEmptyRef.current = false;
