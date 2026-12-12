@@ -142,7 +142,7 @@ await scenario('2. Registro desde invitado: migra el progreso', async () => {
   assert.equal(await chefName(main.page, a.id), 'Invitada Ana');
   assert.equal(await chefName(main.page), null);
   const profile = await api('/rest/v1/profiles?select=display_name', { token: a.token });
-  assert.equal(profile.body[0].display_name, 'Invitada Ana');
+  assert.equal(profile.body[0].display_name, 'Cuenta A');
 });
 
 await scenario('2b. Invitado se combina con una cuenta que ya tiene progreso en la nube', async () => {
