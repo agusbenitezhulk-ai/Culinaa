@@ -69,11 +69,8 @@ export async function restoreAndMergeCulinaState(
   userId: string
 ): Promise<void> {
   const previousOwner = localStorage.getItem(LOCAL_OWNER_KEY);
-  if (previousOwner && previousOwner !== userId) {
-    clearPreviousAccountData();
-  }
-
-  const localSnapshot = readCulinaLocalSnapshot();
+  const switchingAccounts = Boolean(previousOwner && previousOwner !== userId);
+  const localSnapshot = switchingAccounts ? {} : readCulinaLocalSnapshot();
   const { data, error } = await client
     .from('user_app_state')
     .select('state')
@@ -86,6 +83,10 @@ export async function restoreAndMergeCulinaState(
     data?.state && typeof data.state === 'object' && !Array.isArray(data.state)
       ? (data.state as CulinaLocalSnapshot)
       : null;
+
+  // Do not erase the previous account's local cache until the cloud read has
+  // succeeded. A temporary network failure must never destroy local progress.
+  if (switchingAccounts) clearPreviousAccountData();
 
   const finalState: CulinaLocalSnapshot = cloudState
     ? { ...localSnapshot, ...cloudState }
