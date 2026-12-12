@@ -54,24 +54,37 @@ export function AuthGate() {
     let disposed = false;
     let debounceTimer: number | undefined;
     let syncing = false;
+    let syncRequested = false;
     let storagePatched = false;
+
+    const runSync = async () => {
+      if (disposed) return;
+      if (syncing) {
+        syncRequested = true;
+        return;
+      }
+
+      syncing = true;
+      try {
+        do {
+          syncRequested = false;
+          await pushCulinaState(client, authenticatedUserId);
+        } while (syncRequested && !disposed);
+      } catch (syncError) {
+        if (!disposed) {
+          setError('No se pudo sincronizar el último cambio. Tus avances locales siguen guardados y volveremos a intentar al próximo cambio.');
+          console.error('[Culina cloud sync]', syncError);
+        }
+      } finally {
+        syncing = false;
+      }
+    };
 
     const scheduleSync = () => {
       if (disposed || !storagePatched) return;
       if (debounceTimer !== undefined) window.clearTimeout(debounceTimer);
       debounceTimer = window.setTimeout(() => {
-        if (syncing || disposed) return;
-        syncing = true;
-        void pushCulinaState(client, authenticatedUserId)
-          .catch((syncError) => {
-            if (!disposed) {
-              setError('No se pudo sincronizar el último cambio. Tus datos locales siguen guardados.');
-              console.error('[Culina cloud sync]', syncError);
-            }
-          })
-          .finally(() => {
-            syncing = false;
-          });
+        void runSync();
       }, 1200);
     };
 
@@ -101,10 +114,6 @@ export function AuthGate() {
         ) scheduleSync();
       };
 
-      Storage.prototype.clear = function () {
-        originalClear.call(this);
-        if (this === window.localStorage) scheduleSync();
-      };
     };
 
     const handleOtherTabStorage = (event: StorageEvent) => {
@@ -139,7 +148,6 @@ export function AuthGate() {
       if (storagePatched) {
         Storage.prototype.setItem = originalSetItem;
         Storage.prototype.removeItem = originalRemoveItem;
-        Storage.prototype.clear = originalClear;
       }
     };
   }, [authenticatedUserId, isGuestSession]);
