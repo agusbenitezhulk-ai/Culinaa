@@ -217,7 +217,7 @@ export function AuthGate() {
   }
 
   async function handleExitAfterRestoreFailure() {
-    if (!supabase) return;
+    if (!supabase || !authenticatedUserId) return;
     setBusy(true);
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) {
@@ -238,7 +238,7 @@ export function AuthGate() {
     // If this device had no recorded owner yet, associate its preserved local
     // progress with the account whose restore was attempted. A later account
     // switch will then clear it instead of importing it into another profile.
-    localStorage.setItem('culina_cloud_owner_v1', authenticatedUserId ?? '');
+    localStorage.setItem('culina_cloud_owner_v1', authenticatedUserId);
     setBusy(false);
   }
 
