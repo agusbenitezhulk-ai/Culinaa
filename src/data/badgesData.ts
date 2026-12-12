@@ -1,0 +1,432 @@
+import {
+  BadgeCategory,
+  BadgeRank,
+  BadgeRarity,
+  CollectibleBadgeDefinition,
+  CosmeticItem,
+  EvolutiveBadgeDefinition,
+} from '../types/academy';
+
+export const BADGE_RANK_LABELS: Record<BadgeRank, string> = {
+  bronce: 'Bronce · Iniciación',
+  plata: 'Plata · Competencia',
+  oro: 'Oro · Dominio',
+  platino: 'Platino · Maestría',
+};
+
+export const BADGE_RANK_SHORT: Record<BadgeRank, string> = {
+  bronce: 'Bronce',
+  plata: 'Plata',
+  oro: 'Oro',
+  platino: 'Platino',
+};
+
+export const BADGE_CATEGORY_LABELS: Record<BadgeCategory, string> = {
+  formacion: 'Formación académica',
+  especializaciones: 'Especializaciones',
+  ciencia: 'Conocimiento culinario y científico',
+  excelencia: 'Excelencia',
+  especiales: 'Logros especiales',
+};
+
+export const BADGE_RARITY_LABELS: Record<BadgeRarity, string> = {
+  comun: 'Común',
+  poco_comun: 'Poco común',
+  rara: 'Rara',
+  epica: 'Épica',
+  legendaria: 'Legendaria',
+  mitica: 'Mítica',
+};
+
+export const BADGE_RARITY_STYLES: Record<
+  BadgeRarity,
+  { border: string; bg: string; text: string }
+> = {
+  comun: {
+    border: 'border-[var(--culina-border)]',
+    bg: 'bg-[var(--culina-bg-surface)]',
+    text: 'text-[var(--culina-text-secondary)]',
+  },
+  poco_comun: {
+    border: 'border-[var(--culina-border-accent)]',
+    bg: 'bg-[var(--culina-bg-accent-soft)]',
+    text: 'text-[var(--culina-accent-primary)]',
+  },
+  rara: {
+    border: 'border-[var(--culina-border-accent)]',
+    bg: 'bg-[var(--culina-bg-info-soft)]',
+    text: 'text-[var(--culina-accent-info-text)]',
+  },
+  epica: {
+    border: 'border-[var(--culina-border-gold)]',
+    bg: 'bg-[var(--culina-bg-purple-soft)]',
+    text: 'text-[var(--culina-accent-purple-text)]',
+  },
+  legendaria: {
+    border: 'border-[var(--culina-border-gold)]',
+    bg: 'bg-[var(--culina-bg-gold-soft)]',
+    text: 'text-[var(--culina-accent-gold-text)]',
+  },
+  mitica: {
+    border: 'border-[var(--culina-border-danger)]',
+    bg: 'bg-[var(--culina-bg-danger-soft)]',
+    text: 'text-[var(--culina-accent-danger-text)]',
+  },
+};
+
+export const EVOLUTIVE_BADGES: EvolutiveBadgeDefinition[] = [
+  {
+    id: 'evo-knife-master',
+    kind: 'evolutive',
+    name: 'Maestro del Cuchillo',
+    category: 'especializaciones',
+    rarity: 'rara',
+    skillId: 'cortes',
+    description: 'Precisión, postura de seguridad y uniformidad térmica en cortes.',
+    iconKey: 'knife',
+    rankRequirements: {
+      bronce: {
+        label: '20% en Cortes + 1 examen de receta aprobado',
+        minGymMasteryPct: 20,
+        minPassedExamsOrCerts: 1,
+      },
+      plata: {
+        label: '45% en Cortes + 3 exámenes/certificaciones',
+        minGymMasteryPct: 45,
+        minPassedExamsOrCerts: 3,
+      },
+      oro: {
+        label: '70% en Cortes + 5 exámenes/certificaciones',
+        minGymMasteryPct: 70,
+        minPassedExamsOrCerts: 5,
+      },
+      platino: {
+        label: '90% en Cortes + 1 certificación aprobada',
+        minGymMasteryPct: 90,
+        minPassedExamsOrCerts: 7,
+      },
+    },
+  },
+  {
+    id: 'evo-heat-architect',
+    kind: 'evolutive',
+    name: 'Arquitecto del Calor',
+    category: 'ciencia',
+    rarity: 'epica',
+    skillId: 'coccion',
+    description: 'Control de Maillard, sellado, calor húmedo y temperaturas exactas.',
+    iconKey: 'flame',
+    rankRequirements: {
+      bronce: {
+        label: '20% en Cocción + 1 examen aprobado',
+        minGymMasteryPct: 20,
+        minPassedExamsOrCerts: 1,
+      },
+      plata: {
+        label: '45% en Cocción + 3 exámenes aprobados',
+        minGymMasteryPct: 45,
+        minPassedExamsOrCerts: 3,
+      },
+      oro: {
+        label: '70% en Cocción + 5 exámenes aprobados',
+        minGymMasteryPct: 70,
+        minPassedExamsOrCerts: 5,
+      },
+      platino: {
+        label: '90% en Cocción + 8 exámenes/certificaciones',
+        minGymMasteryPct: 90,
+        minPassedExamsOrCerts: 8,
+      },
+    },
+  },
+  {
+    id: 'evo-culinary-alchemist',
+    kind: 'evolutive',
+    name: 'Alquimista Culinario',
+    category: 'ciencia',
+    rarity: 'epica',
+    skillId: 'salsas_emulsiones',
+    description: 'Estabilidad de emulsiones, almidones y reacciones físico-químicas.',
+    iconKey: 'flask',
+    rankRequirements: {
+      bronce: {
+        label: '20% en Emulsiones + 1 examen aprobado',
+        minGymMasteryPct: 20,
+        minPassedExamsOrCerts: 1,
+      },
+      plata: {
+        label: '45% en Emulsiones + 3 exámenes aprobados',
+        minGymMasteryPct: 45,
+        minPassedExamsOrCerts: 3,
+      },
+      oro: {
+        label: '70% en Emulsiones + 5 exámenes aprobados',
+        minGymMasteryPct: 70,
+        minPassedExamsOrCerts: 5,
+      },
+      platino: {
+        label: '90% en Emulsiones + 8 exámenes/certificaciones',
+        minGymMasteryPct: 90,
+        minPassedExamsOrCerts: 8,
+      },
+    },
+  },
+  {
+    id: 'evo-dough-artisan',
+    kind: 'evolutive',
+    name: 'Artesano de Masas',
+    category: 'especializaciones',
+    rarity: 'rara',
+    skillId: 'masas_pastas',
+    description: 'Hidratación, gluten, autólisis, laminados y fermentación natural.',
+    iconKey: 'wheat',
+    rankRequirements: {
+      bronce: {
+        label: '20% en Masas + 1 examen aprobado',
+        minGymMasteryPct: 20,
+        minPassedExamsOrCerts: 1,
+      },
+      plata: {
+        label: '45% en Masas + 3 exámenes aprobados',
+        minGymMasteryPct: 45,
+        minPassedExamsOrCerts: 3,
+      },
+      oro: {
+        label: '70% en Masas + 5 exámenes aprobados',
+        minGymMasteryPct: 70,
+        minPassedExamsOrCerts: 5,
+      },
+      platino: {
+        label: '90% en Masas + 8 exámenes/certificaciones',
+        minGymMasteryPct: 90,
+        minPassedExamsOrCerts: 8,
+      },
+    },
+  },
+  {
+    id: 'evo-safety-guardian',
+    kind: 'evolutive',
+    name: 'Guardián de Inocuidad',
+    category: 'formacion',
+    rarity: 'poco_comun',
+    skillId: 'seguridad',
+    description: 'Cero fallos críticos en higiene, temperaturas y organización de estación.',
+    iconKey: 'shield',
+    rankRequirements: {
+      bronce: {
+        label: '20% en Seguridad + 1 examen aprobado',
+        minGymMasteryPct: 20,
+        minPassedExamsOrCerts: 1,
+      },
+      plata: {
+        label: '45% en Seguridad + 2 exámenes aprobados',
+        minGymMasteryPct: 45,
+        minPassedExamsOrCerts: 2,
+      },
+      oro: {
+        label: '70% en Seguridad + 4 exámenes aprobados',
+        minGymMasteryPct: 70,
+        minPassedExamsOrCerts: 4,
+      },
+      platino: {
+        label: '90% en Seguridad + certificación aprobada',
+        minGymMasteryPct: 90,
+        minPassedExamsOrCerts: 6,
+      },
+    },
+  },
+];
+
+export const COLLECTIBLE_BADGES: CollectibleBadgeDefinition[] = [
+  {
+    id: 'col-first-exam',
+    kind: 'collectible',
+    name: 'Primer Veredicto',
+    category: 'formacion',
+    rarity: 'comun',
+    isSecret: false,
+    description: 'Aprobaste formalmente tu primer examen completo de receta.',
+    requirementLabel: 'Aprobar 1 examen de receta',
+    iconKey: 'award',
+  },
+  {
+    id: 'col-academic-excellence',
+    kind: 'collectible',
+    name: 'Excelencia Académica',
+    category: 'excelencia',
+    rarity: 'epica',
+    isSecret: false,
+    description: 'Obtuviste 90/100 o más en un examen complejo o certificación oficial.',
+    requirementLabel: '90+ pts en examen o certificación',
+    iconKey: 'star',
+  },
+  {
+    id: 'col-book-master',
+    kind: 'collectible',
+    name: 'Especialista de Tomo',
+    category: 'especializaciones',
+    rarity: 'rara',
+    isSecret: false,
+    description: 'Dominaste todas las recetas y aprobaste el examen final integrador de un libro completo.',
+    requirementLabel: 'Aprobar examen final de 1 libro',
+    iconKey: 'book',
+  },
+  {
+    id: 'col-certified-chef',
+    kind: 'collectible',
+    name: 'Brigada Certificada',
+    category: 'especializaciones',
+    rarity: 'legendaria',
+    isSecret: false,
+    description: 'Superaste una misión oficial de certificación con todas las competencias fundamentales.',
+    requirementLabel: 'Aprobar 1 certificación oficial',
+    iconKey: 'chef',
+  },
+  {
+    id: 'col-async-challenger',
+    kind: 'collectible',
+    name: 'Criterio Bajo Presión',
+    category: 'especiales',
+    rarity: 'poco_comun',
+    isSecret: false,
+    description: 'Completaste un desafío asincrónico verificable con 80+ puntos.',
+    requirementLabel: '80+ pts en Desafío asincrónico',
+    iconKey: 'sparkles',
+  },
+  {
+    id: 'col-guide-first-tour',
+    kind: 'collectible',
+    name: 'Primer Recorrido',
+    category: 'especiales',
+    rarity: 'comun',
+    isSecret: false,
+    description: 'Completaste el recorrido inicial guiado junto al Profesor de Culina.',
+    requirementLabel: 'Completar el Recorrido Inicial Interactivo',
+    iconKey: 'award',
+  },
+  {
+    id: 'col-guide-explorer',
+    kind: 'collectible',
+    name: 'Cartógrafo de Culina',
+    category: 'especiales',
+    rarity: 'rara',
+    isSecret: false,
+    description: 'Dominaste las herramientas y secciones de Culina completando 4 tutoriales del guía.',
+    requirementLabel: 'Completar 4 tutoriales interactivos',
+    iconKey: 'book',
+  },
+  // Secret Badges (hidden until unlocked!)
+  {
+    id: 'col-secret-chef',
+    kind: 'collectible',
+    name: 'El Secreto del Chef',
+    category: 'especiales',
+    rarity: 'mitica',
+    isSecret: true,
+    description: 'Completaste una certificación con 92+ puntos y cero errores críticos ni pistas.',
+    requirementLabel: 'Insignia secreta descubierta por mérito puro',
+    iconKey: 'lock',
+  },
+  {
+    id: 'col-secret-scientist',
+    kind: 'collectible',
+    name: 'Ojo Molecular',
+    category: 'ciencia',
+    rarity: 'legendaria',
+    isSecret: true,
+    description: 'Entrenaste ciencia culinaria, emulsiones y temperaturas con criterio sobresaliente.',
+    requirementLabel: 'Insignia secreta descubierta por rigor científico',
+    iconKey: 'lock',
+  },
+];
+
+export const COSMETIC_CATALOG: CosmeticItem[] = [
+  {
+    id: 'avatar-default',
+    kind: 'avatar',
+    name: 'Monograma Clásico',
+    description: 'Inicial editorial con el color principal del tema activo.',
+    priceCulicoins: 0,
+    previewToken: 'bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)]',
+  },
+  {
+    id: 'avatar-copper',
+    kind: 'avatar',
+    name: 'Emblema Cobre / Carmesí',
+    description: 'Acabado artesanal intenso para destacar tu inicial.',
+    priceCulicoins: 80,
+    previewToken: 'bg-[var(--culina-accent-danger)] text-[var(--culina-accent-on-danger)]',
+  },
+  {
+    id: 'avatar-saffron',
+    kind: 'avatar',
+    name: 'Sello Dorado / Violeta',
+    description: 'Tono dorado o luminoso adaptado al tema activo.',
+    priceCulicoins: 120,
+    previewToken: 'bg-[var(--culina-accent-gold-bg)] text-[var(--culina-accent-on-gold)]',
+  },
+  {
+    id: 'frame-default',
+    kind: 'frame',
+    name: 'Sin marco adicional',
+    description: 'Presentación limpia estándar.',
+    priceCulicoins: 0,
+    previewToken: 'ring-0',
+  },
+  {
+    id: 'frame-olive-laurel',
+    kind: 'frame',
+    name: 'Marco Oliva / Cian',
+    description: 'Doble aro de academia culinaria adaptado al tema.',
+    priceCulicoins: 90,
+    previewToken: 'ring-4 ring-[var(--culina-accent-primary)]/45 ring-offset-2 ring-offset-[var(--culina-bg-canvas)]',
+  },
+  {
+    id: 'frame-gold-reserve',
+    kind: 'frame',
+    name: 'Marco Reserva Luminosa',
+    description: 'Borde dorado o holográfico para tu avatar de perfil.',
+    priceCulicoins: 160,
+    previewToken: 'ring-4 ring-[var(--culina-accent-gold)] ring-offset-2 ring-offset-[var(--culina-bg-canvas)]',
+  },
+  {
+    id: 'banner-default',
+    kind: 'banner',
+    name: 'Fondo Base del Tema',
+    description: 'Superficie principal coherente con tu tema activo.',
+    priceCulicoins: 0,
+    previewToken: 'bg-[var(--culina-bg-surface)] border-[var(--culina-border)]',
+  },
+  {
+    id: 'banner-herb-garden',
+    kind: 'banner',
+    name: 'Huerta / Matriz Cian',
+    description: 'Superficie acentuada luminosa del tema activo.',
+    priceCulicoins: 110,
+    previewToken: 'bg-[var(--culina-bg-accent-soft)] border-[var(--culina-border-accent)]',
+  },
+  {
+    id: 'banner-terracotta-hearth',
+    kind: 'banner',
+    name: 'Hogar Cálido / Neón',
+    description: 'Superficie secundaria de contraste para tu cabecera.',
+    priceCulicoins: 140,
+    previewToken: 'bg-[var(--culina-bg-danger-soft)] border-[var(--culina-border-danger)]',
+  },
+  {
+    id: 'effect-default',
+    kind: 'effect',
+    name: 'Estilo Sereno',
+    description: 'Sin brillo ornamental extra.',
+    priceCulicoins: 0,
+    previewToken: '',
+  },
+  {
+    id: 'effect-editorial-glow',
+    kind: 'effect',
+    name: 'Resplandor de Partida',
+    description: 'Sutil halo en la cabecera de tu perfil.',
+    priceCulicoins: 150,
+    previewToken: 'shadow-[var(--culina-shadow-card)]',
+  },
+];

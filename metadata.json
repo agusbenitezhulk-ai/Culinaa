@@ -1,0 +1,6 @@
+{
+  "name": "Culina",
+  "description": "Aprende a cocinar paso a paso con lecciones interactivas, recetas narradas por voz, libros por categoría y canales de comunidad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

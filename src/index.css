@@ -1,0 +1,290 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: var(--culina-font-display, "Fraunces", Georgia, serif);
+  --font-sans: var(--culina-font-sans, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif);
+  --font-mono: var(--culina-font-mono, "JetBrains Mono", ui-monospace, monospace);
+  --color-ivory: #FAF5E8;
+  --color-cream: #F2E9D6;
+  --color-linen: #EFE5D1;
+  --color-olive: #3F5234;
+  --color-olive-dark: #23331B;
+  --color-olive-soft: #EBF1E4;
+  --color-butter: #F7E3A1;
+  --color-butter-soft: #FDF6DD;
+  --color-terracotta: #C85A32;
+  --color-terracotta-soft: #FDF0EA;
+  --color-ink: #211A12;
+  --color-muted: #685B4A;
+  --color-hairline: #DFD0B5;
+}
+
+:root {
+  --culina-bg-canvas: #FAF5E8;
+  --culina-bg-surface: #F2E9D6;
+  --culina-bg-elevated: #FFFDF9;
+  --culina-bg-accent-soft: #EBF1E4;
+  --culina-bg-gold-soft: #FDF6DD;
+  --culina-bg-danger-soft: #FDF1EB;
+  --culina-bg-info-soft: #EDF5F8;
+  --culina-bg-purple-soft: #F7EFF8;
+  --culina-text-primary: #211A12;
+  --culina-text-secondary: #4E4335;
+  --culina-text-muted: #685B4A;
+  --culina-accent-primary: #3F5234;
+  --culina-accent-primary-hover: #2C3D23;
+  --culina-accent-primary-dark: #23331B;
+  --culina-accent-on-primary: #FFFFFF;
+  --culina-accent-gold: #C6953B;
+  --culina-accent-gold-bg: #8A5C12;
+  --culina-accent-gold-text: #78500B;
+  --culina-accent-on-gold: #FFFFFF;
+  --culina-accent-wood: #6A482D;
+  --culina-accent-danger: #C85A32;
+  --culina-accent-danger-text: #9A3F1F;
+  --culina-accent-on-danger: #FFFFFF;
+  --culina-accent-info-text: #21465A;
+  --culina-accent-purple-text: #5C315E;
+  --culina-border: #DFD0B5;
+  --culina-border-accent: #C9D6BE;
+  --culina-border-gold: #E8D28F;
+  --culina-border-danger: #EAC5B4;
+  --culina-hero-from: #22311A;
+  --culina-hero-via: #2E4022;
+  --culina-hero-to: #475933;
+  --culina-hero-text: #FAF5E8;
+  --culina-hero-highlight: #F7E3A1;
+  --culina-shadow-card: 0 6px 22px rgba(48, 34, 16, 0.08);
+  --culina-radius-card: 1.5rem;
+  --culina-font-display: "Fraunces", Georgia, serif;
+  --culina-font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --culina-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --culina-motion-ms: 220ms;
+}
+
+@layer base {
+  html {
+    font-family: var(--culina-font-sans);
+    background-color: var(--culina-bg-canvas);
+    color: var(--culina-text-primary);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--culina-motion-ms) ease, color var(--culina-motion-ms) ease;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--culina-font-display);
+    text-wrap: balance;
+  }
+}
+
+.culina-canvas {
+  background-color: var(--culina-bg-canvas);
+  color: var(--culina-text-primary);
+  transition: background-color var(--culina-motion-ms) ease, color var(--culina-motion-ms) ease;
+}
+
+[data-culina-theme="cristo"] .culina-canvas {
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(198, 149, 59, 0.08) 0%, transparent 70%),
+    radial-gradient(circle at 90% 85%, rgba(63, 82, 52, 0.05) 0%, transparent 45%);
+}
+
+[data-culina-theme="cyberpunk"] .culina-canvas {
+  background-image:
+    radial-gradient(ellipse 75% 40% at 50% -6%, rgba(34, 211, 238, 0.14) 0%, transparent 65%),
+    radial-gradient(circle at 12% 35%, rgba(139, 92, 246, 0.1) 0%, transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(236, 72, 153, 0.08) 0%, transparent 45%),
+    linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+.culina-nav-bar {
+  border-color: var(--culina-border);
+  background-color: color-mix(in srgb, var(--culina-bg-canvas) 91%, transparent);
+  transition: background-color var(--culina-motion-ms) ease, border-color var(--culina-motion-ms) ease;
+}
+
+[data-culina-theme="cyberpunk"] .culina-nav-bar {
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(34, 211, 238, 0.16);
+}
+
+.culina-hero-card {
+  border-color: var(--culina-border-accent);
+  background-image: linear-gradient(
+    135deg,
+    var(--culina-hero-from) 0%,
+    var(--culina-hero-via) 52%,
+    var(--culina-hero-to) 100%
+  );
+  color: var(--culina-hero-text);
+  box-shadow: var(--culina-shadow-card);
+  transition: box-shadow var(--culina-motion-ms) ease, border-color var(--culina-motion-ms) ease;
+}
+
+[data-culina-ornaments="cristo"] .culina-hero-card {
+  box-shadow: 0 10px 30px rgba(48, 34, 16, 0.14), inset 0 1px 0 rgba(247, 227, 161, 0.25);
+}
+
+[data-culina-theme="cyberpunk"] .culina-hero-card {
+  border-color: rgba(34, 211, 238, 0.42);
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(34, 211, 238, 0.16),
+    inset 0 1px 0 rgba(34, 211, 238, 0.28);
+}
+
+.culina-card-elevated {
+  border-color: var(--culina-border);
+  background-color: var(--culina-bg-elevated);
+  box-shadow: var(--culina-shadow-card);
+  transition: background-color var(--culina-motion-ms) ease, border-color var(--culina-motion-ms) ease;
+}
+
+[data-culina-theme="cyberpunk"] .culina-card-elevated {
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(34, 211, 238, 0.12);
+}
+
+.culina-btn-primary {
+  background-color: var(--culina-accent-primary);
+  color: var(--culina-accent-on-primary);
+  transition: background-color var(--culina-motion-ms) ease, box-shadow var(--culina-motion-ms) ease, transform 150ms ease;
+}
+
+.culina-btn-primary:hover {
+  background-color: var(--culina-accent-primary-hover);
+}
+
+[data-culina-theme="cyberpunk"] .culina-btn-primary {
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.26);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes culina-pop {
+  0% {
+    transform: scale(0.97);
+  }
+  55% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes culina-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes culina-step-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes culina-slide-next {
+  0% {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes culina-slide-prev {
+  0% {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes culina-celebrate {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-culina-pop {
+  animation: culina-pop 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-culina-shake {
+  animation: culina-shake 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-culina-enter {
+  animation: culina-step-enter 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-culina-slide-next {
+  animation: culina-slide-next 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-culina-slide-prev {
+  animation: culina-slide-prev 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-culina-celebrate {
+  animation: culina-celebrate 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.culina-reduce-motion *,
+.culina-reduce-motion *::before,
+.culina-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

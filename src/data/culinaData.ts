@@ -1,0 +1,1787 @@
+import {
+  Book,
+  CategoryId,
+  CommunityChannel,
+  Lesson,
+  Recipe,
+} from '../types/culina';
+
+export const CATEGORY_LABELS: Record<CategoryId, string> = {
+  argentina: 'Cocina Argentina',
+  italiana: 'Cocina Italiana',
+  mexicana: 'Cocina Mexicana',
+  reposteria: 'Repostería',
+  panaderia: 'Panadería',
+  saludable: 'Cocina Saludable',
+};
+
+export const BOOKS: Book[] = [
+  {
+    id: 'book-argentina',
+    category: 'argentina',
+    title: 'Cocina Argentina',
+    subtitle: 'Fuegos, masas criollas y sabores de bodegón',
+    description:
+      'Domina el repulgue tradicional, el punto justo de la fritura y la cocción lenta de olla con recetas emblemáticas del país.',
+    coverImage: '/src/assets/images/dish_empanadas_argentinas_1796754477182.jpg',
+    accentHex: '#0284C7',
+    recipeIds: ['rec-empanadas', 'rec-milanesa', 'rec-locro'],
+    lessonIds: ['les-empanadas', 'les-milanesa', 'les-locro'],
+  },
+  {
+    id: 'book-italiana',
+    category: 'italiana',
+    title: 'Cocina Italiana',
+    subtitle: 'Emulsiones sedosas, arroces y fermentos mediterráneos',
+    description:
+      'Aprende el manejo exacto del agua de cocción, el mantecato sin crema y el horneado crujiente de la cocina regional italiana.',
+    coverImage: '/src/assets/images/dish_pasta_carbonara_1796754477461.jpg',
+    accentHex: '#059669',
+    recipeIds: ['rec-carbonara', 'rec-risotto', 'rec-focaccia'],
+    lessonIds: ['les-carbonara', 'les-risotto', 'les-focaccia'],
+  },
+  {
+    id: 'book-mexicana',
+    category: 'mexicana',
+    title: 'Cocina Mexicana',
+    subtitle: 'Maíz nixtamalizado, chiles tostados y salsas vivas',
+    description:
+      'Descubre el equilibrio entre acidez, picante tostado y dulzor frutal en tacos, salsas de molcajete y adobos complejos.',
+    coverImage: '/src/assets/images/dish_tacos_al_pastor_1796754478064.jpg',
+    accentHex: '#D97706',
+    recipeIds: ['rec-tacos-pastor', 'rec-guacamole', 'rec-mole'],
+    lessonIds: ['les-tacos-pastor', 'les-guacamole', 'les-mole'],
+  },
+  {
+    id: 'book-reposteria',
+    category: 'reposteria',
+    title: 'Repostería',
+    subtitle: 'Masas quebradas, merengues estables y caramelos',
+    description:
+      'Domina temperaturas de azúcar, puntos de batido y horneado preciso para lograr postres equilibrados y brillantes.',
+    coverImage: '/src/assets/images/dish_lemon_tart_reposteria_1796754478952.jpg',
+    accentHex: '#E11D48',
+    recipeIds: ['rec-lemon-pie', 'rec-volcan', 'rec-flan'],
+    lessonIds: ['les-lemon-pie', 'les-volcan', 'les-flan'],
+  },
+  {
+    id: 'book-panaderia',
+    category: 'panaderia',
+    title: 'Panadería',
+    subtitle: 'Fermentación natural, pliegues y cortezas doradas',
+    description:
+      'Comprende la hidratación de la harina, el desarrollo del gluten y el vapor de horneado para migas alveoladas.',
+    coverImage: '/src/assets/images/dish_masa_madre_panaderia_1796754478795.jpg',
+    accentHex: '#B45309',
+    recipeIds: ['rec-masa-madre', 'rec-medialunas', 'rec-baguette'],
+    lessonIds: ['les-masa-madre', 'les-medialunas', 'les-baguette'],
+  },
+  {
+    id: 'book-saludable',
+    category: 'saludable',
+    title: 'Cocina Saludable',
+    subtitle: 'Nutrición cotidiana, cocciones suaves y textura fresca',
+    description:
+      'Combina cereales integrales, vegetales asados, proteínas limpias y emulsiones herbales llenas de sabor real.',
+    coverImage: '/src/assets/images/dish_bowl_saludable_1796754479530.jpg',
+    accentHex: '#0D9488',
+    recipeIds: ['rec-bowl-quinoa', 'rec-salmon', 'rec-crema-calabaza'],
+    lessonIds: ['les-bowl-quinoa', 'les-salmon', 'les-crema-calabaza'],
+  },
+];
+
+export const RECIPES: Recipe[] = [
+  // ARGENTINA
+  {
+    id: 'rec-empanadas',
+    bookId: 'book-argentina',
+    category: 'argentina',
+    title: 'Empanadas Salteñas Cortadas a Cuchillo',
+    subtitle: 'Relleno jugoso con papa, comino y repulgue tradicional',
+    prepTimeMin: 40,
+    cookTimeMin: 18,
+    servings: 12,
+    difficulty: 'Intermedio',
+    image: '/src/assets/images/dish_empanadas_argentinas_1796754477182.jpg',
+    illustrationKey: 'empanadas',
+    description:
+      'Clásico del norte argentino donde la carne se corta en cubos pequeños a cuchillo y el recado reposa en frío para lograr una empanada llena de caldo al hornear.',
+    ingredients: [
+      { name: 'Roast beef o nalga cortada a cuchillo', amount: 500, unit: 'g' },
+      { name: 'Cebolla blanca picada fina', amount: 350, unit: 'g' },
+      { name: 'Papa en cubos pequeños', amount: 180, unit: 'g' },
+      { name: 'Grasa vacuna o aceite neutro', amount: 60, unit: 'g' },
+      { name: 'Pimentón dulce y comino molido', amount: 2, unit: 'cditas' },
+      { name: 'Cebolla de verdeo fresca', amount: 80, unit: 'g' },
+      { name: 'Huevos duros picados', amount: 2, unit: 'u' },
+      { name: 'Tapas de empanada criolla', amount: 12, unit: 'u' },
+    ],
+    steps: [
+      'Blanquea las papas en cubos pequeños durante 4 minutos en agua con sal, escurre y reserva.',
+      'Rehoga la cebolla picada en la grasa vacuna caliente a fuego medio hasta que quede translúcida y dulce.',
+      'Agrega la carne cortada a cuchillo, sube el fuego apenas 2 minutos para sellar sin secar y retira del fuego.',
+      'Condimenta con pimentón dulce, comino, ají molido y sal; deja enfriar por completo en heladera al menos 2 horas.',
+      'Integra las papas cocidas, la cebolla de verdeo cruda y el huevo duro picado justo antes de armar.',
+      'Rellena cada disco, humedece apenas el borde, cierra realizando un repulgue firme de 13 pliegues y hornea a 230 °C durante 15 a 18 minutos.',
+    ],
+    culinaryTip:
+      'Enfriar el relleno en heladera solidifica la grasa y evita que el líquido rompa la masa al momento del armado.',
+    lessonId: 'les-empanadas',
+  },
+  {
+    id: 'rec-milanesa',
+    bookId: 'book-argentina',
+    category: 'argentina',
+    title: 'Milanesa Napolitana Clásica',
+    subtitle: 'Empanado adherente, salsa rápida de tomate y gratinado parejo',
+    prepTimeMin: 20,
+    cookTimeMin: 15,
+    servings: 4,
+    difficulty: 'Principiante',
+    image: '/src/assets/images/dish_milanesa_napolitana_1796854958041.jpg',
+    illustrationKey: 'milanesa',
+    description:
+      'Filetes tiernos de nalga pasados por huevada aromática con ajo y perejil, empanados a presión pareja y cubiertos con salsa casera y muzzarella.',
+    ingredients: [
+      { name: 'Nalga o bola de lomo en filetes finos', amount: 600, unit: 'g' },
+      { name: 'Huevos frescos', amount: 3, unit: 'u' },
+      { name: 'Pan rallado fino', amount: 250, unit: 'g' },
+      { name: 'Ajo picado y perejil fresco', amount: 2, unit: 'cdas' },
+      { name: 'Salsa de tomate triturado', amount: 240, unit: 'ml' },
+      { name: 'Queso muzzarella feteado', amount: 200, unit: 'g' },
+      { name: 'Jamón cocido natural', amount: 120, unit: 'g' },
+    ],
+    steps: [
+      'Retira bordes duros de la carne y golpea suavemente con martillo de cocina para emparejar el grosor.',
+      'Bate los huevos con ajo, perejil, sal y pimienta; sumerge la carne durante 10 minutos para hidratar.',
+      'Pasa cada filete por pan rallado presionando con la palma firme para que el apanado no se despegue al freír.',
+      'Fríe en aceite a 175 °C unos 2 minutos por lado hasta dorar y escurre sobre rejilla metálica.',
+      'Cubre cada milanesa con salsa de tomate condimentada, jamón y muzzarella, y gratina 4 minutos bajo grill fuerte.',
+    ],
+    culinaryTip:
+      'Escurrir sobre rejilla en lugar de papel evita que el vapor ablande la costra crujiente inferior.',
+    lessonId: 'les-milanesa',
+  },
+  {
+    id: 'rec-locro',
+    bookId: 'book-argentina',
+    category: 'argentina',
+    title: 'Locro Criollo de Invierno',
+    subtitle: 'Guiso espeso de maíz blanco, zapallo cabutia y quiquirimichi',
+    prepTimeMin: 35,
+    cookTimeMin: 120,
+    servings: 6,
+    difficulty: 'Avanzado',
+    image: '/src/assets/images/dish_locro_criollo_1796854959516.jpg',
+    illustrationKey: 'locro',
+    description:
+      'Cocción prolongada que aprovecha el almidón del maíz blanco y la textura cremosa del zapallo deshecho, coronado con salsa picante tibia.',
+    ingredients: [
+      { name: 'Maíz blanco pisado remojado 12 horas', amount: 350, unit: 'g' },
+      { name: 'Porotos pallares remojados', amount: 200, unit: 'g' },
+      { name: 'Zapallo cabutia en cubos', amount: 600, unit: 'g' },
+      { name: 'Falda o osobuco en trozos', amount: 500, unit: 'g' },
+      { name: 'Chorizo colorado en ruedas', amount: 150, unit: 'g' },
+      { name: 'Puerro y cebolla de verdeo', amount: 150, unit: 'g' },
+      { name: 'Pimentón y ají triturado para salsa', amount: 2, unit: 'cdas' },
+    ],
+    steps: [
+      'Escurre el maíz y los porotos remojados desde la noche anterior y colócalos en olla amplia con 2,5 litros de agua fría.',
+      'Cocina a hervor muy suave durante 60 minutos espumando la superficie de vez en cuando.',
+      'Incorpora los cortes de carne vacuna y el zapallo en cubos medianos para que se deshaga y espese el caldo.',
+      'Suma el chorizo colorado blanqueado y cocina otros 45 minutos removiendo el fondo con cuchara de madera.',
+      'Prepara el quiquirimichi salteando cebolla de verdeo en aceite tibio con pimentón y ají molido fuera del fuego.',
+      'Sirve el locro bien espeso y corona cada plato con una cucharada de salsa tibia.',
+    ],
+    culinaryTip:
+      'Nunca agregues el pimentón al aceite hirviendo o se volverá amargo; siempre fuera del fuego.',
+    lessonId: 'les-locro',
+  },
+
+  // ITALIANA
+  {
+    id: 'rec-carbonara',
+    bookId: 'book-italiana',
+    category: 'italiana',
+    title: 'Spaghetti alla Carbonara Romana',
+    subtitle: 'Crema natural de yemas, pecorino romano y guanciale crujiente',
+    prepTimeMin: 10,
+    cookTimeMin: 14,
+    servings: 2,
+    difficulty: 'Intermedio',
+    image: '/src/assets/images/dish_pasta_carbonara_1796754477461.jpg',
+    illustrationKey: 'carbonara',
+    description:
+      'La auténtica receta romana sin crema de leche: toda su untuosidad nace de emulsionar yemas de huevo con queso Pecorino y agua almidonada de la pasta.',
+    ingredients: [
+      { name: 'Spaghetti de sémola de trigo duro', amount: 220, unit: 'g' },
+      { name: 'Guanciale curado en bastones', amount: 120, unit: 'g' },
+      { name: 'Yemas de huevo frescas', amount: 3, unit: 'u' },
+      { name: 'Huevo entero', amount: 1, unit: 'u' },
+      { name: 'Queso Pecorino Romano rallado fino', amount: 70, unit: 'g' },
+      { name: 'Pimienta negra recién molida', amount: 1, unit: 'cdita' },
+    ],
+    steps: [
+      'Dora el guanciale en sartén fría a fuego medio-bajo hasta rendir su grasa y dejarlo crujiente; apaga el fuego.',
+      'En un bol mezcla las 3 yemas, el huevo entero, el pecorino rallado y abundante pimienta negra hasta formar una pasta densa.',
+      'Hierve los spaghetti en agua moderadamente salada hasta que queden al dente; reserva una taza del agua de cocción.',
+      'Pasa la pasta a la sartén con el guanciale y su grasa fuera del fuego y mezcla 15 segundos para bajar apenas la temperatura.',
+      'Vierte la mezcla de huevo y queso junto con un chorrito de agua almidonada caliente, agitando enérgicamente hasta lograr una crema brillante sin coagular.',
+    ],
+    culinaryTip:
+      'Si la sartén supera los 68 °C al sumar las yemas, obtendrás huevo revuelto en vez de emulsión sedosa.',
+    lessonId: 'les-carbonara',
+  },
+  {
+    id: 'rec-risotto',
+    bookId: 'book-italiana',
+    category: 'italiana',
+    title: 'Risotto ai Funghi Porcini',
+    subtitle: 'Grano carnaroli cremoso con caldo caliente y mantecato final',
+    prepTimeMin: 15,
+    cookTimeMin: 22,
+    servings: 3,
+    difficulty: 'Intermedio',
+    image: '/src/assets/images/dish_risotto_porcini_1796854958298.jpg',
+    illustrationKey: 'risotto',
+    description:
+      'Técnica norteña italiana basada en el tostado inicial del arroz (tostatura), liberación progresiva de almidón y batido frío final con manteca.',
+    ingredients: [
+      { name: 'Arroz Carnaroli o Arborio', amount: 270, unit: 'g' },
+      { name: 'Hongos porcini secos hidratados', amount: 35, unit: 'g' },
+      { name: 'Hongos portobello frescos laminados', amount: 180, unit: 'g' },
+      { name: 'Caldo de verduras muy caliente', amount: 900, unit: 'ml' },
+      { name: 'Vino blanco seco', amount: 80, unit: 'ml' },
+      { name: 'Manteca fría en cubos', amount: 45, unit: 'g' },
+      { name: 'Parmigiano Reggiano rallado', amount: 50, unit: 'g' },
+    ],
+    steps: [
+      'Hidrata los porcini en 200 ml de agua tibia y cuela el líquido aromático para sumarlo al caldo caliente.',
+      'Tuesta el arroz seco en sartén con un hilo de aceite y chalote picado durante 2 minutos hasta que los bordes se vean nacarados.',
+      'Desglasa con vino blanco seco y remueve hasta que el alcohol se evapore por completo.',
+      'Agrega caldo caliente de a un cucharón a la vez, removiendo con suavidad para liberar el almidón del grano.',
+      'A los 16 minutos incorpora los hongos salteados; apaga el fuego cuando el grano esté tierno con centro firme.',
+      'Realiza el mantecato batiendo vigorosamente la manteca fría y el queso para lograr la onda cremosa.',
+    ],
+    culinaryTip:
+      'El caldo debe estar siempre hirviendo suave en una olla contigua para no cortar la cocción del grano.',
+    lessonId: 'les-risotto',
+  },
+  {
+    id: 'rec-focaccia',
+    bookId: 'book-italiana',
+    category: 'italiana',
+    title: 'Focaccia Genovese al Romero',
+    subtitle: 'Masa aireada de alta hidratación con salmuera de aceite de oliva',
+    prepTimeMin: 25,
+    cookTimeMin: 24,
+    servings: 8,
+    difficulty: 'Principiante',
+    image: '/src/assets/images/dish_focaccia_romero_1796854959433.jpg',
+    illustrationKey: 'focaccia',
+    description:
+      'Pan plano italiano dorado por debajo y esponjoso en el centro gracias a su fermentación tranquila y emulsión de agua y oliva en los hoyuelos.',
+    ingredients: [
+      { name: 'Harina 000 o de fuerza', amount: 500, unit: 'g' },
+      { name: 'Agua tibia', amount: 360, unit: 'ml' },
+      { name: 'Levadura seca instantánea', amount: 5, unit: 'g' },
+      { name: 'Aceite de oliva virgen extra', amount: 60, unit: 'ml' },
+      { name: 'Sal fina', amount: 10, unit: 'g' },
+      { name: 'Romero fresco y sal en escamas', amount: 2, unit: 'cdas' },
+    ],
+    steps: [
+      'Mezcla harina, agua, levadura y 30 ml de aceite hasta integrar; reposa 20 minutos y luego amasa con la sal.',
+      'Realiza 3 series de pliegues suaves cada 30 minutos para fortalecer la red de gluten sin amasado intenso.',
+      'Transfiere a placa bien aceitada, estira con suavidad y deja levar 1 hora hasta duplicar volumen.',
+      'Bate 30 ml de aceite con 30 ml de agua (salamoia), distribuye encima y hunde las yemas de los dedos formando hoyuelos profundos.',
+      'Decora con romero fresco y sal en escamas y hornea a 220 °C por 22 a 25 minutos hasta dorar.',
+    ],
+    culinaryTip:
+      'La emulsión de agua y aceite (salamoia) mantiene la superficie húmeda y evita que el romero se queme rápido.',
+    lessonId: 'les-focaccia',
+  },
+
+  // MEXICANA
+  {
+    id: 'rec-tacos-pastor',
+    bookId: 'book-mexicana',
+    category: 'mexicana',
+    title: 'Tacos al Pastor con Piña Asada',
+    subtitle: 'Adobo de chile guajillo, achiote y tortilla de maíz tibia',
+    prepTimeMin: 30,
+    cookTimeMin: 18,
+    servings: 4,
+    difficulty: 'Intermedio',
+    image: '/src/assets/images/dish_tacos_al_pastor_1796754478064.jpg',
+    illustrationKey: 'tacos',
+    description:
+      'Versión casera en sartén de hierro del clásico trompo mexicano, equilibrando el perfume cítrico del achiote con piña caramelizada y cilantro fresco.',
+    ingredients: [
+      { name: 'Bondiola de cerdo en láminas finas', amount: 600, unit: 'g' },
+      { name: 'Chiles guajillo desvenados e hidratados', amount: 3, unit: 'u' },
+      { name: 'Pasta de achiote', amount: 25, unit: 'g' },
+      { name: 'Jugo de naranja y vinagre blanco', amount: 120, unit: 'ml' },
+      { name: 'Piña fresca en rebanadas', amount: 200, unit: 'g' },
+      { name: 'Tortillas de maíz nixtamalizado', amount: 12, unit: 'u' },
+      { name: 'Cebolla blanca, cilantro y limón', amount: 120, unit: 'g' },
+    ],
+    steps: [
+      'Tuesta brevemente los chiles guajillo en comal sin quemarlos y luego hidrata en agua caliente 15 minutos.',
+      'Licua los chiles con achiote, ajo, orégano, comino, jugo de naranja y vinagre hasta obtener un adobo liso.',
+      'Marina las láminas de cerdo con el adobo al menos 1 hora en frío.',
+      'Sella la carne a fuego alto en plancha o sartén de hierro bien caliente hasta obtener bordes caramelizados; dora la piña en la misma plancha.',
+      'Calienta las tortillas de maíz en comal, sirve el cerdo picado, cubos de piña asada, cebolla blanca, cilantro y gotas de limón.',
+    ],
+    culinaryTip:
+      'Hidratar el chile después de tostarlo ligeramente libera aceites aromáticos sin volver amarga la salsa.',
+    lessonId: 'les-tacos-pastor',
+  },
+  {
+    id: 'rec-guacamole',
+    bookId: 'book-mexicana',
+    category: 'mexicana',
+    title: 'Guacamole Tradicional en Molcajete',
+    subtitle: 'Emulsión rústica con cilantro machacado y chile serrano',
+    prepTimeMin: 12,
+    cookTimeMin: 0,
+    servings: 4,
+    difficulty: 'Principiante',
+    image: '/src/assets/images/dish_guacamole_molcajete_1796854985476.jpg',
+    illustrationKey: 'guacamole',
+    description:
+      'Más allá de pisar palta: la base aromática se muele primero con sal en grano para liberar los aceites esenciales del cilantro y el chile.',
+    ingredients: [
+      { name: 'Paltas Hass maduras pero firmes', amount: 3, unit: 'u' },
+      { name: 'Chile serrano o jalapeño fresco', amount: 1, unit: 'u' },
+      { name: 'Cebolla blanca en cubitos', amount: 60, unit: 'g' },
+      { name: 'Cilantro fresco picado', amount: 20, unit: 'g' },
+      { name: 'Jugo de lima o limón verde', amount: 30, unit: 'ml' },
+      { name: 'Tomate redondo sin semillas en cubos', amount: 100, unit: 'g' },
+    ],
+    steps: [
+      'Machaca primero la mitad de la cebolla, el chile y el cilantro junto con sal en grano hasta formar una pasta verde húmeda.',
+      'Corta las paltas al medio, retira el carozo y agrega la pulpa sobre la pasta aromática.',
+      'Aplasta de manera gruesa dejando trozos visibles para conservar textura artesanal.',
+      'Integra de inmediato el jugo de lima para evitar la oxidación y suma el resto de cebolla y tomate.',
+    ],
+    culinaryTip:
+      'Moler los aromáticos con sal antes que la palta multiplica el perfume sin necesidad de exceso de jugo cítrico.',
+    lessonId: 'les-guacamole',
+  },
+  {
+    id: 'rec-mole',
+    bookId: 'book-mexicana',
+    category: 'mexicana',
+    title: 'Mole Poblano Tradicional Rápido',
+    subtitle: 'Salsa aterciopelada de chiles tostados, especias y chocolate amargo',
+    prepTimeMin: 25,
+    cookTimeMin: 35,
+    servings: 4,
+    difficulty: 'Avanzado',
+    image: '/src/assets/images/dish_mole_poblano_1796854987182.jpg',
+    illustrationKey: 'mole',
+    description:
+      'Armonía de notas tostadas, frutos secos y cacao que envuelve piezas de pollo pochadas en su propio caldo.',
+    ingredients: [
+      { name: 'Supremas o muslos de pollo', amount: 600, unit: 'g' },
+      { name: 'Chiles ancho y pasilla secos', amount: 4, unit: 'u' },
+      { name: 'Almendras peladas y sésamo tostado', amount: 50, unit: 'g' },
+      { name: 'Caldo de pollo caliente', amount: 500, unit: 'ml' },
+      { name: 'Chocolate amargo al 70%', amount: 40, unit: 'g' },
+      { name: 'Tortilla de maíz frita y pan tostado', amount: 40, unit: 'g' },
+    ],
+    steps: [
+      'Pocha el pollo en agua con cebolla, ajo y laurel durante 22 minutos; reserva el caldo caliente.',
+      'Desvena los chiles secos y tuéstalos 15 segundos por lado; hidrátalos en caldo caliente.',
+      'Tuesta almendras, sésamo, canela y clavo en sartén seca hasta perfumar.',
+      'Licua los chiles hidratados con los frutos secos, tortilla y caldo hasta lograr una salsa fina y cuélala.',
+      'Cocina la salsa a fuego lento 15 minutos, derrite el chocolate amargo al final y baña el pollo tibio.',
+    ],
+    culinaryTip:
+      'El chocolate se añade al final con fuego bajo para aportar brillo sin que los azúcares se quemen en el fondo.',
+    lessonId: 'les-mole',
+  },
+
+  // REPOSTERÍA
+  {
+    id: 'rec-lemon-pie',
+    bookId: 'book-reposteria',
+    category: 'reposteria',
+    title: 'Lemon Pie con Merengue Suizo',
+    subtitle: 'Masa sablée crocante, curd cítrico brillante y picos dorados',
+    prepTimeMin: 35,
+    cookTimeMin: 25,
+    servings: 8,
+    difficulty: 'Intermedio',
+    image: '/src/assets/images/dish_lemon_tart_reposteria_1796754478952.jpg',
+    illustrationKey: 'lemon_pie',
+    description:
+      'Equilibrio preciso entre acidez cítrica, manteca fresca en la masa sablée y un merengue suizo sedoso pasteurizado a baño María.',
+    ingredients: [
+      { name: 'Harina 0000', amount: 250, unit: 'g' },
+      { name: 'Manteca fría en cubos', amount: 125, unit: 'g' },
+      { name: 'Azúcar impalpable', amount: 80, unit: 'g' },
+      { name: 'Jugo y ralladura de limón fresco', amount: 140, unit: 'ml' },
+      { name: 'Yemas para el relleno', amount: 4, unit: 'u' },
+      { name: 'Claras de huevo para merengue', amount: 4, unit: 'u' },
+      { name: 'Azúcar común para merengue', amount: 200, unit: 'g' },
+    ],
+    steps: [
+      'Arena la harina con la manteca fría y el azúcar impalpable; une con 1 yema sin amasar y refrigera 30 minutos.',
+      'Estira en tartera, pincha la base y hornea a blanco con peso a 180 °C durante 18 minutos hasta dorar.',
+      'Cocina a fuego suave el jugo de limón, azúcar, yemas y almidón de maíz disuelto hasta espesar como crema brillante.',
+      'Vierte la crema tibia sobre la base horneada y deja enfriar al menos 2 horas.',
+      'Calienta claras y azúcar a baño María a 60 °C hasta disolver cristales y bate hasta formar picos firmes y brillantes.',
+      'Decora formando picos y dora suavemente con soplete o golpe breve de grill.',
+    ],
+    culinaryTip:
+      'En el método sablage, mantener la manteca fría evita desarrollar gluten y garantiza una masa quebradiza.',
+    lessonId: 'les-lemon-pie',
+  },
+  {
+    id: 'rec-volcan',
+    bookId: 'book-reposteria',
+    category: 'reposteria',
+    title: 'Volcán Tibio de Chocolate Amargo',
+    subtitle: 'Corteza delgada horneada y centro líquido fundente al instante',
+    prepTimeMin: 15,
+    cookTimeMin: 10,
+    servings: 4,
+    difficulty: 'Intermedio',
+    image: '/src/assets/images/dish_volcan_chocolate_1796854987530.jpg',
+    illustrationKey: 'volcan',
+    description:
+      'Un juego exacto de temperatura y tiempo: los bordes cuajan como bizcocho húmedo mientras el corazón permanece como ganache fluida.',
+    ingredients: [
+      { name: 'Chocolate amargo 70% picado', amount: 150, unit: 'g' },
+      { name: 'Manteca sin sal', amount: 120, unit: 'g' },
+      { name: 'Huevos enteros más 2 yemas', amount: 4, unit: 'u' },
+      { name: 'Azúcar', amount: 90, unit: 'g' },
+      { name: 'Harina 0000 tamizada', amount: 45, unit: 'g' },
+    ],
+    steps: [
+      'Enmanteca moldes individuales y espolvorea con cacao amargo; refrigera los moldes.',
+      'Derrite el chocolate con la manteca a baño María suave y deja entibiar.',
+      'Bate los huevos, yemas y azúcar hasta espumar y aclarar el color.',
+      'Integra el chocolate tibio con espátula y luego la harina tamizada en movimientos envolventes.',
+      'Llena los moldes, enfría 20 minutos y hornea exactamente 9 a 10 minutos a 200 °C.',
+    ],
+    culinaryTip:
+      'Espolvorear el molde con cacao en lugar de harina mantiene la pared oscura y limpia al desmoldar.',
+    lessonId: 'les-volcan',
+  },
+  {
+    id: 'rec-flan',
+    bookId: 'book-reposteria',
+    category: 'reposteria',
+    title: 'Flan Casero de Leche y Vainilla',
+    subtitle: 'Cocción suave a baño María sin burbujas ni porosidad',
+    prepTimeMin: 15,
+    cookTimeMin: 50,
+    servings: 6,
+    difficulty: 'Principiante',
+    image: '/src/assets/images/dish_flan_casero_1796854986602.jpg',
+    illustrationKey: 'flan',
+    description:
+      'Postre clásico de textura sedosa cuando se controla la temperatura del baño María por debajo del punto de ebullición.',
+    ingredients: [
+      { name: 'Leche entera', amount: 500, unit: 'ml' },
+      { name: 'Huevos enteros', amount: 4, unit: 'u' },
+      { name: 'Yemas extra', amount: 2, unit: 'u' },
+      { name: 'Azúcar para el flan', amount: 110, unit: 'g' },
+      { name: 'Azúcar para el caramelo', amount: 140, unit: 'g' },
+      { name: 'Esencia natural de vainilla', amount: 1, unit: 'cdita' },
+    ],
+    steps: [
+      'Derrite 140 g de azúcar a fuego medio sin revolver con cuchara hasta lograr caramelo ámbar y cubre el molde.',
+      'Entibia la leche con la vainilla sin hervir.',
+      'Mezcla huevos, yemas y azúcar suavemente sin batir para evitar incorporar aire.',
+      'Vierte la leche tibia de a poco, cuela la mezcla y rellena el molde acaramelado.',
+      'Hornea a baño María tapado con aluminio a 150 °C durante 50 minutos hasta que el centro tiemble firme.',
+    ],
+    culinaryTip:
+      'Colar la mezcla y evitar que el agua del baño María hierva garantiza un flan liso, sin agujeritos.',
+    lessonId: 'les-flan',
+  },
+
+  // PANADERÍA
+  {
+    id: 'rec-masa-madre',
+    bookId: 'book-panaderia',
+    category: 'panaderia',
+    title: 'Pan de Masa Madre Hidratación 75%',
+    subtitle: 'Autólisis, pliegues en bol y horneado con vapor en olla',
+    prepTimeMin: 30,
+    cookTimeMin: 40,
+    servings: 10,
+    difficulty: 'Avanzado',
+    image: '/src/assets/images/dish_masa_madre_panaderia_1796754478795.jpg',
+    illustrationKey: 'masa_madre',
+    description:
+      'Pan de fermentación lenta y natural que desarrolla aromas lácticos complejos, corteza crujiente ampolla y miga abierta.',
+    ingredients: [
+      { name: 'Harina de fuerza 000', amount: 450, unit: 'g' },
+      { name: 'Harina integral de trigo', amount: 50, unit: 'g' },
+      { name: 'Agua filtrada a 26 °C', amount: 375, unit: 'ml' },
+      { name: 'Masa madre activa en su pico', amount: 100, unit: 'g' },
+      { name: 'Sal marina fina', amount: 10, unit: 'g' },
+    ],
+    steps: [
+      'Mezcla solo las harinas con 350 ml de agua y deja reposar 45 minutos (autólisis) para hidratar proteínas.',
+      'Incorpora la masa madre activa y luego la sal disuelta con los 25 ml restantes de agua.',
+      'Realiza 4 series de pliegues (coil folds) cada 30 minutos durante las primeras 2 horas de fermentación en bloque.',
+      'Preforma con tensión superficial, guarda en banetón enharinado y fermenta en frío 12 a 16 horas a 4 °C.',
+      'Haz un corte limpio con cuchilla (greñado) y hornea en olla de hierro tapada 20 minutos a 250 °C y 20 minutos destapada a 220 °C.',
+    ],
+    culinaryTip:
+      'El vapor atrapado dentro de la olla tapada retrasa la formación de corteza los primeros 15 minutos y maximiza el volumen del pan.',
+    lessonId: 'les-masa-madre',
+  },
+  {
+    id: 'rec-medialunas',
+    bookId: 'book-panaderia',
+    category: 'panaderia',
+    title: 'Medialunas de Manteca Hojaldradas',
+    subtitle: 'Empaste frío laminado en tres vueltas y almíbar brillante',
+    prepTimeMin: 45,
+    cookTimeMin: 16,
+    servings: 12,
+    difficulty: 'Avanzado',
+    image: '/src/assets/images/dish_medialunas_manteca_1796854999702.jpg',
+    illustrationKey: 'medialunas',
+    description:
+      'Clásico de la panadería argentina con capas finas de manteca y masa dulce perfumada con miel y ralladura cítrica.',
+    ingredients: [
+      { name: 'Harina 000', amount: 500, unit: 'g' },
+      { name: 'Leche entera fría', amount: 220, unit: 'ml' },
+      { name: 'Azúcar y miel', amount: 90, unit: 'g' },
+      { name: 'Levadura fresca', amount: 15, unit: 'g' },
+      { name: 'Manteca fría para empaste', amount: 200, unit: 'g' },
+      { name: 'Almíbar liviano para pintar', amount: 100, unit: 'ml' },
+    ],
+    steps: [
+      'Amasa harina, leche, azúcar, miel y levadura hasta lograr un bollo liso; refrigera 1 hora.',
+      'Forma un rectángulo fino de manteca fría entre dos papeles y mantenlo a 12 °C.',
+      'Envuelve la manteca dentro de la masa y realiza 3 vueltas simples refrigerando 40 minutos entre cada una.',
+      'Estira a 4 mm, corta triángulos alargados, enrolla sin aplastar los bordes y curva las puntas.',
+      'Fermenta hasta duplicar y hornea a 200 °C durante 15 minutos; pinta con almíbar al salir del horno.',
+    ],
+    culinaryTip:
+      'Si la manteca se derrite durante el estirado, devuelve la masa al frío de inmediato para no perder las capas.',
+    lessonId: 'les-medialunas',
+  },
+  {
+    id: 'rec-baguette',
+    bookId: 'book-panaderia',
+    category: 'panaderia',
+    title: 'Baguette Tradicional Crujiente',
+    subtitle: 'Prefermento poolish, greñado diagonal y horneado en piedra',
+    prepTimeMin: 25,
+    cookTimeMin: 22,
+    servings: 3,
+    difficulty: 'Intermedio',
+    image: '/src/assets/images/dish_baguette_artesanal_1796855000165.jpg',
+    illustrationKey: 'baguette',
+    description:
+      'Barra francesa ligera con sabor avellanado obtenido gracias a un prefermento líquido de 12 horas.',
+    ingredients: [
+      { name: 'Harina panadera 000', amount: 500, unit: 'g' },
+      { name: 'Agua total', amount: 340, unit: 'ml' },
+      { name: 'Levadura seca instantánea', amount: 3, unit: 'g' },
+      { name: 'Sal fina', amount: 10, unit: 'g' },
+    ],
+    steps: [
+      'La noche anterior mezcla 150 g de harina, 150 ml de agua y 0,5 g de levadura para crear el poolish.',
+      'Al día siguiente une el poolish espumoso con el resto de ingredientes hasta formar una masa suave.',
+      'Fermenta 90 minutos con un pliegue a los 45 minutos.',
+      'Divide en 3 bollos, da forma alargada y deja descansar sobre lienzo enharinado 40 minutos.',
+      'Realiza 5 cortes superpuestos casi paralelos al eje y hornea con vapor a 240 °C durante 22 minutos.',
+    ],
+    culinaryTip:
+      'Los cortes del greñado deben solaparse ligeramente para que la baguette abra de forma pareja a lo largo.',
+    lessonId: 'les-baguette',
+  },
+
+  // COCINA SALUDABLE
+  {
+    id: 'rec-bowl-quinoa',
+    bookId: 'book-saludable',
+    category: 'saludable',
+    title: 'Bowl de Quinoa, Batata y Huevo Poqué',
+    subtitle: 'Texturas tibias y crocantes con aderezo verde de hierbas',
+    prepTimeMin: 15,
+    cookTimeMin: 22,
+    servings: 2,
+    difficulty: 'Principiante',
+    image: '/src/assets/images/dish_bowl_saludable_1796754479530.jpg',
+    illustrationKey: 'bowl',
+    description:
+      'Plato completo balanceado en fibra, proteína de alto valor y grasas saludables con técnica limpia de huevo escalfado sin vinagre en exceso.',
+    ingredients: [
+      { name: 'Quinoa blanca bien lavada', amount: 160, unit: 'g' },
+      { name: 'Batata en cubos', amount: 300, unit: 'g' },
+      { name: 'Huevos frescos muy fríos', amount: 2, unit: 'u' },
+      { name: 'Palta madura en láminas', amount: 1, unit: 'u' },
+      { name: 'Semillas de zapallo y sésamo', amount: 25, unit: 'g' },
+      { name: 'Yogur natural, perejil y limón', amount: 90, unit: 'g' },
+    ],
+    steps: [
+      'Lava la quinoa bajo el chorro de agua fría hasta que no haga espuma (elimina saponinas amargas) y cuece 14 minutos.',
+      'Asa los cubos de batata con aceite de oliva y pimentón a 210 °C durante 22 minutos hasta caramelizar.',
+      'Escalfa los huevos en agua a 85 °C (burbujas pequeñas en el fondo, sin hervor fuerte) durante 3 minutos.',
+      'Procesa yogur natural, perejil, cilantro, jugo de limón y oliva para crear un aderezo verde ligero.',
+      'Arma el bowl con quinoa tibia, batata asada, palta, brotes verdes, semillas tostadas y el huevo poqué en el centro.',
+    ],
+    culinaryTip:
+      'Lavar la quinoa antes de cocinar elimina las saponinas naturales que dejan gusto amargo.',
+    lessonId: 'les-bowl-quinoa',
+  },
+  {
+    id: 'rec-salmon',
+    bookId: 'book-saludable',
+    category: 'saludable',
+    title: 'Salmón Sellado con Espárragos',
+    subtitle: 'Piel crocante al 80% y centro jugoso con limón asado',
+    prepTimeMin: 10,
+    cookTimeMin: 10,
+    servings: 2,
+    difficulty: 'Principiante',
+    image: '/src/assets/images/dish_salmon_esparragos_1796854999996.jpg',
+    illustrationKey: 'salmon',
+    description:
+      'Cocción rápida en sartén que protege los ácidos grasos omega-3 sin secar el centro del filete.',
+    ingredients: [
+      { name: 'Lomos de salmón con piel seca', amount: 340, unit: 'g' },
+      { name: 'Espárragos verdes sin tallo leñoso', amount: 250, unit: 'g' },
+      { name: 'Aceite de oliva extra virgen', amount: 20, unit: 'ml' },
+      { name: 'Limón en mitades y eneldo fresco', amount: 1, unit: 'u' },
+    ],
+    steps: [
+      'Seca muy bien la piel del salmón con papel absorbente y sala justo antes de llevar al fuego.',
+      'Coloca el filete con la piel hacia abajo en sartén caliente presionando 15 segundos para que no se arquee.',
+      'Cocina el 80% del tiempo del lado de la piel hasta que esté rígida y crujiente.',
+      'Voltea solo 60 a 90 segundos para terminar el punto y saltea los espárragos en la misma sartén.',
+      'Sirve con jugo de limón asado y eneldo picado.',
+    ],
+    culinaryTip:
+      'La humedad superficial roba calor y genera vapor; secar la piel garantiza crocancia dorada.',
+    lessonId: 'les-salmon',
+  },
+  {
+    id: 'rec-crema-calabaza',
+    bookId: 'book-saludable',
+    category: 'saludable',
+    title: 'Crema Sedosa de Calabaza y Jengibre',
+    subtitle: 'Asado previo para concentrar dulzor sin necesidad de crema',
+    prepTimeMin: 15,
+    cookTimeMin: 30,
+    servings: 4,
+    difficulty: 'Principiante',
+    image: '/src/assets/images/dish_crema_calabaza_1796855001656.jpg',
+    illustrationKey: 'crema',
+    description:
+      'Sopa aterciopelada cuya cremosidad proviene del horneado previo de la calabaza y una buena emulsión en licuadora.',
+    ingredients: [
+      { name: 'Calabaza anco pelada en cubos', amount: 800, unit: 'g' },
+      { name: 'Zanahoria y cebolla morada', amount: 250, unit: 'g' },
+      { name: 'Jengibre fresco rallado', amount: 15, unit: 'g' },
+      { name: 'Caldo suave de vegetales', amount: 650, unit: 'ml' },
+      { name: 'Semillas de calabaza tostadas', amount: 30, unit: 'g' },
+    ],
+    steps: [
+      'Asa la calabaza, cebolla y zanahoria 25 minutos a 200 °C para evaporar agua y caramelizar azúcares.',
+      'Pasa los vegetales a una olla con el jengibre rallado y el caldo caliente.',
+      'Procesa a máxima potencia añadiendo 1 cucharada de aceite de oliva al final para emulsionar la crema.',
+      'Sirve caliente con semillas de calabaza tostadas por encima.',
+    ],
+    culinaryTip:
+      'Asar los vegetales antes de licuar intensifica el sabor dulce natural sin sumar manteca ni crema.',
+    lessonId: 'les-crema-calabaza',
+  },
+];
+
+export const LESSONS: Lesson[] = [
+  {
+    id: 'les-empanadas',
+    bookId: 'book-argentina',
+    recipeId: 'rec-empanadas',
+    title: 'Secretos de la Empanada Salteña',
+    subtitle: 'Corte a cuchillo, reposo en frío y técnica de repulgue',
+    category: 'argentina',
+    xpReward: 40,
+    estimatedMinutes: 3,
+    exercises: [
+      {
+        id: 'ex-emp-1',
+        type: 'multiple_choice',
+        prompt: '¿Por qué es fundamental enfriar el recado de la empanada en la heladera antes de armarlas?',
+        options: [
+          'Para solidificar la grasa y evitar que el líquido rompa la masa',
+          'Para que la carne cruda termine de cocinarse en el frío',
+          'Para que la tapa absorba menos color en el horno',
+          'Para evitar usar huevos duros en el relleno',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Al solidificarse la grasa vacuna en frío, puedes armar rápido con relleno firme y al entrar al horno vuelve a fundirse creando el jugo interior.',
+      },
+      {
+        id: 'ex-emp-2',
+        type: 'fill_ingredients',
+        prompt: 'Completa los ingredientes clásicos del recado salteño:',
+        sentenceParts: [
+          'En el salteado dulce de cebolla se suma carne cortada a cuchillo, se perfuma con ',
+          ' y comino, y antes de armar se agregan ',
+          ' blanqueadas.',
+        ],
+        missingIngredients: ['pimentón dulce', 'papas en cubos'],
+        distractors: ['queso azul', 'crema de leche'],
+        explanation:
+          'El pimentón dulce aporta color rojo vivo y la papa blanqueada equilibra la textura jugosa del relleno salteño.',
+      },
+      {
+        id: 'ex-emp-3',
+        type: 'order_steps',
+        prompt: 'Ordena la secuencia correcta de preparación:',
+        correctSteps: [
+          'Rehogar cebolla en grasa vacuna hasta transparentar',
+          'Sellar brevemente la carne y condimentar con especias',
+          'Refrigerar el relleno al menos 2 horas',
+          'Integrar huevo duro y verdeo fresco antes del repulgue',
+        ],
+        explanation:
+          'El verdeo y el huevo siempre se agregan cuando el relleno ya está frío para mantener su frescura y color.',
+      },
+      {
+        id: 'ex-emp-4',
+        type: 'identify_technique',
+        prompt: 'Identifica la técnica culinaria descrita:',
+        scenario:
+          'Plegar y retorcer el borde de dos tapas de masa húmedas en secuencia continua de trece pliegues para sellar herméticamente el jugo interior.',
+        techniqueDiagram: 'repulgue',
+        options: ['Repulgue', 'Blanqueado', 'Autólisis', 'Desglasado'],
+        correctIndex: 0,
+        explanation:
+          'El repulgue crea un cordón trenzado resistente que resiste la presión del vapor interior durante el horneado.',
+      },
+    ],
+  },
+  {
+    id: 'les-milanesa',
+    bookId: 'book-argentina',
+    recipeId: 'rec-milanesa',
+    title: 'Empanado Firme y Crujiente',
+    subtitle: 'Adherencia del pan rallado y temperatura de fritura',
+    category: 'argentina',
+    xpReward: 35,
+    estimatedMinutes: 3,
+    exercises: [
+      {
+        id: 'ex-mil-1',
+        type: 'multiple_choice',
+        prompt: '¿Qué evita que el pan rallado se infle y se separe de la carne al freír?',
+        options: [
+          'Presionar con la palma firme y freír a 175 °C sin amontonar',
+          'Lavar la carne con agua fría después del huevo',
+          'Poner la milanesa en aceite frío desde el comienzo',
+          'Agregar harina encima de la salsa de tomate',
+        ],
+        correctIndex: 0,
+        explanation:
+          'La presión pareja adhiere el pan rallado al huevo y la temperatura constante sella la costra de inmediato.',
+      },
+      {
+        id: 'ex-mil-2',
+        type: 'fill_ingredients',
+        prompt: 'Completa la huevada y cubierta napolitana:',
+        sentenceParts: [
+          'La carne se hidrata en huevo batido con ',
+          ' picado, y tras freír se corona con salsa de tomate y queso ',
+          '.',
+        ],
+        missingIngredients: ['ajo y perejil', 'muzzarella'],
+        distractors: ['chocolate amargo', 'polenta'],
+        explanation:
+          'La pareja clásica de ajo y perejil aromatiza la huevada mientras la muzzarella funde en minutos bajo el grill.',
+      },
+      {
+        id: 'ex-mil-3',
+        type: 'order_steps',
+        prompt: 'Ordena los pasos para lograr una napolitana crocante:',
+        correctSteps: [
+          'Emparejar el grosor de la carne y sumergir en huevada',
+          'Empanar presionando ambos lados con pan rallado',
+          'Freír en aceite caliente y escurrir sobre rejilla',
+          'Cubrir con salsa, jamón y gratinar el queso',
+        ],
+        explanation:
+          'Escurrir en rejilla conserva el crocante inferior antes de llevar al gratinado final.',
+      },
+    ],
+  },
+  {
+    id: 'les-locro',
+    bookId: 'book-argentina',
+    recipeId: 'rec-locro',
+    title: 'Almidón y Fuego Lento en el Locro',
+    subtitle: 'Remojo de legumbres y cuidado del pimentón',
+    category: 'argentina',
+    xpReward: 45,
+    estimatedMinutes: 4,
+    exercises: [
+      {
+        id: 'ex-loc-1',
+        type: 'multiple_choice',
+        prompt: '¿Por qué el zapallo cabutia se incorpora en cubos medianos durante la cocción larga?',
+        options: [
+          'Porque al deshacerse espesa naturalmente el caldo con cremosidad',
+          'Para retirarlo intacto antes de servir',
+          'Para acidificar el maíz blanco',
+          'Para reducir el tiempo de remojo previo',
+        ],
+        correctIndex: 0,
+        explanation:
+          'El zapallo desintegrado junto al almidón del maíz blanco crea la textura espesa característica del buen locro.',
+      },
+      {
+        id: 'ex-loc-2',
+        type: 'fill_ingredients',
+        prompt: 'Completa la salsa picante tradicional (quiquirimichi):',
+        sentenceParts: [
+          'Retira la sartén del fuego antes de sumar ',
+          ' y ají molido sobre el aceite con cebolla de ',
+          '.',
+        ],
+        missingIngredients: ['pimentón', 'verdeo'],
+        distractors: ['canela', 'merengue'],
+        explanation:
+          'El pimentón se quema muy rápido y se vuelve amargo si toca aceite hirviendo.',
+      },
+    ],
+  },
+  {
+    id: 'les-carbonara',
+    bookId: 'book-italiana',
+    recipeId: 'rec-carbonara',
+    title: 'Emulsión Romana Sin Crema',
+    subtitle: 'Control térmico de yemas, pecorino y agua almidonada',
+    category: 'italiana',
+    xpReward: 40,
+    estimatedMinutes: 3,
+    exercises: [
+      {
+        id: 'ex-car-1',
+        type: 'multiple_choice',
+        prompt: '¿Por qué es clave retirar la sartén del fuego antes de volcar las yemas con queso?',
+        options: [
+          'Para evitar superar los 68 °C y coagular las yemas como huevo revuelto',
+          'Para que el guanciale se ablande con el aire frío',
+          'Para que la pasta pierda todo el almidón',
+          'Para evaporar la crema de leche',
+        ],
+        correctIndex: 0,
+        explanation:
+          'El calor residual de la pasta y el agua almidonada basta para pasteurizar y emulsionar sin cuajar el huevo.',
+      },
+      {
+        id: 'ex-car-2',
+        type: 'fill_ingredients',
+        prompt: 'Completa los 4 pilares originales de la carbonara:',
+        sentenceParts: [
+          'Solo necesitas pasta larga, yemas frescas, grasa crocante de ',
+          ' y queso ',
+          ' rallado fino.',
+        ],
+        missingIngredients: ['guanciale', 'pecorino'],
+        distractors: ['crema ácida', 'manteca dulce'],
+        explanation:
+          'La carbonara auténtica utiliza guanciale curado y queso de oveja Pecorino Romano.',
+      },
+      {
+        id: 'ex-car-3',
+        type: 'identify_technique',
+        prompt: '¿Qué técnica ocurre al batir grasa, queso y agua almidonada fuera del fuego?',
+        scenario:
+          'Dos fases que normalmente no se mezclan (grasa del guanciale y agua de cocción) se unen en una salsa brillante y estable gracias a la lecitina de la yema y el almidón.',
+        techniqueDiagram: 'emulsion',
+        options: ['Emulsión', 'Caramelización', 'Fermentación láctica', 'Blanqueado'],
+        correctIndex: 0,
+        explanation:
+          'La emulsión transforma ingredientes separados en una crema uniforme y aterciopelada.',
+      },
+      {
+        id: 'ex-car-4',
+        type: 'order_steps',
+        prompt: 'Ordena la ejecución perfecta de la carbonara:',
+        correctSteps: [
+          'Rendir la grasa del guanciale en sartén fría a fuego suave',
+          'Mezclar yemas, pecorino y pimienta negra en un bol',
+          'Cocer spaghetti al dente y guardar agua almidonada',
+          'Emulsionar pasta, huevo y agua tibia fuera del fuego',
+        ],
+        explanation:
+          'Tener la mezcla de yemas lista antes de colar la pasta te permite actuar en segundos.',
+      },
+    ],
+  },
+  {
+    id: 'les-risotto',
+    bookId: 'book-italiana',
+    recipeId: 'rec-risotto',
+    title: 'Tostatura y Mantecato del Risotto',
+    subtitle: 'Liberación progresiva de almidón con caldo caliente',
+    category: 'italiana',
+    xpReward: 40,
+    estimatedMinutes: 3,
+    exercises: [
+      {
+        id: 'ex-ris-1',
+        type: 'multiple_choice',
+        prompt: '¿Para qué se añade el caldo caliente de a un cucharón a la vez?',
+        options: [
+          'Permite que los granos rocen entre sí y liberen su almidón cremoso',
+          'Evita que el arroz absorba sabor',
+          'Enfría el sartén entre cada paso',
+          'Sirve para lavar los hongos dentro de la olla',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Con poco líquido y movimiento suave, la fricción libera amilopectina y crea la crema natural sin agregar crema.',
+      },
+      {
+        id: 'ex-ris-2',
+        type: 'fill_ingredients',
+        prompt: 'Completa el mantecato final fuera del fuego:',
+        sentenceParts: [
+          'Apaga la hornalla y bate enérgicamente cubos de ',
+          ' bien fría junto con queso ',
+          ' rallado.',
+        ],
+        missingIngredients: ['manteca', 'parmigiano'],
+        distractors: ['levadura', 'vinagre'],
+        explanation:
+          'El contraste de temperatura entre la manteca fría y el arroz caliente produce un brillo inigualable.',
+      },
+    ],
+  },
+  {
+    id: 'les-focaccia',
+    bookId: 'book-italiana',
+    recipeId: 'rec-focaccia',
+    title: 'Focaccia y Salamoia Ligur',
+    subtitle: 'Emulsión superficial y fermentación sin amasado pesado',
+    category: 'italiana',
+    xpReward: 35,
+    estimatedMinutes: 3,
+    exercises: [
+      {
+        id: 'ex-foc-1',
+        type: 'multiple_choice',
+        prompt: '¿Cuál es el propósito de verter la salamoia (aceite + agua) sobre los hoyuelos antes de hornear?',
+        options: [
+          'Mantiene la corteza húmeda al inicio y genera bordes dorados y tiernos',
+          'Endurece la miga como galleta seca',
+          'Reemplaza completamente la levadura',
+          'Evita que el horno supere los 100 °C',
+        ],
+        correctIndex: 0,
+        explanation:
+          'El agua se evapora creando vapor mientras el aceite dora la superficie y las paredes de cada hoyuelo.',
+      },
+      {
+        id: 'ex-foc-2',
+        type: 'order_steps',
+        prompt: 'Ordena las etapas de la focaccia genovesa:',
+        correctSteps: [
+          'Mezclar harina, agua y levadura y reposar 20 minutos',
+          'Realizar 3 series de pliegues suaves cada 30 minutos',
+          'Estirar en placa aceitada y dejar levar hasta duplicar',
+          'Hundir dedos con salamoia, romero y hornear a 220 °C',
+        ],
+        explanation:
+          'Los pliegues ordenan el gluten con mínimo esfuerzo en masas húmedas.',
+      },
+    ],
+  },
+  {
+    id: 'les-tacos-pastor',
+    bookId: 'book-mexicana',
+    recipeId: 'rec-tacos-pastor',
+    title: 'Adobo de Chiles y Plancha Viva',
+    subtitle: 'Balance de achiote, cítricos y piña caramelizada',
+    category: 'mexicana',
+    xpReward: 40,
+    estimatedMinutes: 3,
+    exercises: [
+      {
+        id: 'ex-tac-1',
+        type: 'multiple_choice',
+        prompt: '¿Qué precaución debes tener al tostar chiles guajillo secos en comal?',
+        options: [
+          'Pasarlos solo unos segundos por lado sin que ennegrezcan ni humeen',
+          'Dejarlos 10 minutos hasta que se carbonicen',
+          'Hervirlos en aceite frío toda la noche',
+          'Licuarlos con las semillas crudas sin hidratar',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Un tostado rápido despierta aromas dulces; quemar el chile seco vuelve amargo todo el adobo.',
+      },
+      {
+        id: 'ex-tac-2',
+        type: 'fill_ingredients',
+        prompt: 'Completa el armado tradicional del taco al pastor:',
+        sentenceParts: [
+          'Sobre la tortilla de maíz tibia se sirve el cerdo adobado, cubos de ',
+          ' asada, cebolla blanca, ',
+          ' fresco y gotas de limón.',
+        ],
+        missingIngredients: ['piña', 'cilantro'],
+        distractors: ['rucula', 'alcaparras'],
+        explanation:
+          'El dulzor ácido de la piña asada y la frescura del cilantro cortan la riqueza del adobo especiado.',
+      },
+      {
+        id: 'ex-tac-3',
+        type: 'order_steps',
+        prompt: 'Ordena el proceso del adobo al taco:',
+        correctSteps: [
+          'Tostar brevemente e hidratar los chiles guajillo',
+          'Licuar con achiote, naranja y especias',
+          'Marinar las láminas de cerdo al menos 1 hora',
+          'Sellar en plancha muy caliente junto a la piña',
+        ],
+        explanation:
+          'El calor intenso carameliza los azúcares del jugo de naranja y la piña sin hervir la carne.',
+      },
+    ],
+  },
+  {
+    id: 'les-guacamole',
+    bookId: 'book-mexicana',
+    recipeId: 'rec-guacamole',
+    title: 'Aromáticos en Molcajete',
+    subtitle: 'Textura artesanal y control de oxidación',
+    category: 'mexicana',
+    xpReward: 30,
+    estimatedMinutes: 2,
+    exercises: [
+      {
+        id: 'ex-gua-1',
+        type: 'multiple_choice',
+        prompt: '¿Por qué se muelen primero el chile, la cebolla y el cilantro con sal antes de sumar la palta?',
+        options: [
+          'Para romper fibras y liberar aceites aromáticos que perfuman toda la preparación',
+          'Para secar por completo la palta',
+          'Para cocinar la cebolla durante 20 minutos',
+          'Para evitar usar jugo de lima',
+        ],
+        correctIndex: 0,
+        explanation:
+          'La fricción contra la piedra volcánica con sal en grano extrae jugos esenciales imposibles de lograr solo picando.',
+      },
+      {
+        id: 'ex-gua-2',
+        type: 'fill_ingredients',
+        prompt: 'Completa el toque protector del guacamole:',
+        sentenceParts: [
+          'Tras aplastar de forma gruesa la palta se añade jugo de ',
+          ' para evitar la oxidación y ',
+          ' en cubos sin semillas.',
+        ],
+        missingIngredients: ['lima', 'tomate'],
+        distractors: ['mayonesa', 'vinagre balsámico'],
+        explanation:
+          'La vitamina C y acidez de la lima frenan el oscurecimiento enzimático de la palta.',
+      },
+    ],
+  },
+  {
+    id: 'les-mole',
+    bookId: 'book-mexicana',
+    recipeId: 'rec-mole',
+    title: 'Capas de Tostado en el Mole',
+    subtitle: 'Chiles, semillas y cacao en armonía',
+    category: 'mexicana',
+    xpReward: 45,
+    estimatedMinutes: 4,
+    exercises: [
+      {
+        id: 'ex-mol-1',
+        type: 'multiple_choice',
+        prompt: '¿En qué momento se incorpora el chocolate amargo en la olla del mole?',
+        options: [
+          'Al final de la cocción a fuego muy bajo para fundir sin quemarse',
+          'Al principio junto con los chiles secos en comal ardiente',
+          'Directamente sobre el pollo crudo sin caldo',
+          'Como reemplazo de las almendras tostadas',
+        ],
+        correctIndex: 0,
+        explanation:
+          'El cacao y su azúcar se queman fácilmente si hierven mucho tiempo; agregarlo al final da brillo y profundidad.',
+      },
+      {
+        id: 'ex-mol-2',
+        type: 'identify_technique',
+        prompt: '¿Qué proceso previo permite obtener un caldo aromático y carne tierna al mismo tiempo?',
+        scenario:
+          'Cocinar las piezas de pollo sumergidas en líquido aromático por debajo del hervor violento (~85–90 °C) para conservar jugosidad y aprovechar el caldo resultante.',
+        techniqueDiagram: 'escalfado',
+        options: ['Pochado / Escalfado', 'Fritura profunda', 'Flameado', 'Ahumado en frío'],
+        correctIndex: 0,
+        explanation:
+          'El pochado suave evita que las proteínas se contraigan bruscamente y entrega un fondo limpio ideal para el mole.',
+      },
+    ],
+  },
+  {
+    id: 'les-lemon-pie',
+    bookId: 'book-reposteria',
+    recipeId: 'rec-lemon-pie',
+    title: 'Sablage y Merengue Suizo',
+    subtitle: 'Masa quebradiza y pasteurización segura de claras',
+    category: 'reposteria',
+    xpReward: 40,
+    estimatedMinutes: 3,
+    exercises: [
+      {
+        id: 'ex-lem-1',
+        type: 'multiple_choice',
+        prompt: '¿Qué diferencia al merengue suizo del merengue francés tradicional?',
+        options: [
+          'Las claras y el azúcar se calientan a baño María (~60 °C) antes de batir',
+          'Se prepara con almíbar a 150 °C volcado de golpe',
+          'Lleva harina tamizada dentro de las claras',
+          'No contiene azúcar en su fórmula',
+        ],
+        correctIndex: 0,
+        explanation:
+          'El baño María disuelve por completo los cristales de azúcar, pasteuriza las claras y aporta brillo y estabilidad.',
+      },
+      {
+        id: 'ex-lem-2',
+        type: 'identify_technique',
+        prompt: 'Identifica la técnica clave del merengue suizo:',
+        scenario:
+          'Disolver azúcar en claras sobre vapor tibio a 60 °C sin superar 65 °C antes de montar en batidora hasta lograr picos firmes y satinados.',
+        techniqueDiagram: 'merengue',
+        options: ['Merengue suizo a baño María', 'Caramelizado en seco', 'Autólisis fría', 'Sablage inverso'],
+        correctIndex: 0,
+        explanation:
+          'Mantener el baño María debajo de 65 °C evita que la clara coagule antes del batido.',
+      },
+      {
+        id: 'ex-lem-3',
+        type: 'order_steps',
+        prompt: 'Ordena la construcción del Lemon Pie:',
+        correctSteps: [
+          'Arenar harina y manteca fría y refrigerar la masa',
+          'Hornear a blanco la base con peso hasta dorar',
+          'Cocinar el curd cítrico y enfriar sobre la base',
+          'Cubrir con merengue suizo firme y dorar picos',
+        ],
+        explanation:
+          'Enfriar el relleno cítrico evita que el merengue resbale o forme líquido en la superficie.',
+      },
+    ],
+  },
+  {
+    id: 'les-volcan',
+    bookId: 'book-reposteria',
+    recipeId: 'rec-volcan',
+    title: 'El Punto Exacto del Volcán',
+    subtitle: 'Cocción periférica y corazón fundente',
+    category: 'reposteria',
+    xpReward: 35,
+    estimatedMinutes: 3,
+    exercises: [
+      {
+        id: 'ex-vol-1',
+        type: 'multiple_choice',
+        prompt: '¿Por qué se refrigera la mezcla ya servida en los moldes antes de hornear?',
+        options: [
+          'Retrasa el calor hacia el centro permitiendo que los bordes cuajen primero',
+          'Hace que el chocolate pierda su color oscuro',
+          'Disuelve el cacao del molde',
+          'Aumenta el tiempo de horno a 45 minutos',
+        ],
+        correctIndex: 0,
+        explanation:
+          'El contraste térmico entre el molde frío y el horno a 200 °C logra un exterior firme y centro líquido en 10 minutos.',
+      },
+      {
+        id: 'ex-vol-2',
+        type: 'fill_ingredients',
+        prompt: 'Completa la preparación previa de los moldes:',
+        sentenceParts: [
+          'Unta los moldes con manteca blanda y espolvorea con ',
+          ' amargo para evitar manchas blancas de ',
+          ' al desmoldar.',
+        ],
+        missingIngredients: ['cacao', 'harina'],
+        distractors: ['sal gruesa', 'almidón'],
+        explanation:
+          'El cacao cumple la misma función antiadherente manteniendo un acabado oscuro impecable.',
+      },
+    ],
+  },
+  {
+    id: 'les-flan',
+    bookId: 'book-reposteria',
+    recipeId: 'rec-flan',
+    title: 'Flan Sedoso Sin Burbujas',
+    subtitle: 'Control de temperatura en baño María',
+    category: 'reposteria',
+    xpReward: 30,
+    estimatedMinutes: 2,
+    exercises: [
+      {
+        id: 'ex-fla-1',
+        type: 'multiple_choice',
+        prompt: '¿Qué ocurre si el agua del baño María hierve fuerte dentro del horno?',
+        options: [
+          'El huevo coagula rápido formando burbujas de vapor y textura porosa',
+          'El caramelo desaparece por completo',
+          'El flan tarda 3 horas en espesar',
+          'La vainilla cambia a color azul',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Para un flan liso y sedoso, el horno suave (150 °C) y el molde tapado mantienen la mezcla serena.',
+      },
+      {
+        id: 'ex-fla-2',
+        type: 'order_steps',
+        prompt: 'Ordena los pasos para evitar poros en el flan:',
+        correctSteps: [
+          'Caramelizar el molde sin revolver el azúcar seco',
+          'Integrar huevos y azúcar suavemente sin batir espuma',
+          'Colar la mezcla con leche tibia antes de llenar',
+          'Hornear tapado a baño María suave a 150 °C',
+        ],
+        explanation:
+          'No batir aire y colar eliminan las microburbujas antes de entrar al horno.',
+      },
+    ],
+  },
+  {
+    id: 'les-masa-madre',
+    bookId: 'book-panaderia',
+    recipeId: 'rec-masa-madre',
+    title: 'Fermentación Natural y Autólisis',
+    subtitle: 'Fuerza de gluten sin amasado mecánico',
+    category: 'panaderia',
+    xpReward: 50,
+    estimatedMinutes: 4,
+    exercises: [
+      {
+        id: 'ex-mas-1',
+        type: 'identify_technique',
+        prompt: '¿Cómo se llama el reposo inicial de solo harina y agua antes de añadir levadura/masa madre y sal?',
+        scenario:
+          'Mezclar únicamente harina y agua durante 45 minutos permite que las proteínas glutenina y gliadina hidraten por sí solas y formen elasticidad sin fricción.',
+        techniqueDiagram: 'autolisis',
+        options: ['Autólisis', 'Greñado', 'Sablage', 'Mantecato'],
+        correctIndex: 0,
+        explanation:
+          'La autólisis mejora la extensibilidad de la masa, facilita el volumen final y reduce el amasado manual.',
+      },
+      {
+        id: 'ex-mas-2',
+        type: 'fill_ingredients',
+        prompt: 'Completa la fórmula base de este pan artesanal:',
+        sentenceParts: [
+          'Combinamos harina de fuerza, un toque integral, agua a 26 °C, ',
+          ' activa en su pico y ',
+          ' fina tras la autólisis.',
+        ],
+        missingIngredients: ['masa madre', 'sal marina'],
+        distractors: ['polvo de hornear', 'claras montadas'],
+        explanation:
+          'La sal fortalece la red de gluten y regula la velocidad de fermentación de la masa madre.',
+      },
+      {
+        id: 'ex-mas-3',
+        type: 'order_steps',
+        prompt: 'Ordena el ciclo completo de un pan de masa madre:',
+        correctSteps: [
+          'Autólisis de harinas y agua por 45 minutos',
+          'Incorporar masa madre, sal y realizar pliegues cada 30 min',
+          'Fermentación larga en frío de 12 a 16 horas',
+          'Greñado con cuchilla y horneado en olla tapada con vapor',
+        ],
+        explanation:
+          'La fermentación fría facilita el corte limpio y desarrolla acidez equilibrada.',
+      },
+    ],
+  },
+  {
+    id: 'les-medialunas',
+    bookId: 'book-panaderia',
+    recipeId: 'rec-medialunas',
+    title: 'Laminado Frío de Medialunas',
+    subtitle: 'Capas alternadas de masa y manteca',
+    category: 'panaderia',
+    xpReward: 45,
+    estimatedMinutes: 4,
+    exercises: [
+      {
+        id: 'ex-med-1',
+        type: 'multiple_choice',
+        prompt: '¿Qué pasa si estiras la masa cuando la manteca del empaste está demasiado blanda?',
+        options: [
+          'La manteca se absorbe dentro de la masa y desaparecen las capas hojaldradas',
+          'Se duplican las capas automáticamente',
+          'El almíbar se carameliza antes de hornear',
+          'La levadura muere al instante',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Tanto masa como manteca deben tener plasticidad similar en frío (~12 °C) para mantenerse en láminas separadas.',
+      },
+      {
+        id: 'ex-med-2',
+        type: 'fill_ingredients',
+        prompt: 'Completa el toque final al salir del horno:',
+        sentenceParts: [
+          'Apenas salen doradas del horno se pincelan con ',
+          ' tibio para dar brillo y humedad sobre la corteza de ',
+          '.',
+        ],
+        missingIngredients: ['almíbar', 'manteca'],
+        distractors: ['salsa de soja', 'vinagre'],
+        explanation:
+          'El almíbar penetra superficialmente y conserva tiernas las medialunas durante horas.',
+      },
+    ],
+  },
+  {
+    id: 'les-baguette',
+    bookId: 'book-panaderia',
+    recipeId: 'rec-baguette',
+    title: 'Prefermento Poolish y Greñado',
+    subtitle: 'Aroma complejo y apertura pareja en horno',
+    category: 'panaderia',
+    xpReward: 40,
+    estimatedMinutes: 3,
+    exercises: [
+      {
+        id: 'ex-bag-1',
+        type: 'multiple_choice',
+        prompt: '¿Qué aporta preparar un poolish (prefermento líquido) la noche anterior?',
+        options: [
+          'Mayor aroma a cereal, miga extensible y conservación más prolongada',
+          'Corteza blanda sin color',
+          'Reemplaza el uso de sal en la masa',
+          'Evita la necesidad de hornear con vapor',
+        ],
+        correctIndex: 0,
+        explanation:
+          'La hidratación prolongada con mínima levadura genera ésteres aromáticos y una miga liviana.',
+      },
+      {
+        id: 'ex-bag-2',
+        type: 'order_steps',
+        prompt: 'Ordena los pasos finales de la baguette:',
+        correctSteps: [
+          'Fermentar el poolish líquido 12 horas',
+          'Amasar con resto de harina y sal y dar fermentación en bloque',
+          'Formar barras tensas sobre lienzo enharinado',
+          'Hacer cortes casi paralelos y hornear con vapor',
+        ],
+        explanation:
+          'Los cortes casi paralelos al eje permiten que las orejas abran de manera uniforme.',
+      },
+    ],
+  },
+  {
+    id: 'les-bowl-quinoa',
+    bookId: 'book-saludable',
+    recipeId: 'rec-bowl-quinoa',
+    title: 'Quinoa Limpia y Huevo Poqué',
+    subtitle: 'Eliminación de saponinas y escalfado preciso',
+    category: 'saludable',
+    xpReward: 35,
+    estimatedMinutes: 3,
+    exercises: [
+      {
+        id: 'ex-bow-1',
+        type: 'multiple_choice',
+        prompt: '¿Por qué se lava la quinoa bajo agua fría frotando los granos antes de hervirla?',
+        options: [
+          'Para retirar las saponinas naturales de la cáscara que dan sabor amargo',
+          'Para activar gluten dentro del grano',
+          'Para cambiar su color a verde',
+          'Para que se cocine en 30 segundos',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Enjuagar hasta que deje de salir espuma garantiza una quinoa limpia y de sabor suave a nuez.',
+      },
+      {
+        id: 'ex-bow-2',
+        type: 'identify_technique',
+        prompt: 'Identifica la técnica usada para cocinar el huevo sin cáscara:',
+        scenario:
+          'Sumergir el huevo fresco en agua a 85 °C con burbujas diminutas en el fondo (sin ebullición fuerte) durante 3 minutos para lograr clara firme y yema líquida.',
+        techniqueDiagram: 'escalfado',
+        options: ['Escalfado (Poqué)', 'Fritura en aceite', 'Horneado a blanco', 'Repulgue'],
+        correctIndex: 0,
+        explanation:
+          'El agua tranquila a 85 °C evita que el hervor rompa la clara y envuelve la yema con suavidad.',
+      },
+      {
+        id: 'ex-bow-3',
+        type: 'fill_ingredients',
+        prompt: 'Completa el aderezo verde fresco del bowl:',
+        sentenceParts: [
+          'Procesa ',
+          ' natural con perejil, cilantro, oliva y jugo de ',
+          ' para lograr una salsa liviana.',
+        ],
+        missingIngredients: ['yogur', 'limón'],
+        distractors: ['manteca derretida', 'dulce de leche'],
+        explanation:
+          'El yogur aporta cremosidad proteica sin necesidad de aceites excesivos.',
+      },
+    ],
+  },
+  {
+    id: 'les-salmon',
+    bookId: 'book-saludable',
+    recipeId: 'rec-salmon',
+    title: 'Piel Crocante en Pescados',
+    subtitle: 'Regla 80/20 y secado superficial',
+    category: 'saludable',
+    xpReward: 35,
+    estimatedMinutes: 3,
+    exercises: [
+      {
+        id: 'ex-sal-1',
+        type: 'multiple_choice',
+        prompt: '¿Qué significa la regla 80/20 al cocinar un filete de salmón con piel en sartén?',
+        options: [
+          'Cocinar el 80% del tiempo sobre la piel y solo 20% del otro lado al final',
+          'Usar 80% de manteca y 20% de agua',
+          'Cortar el filete en trozos de 20 gramos',
+          'Hornear 80 minutos a 20 °C',
+        ],
+        correctIndex: 0,
+        explanation:
+          'La piel protege la carne del calor directo mientras se vuelve crujiente; voltear solo al final evita secar el centro.',
+      },
+      {
+        id: 'ex-sal-2',
+        type: 'fill_ingredients',
+        prompt: 'Completa el acabado fresco del plato:',
+        sentenceParts: [
+          'Seca la piel antes de sellar, saltea los ',
+          ' en la misma sartén y termina con ',
+          ' asado y eneldo.',
+        ],
+        missingIngredients: ['espárragos', 'limón'],
+        distractors: ['papa frita', 'merengue'],
+        explanation:
+          'La acidez del limón asado realza el sabor marino y equilibra la untuosidad natural del salmón.',
+      },
+    ],
+  },
+  {
+    id: 'les-crema-calabaza',
+    bookId: 'book-saludable',
+    recipeId: 'rec-crema-calabaza',
+    title: 'Concentración de Sabor al Horno',
+    subtitle: 'Dulzor natural sin crema de leche',
+    category: 'saludable',
+    xpReward: 30,
+    estimatedMinutes: 2,
+    exercises: [
+      {
+        id: 'ex-cre-1',
+        type: 'multiple_choice',
+        prompt: '¿Por qué asamos la calabaza en horno antes de licuar la sopa en lugar de hervirla en mucha agua?',
+        options: [
+          'Evapora agua excedente y carameliza azúcares multiplicando el sabor',
+          'Hace que la calabaza quede cruda por dentro',
+          'Elimina todas las fibras vegetales',
+          'Impide que el jengibre se mezcle',
+        ],
+        correctIndex: 0,
+        explanation:
+          'El asado concentra sabor y dulzor natural sin diluir los aromas en caldo sobrante.',
+      },
+      {
+        id: 'ex-cre-2',
+        type: 'order_steps',
+        prompt: 'Ordena los pasos de la crema sedosa:',
+        correctSteps: [
+          'Asar calabaza, cebolla y zanahoria a 200 °C',
+          'Volcar en olla con jengibre rallado y caldo caliente',
+          'Procesar con un hilo de oliva para emulsionar',
+          'Servir con semillas tostadas de calabaza',
+        ],
+        explanation:
+          'El aceite de oliva emulsionado al licuar aporta cuerpo sedoso y brillo.',
+      },
+    ],
+  },
+];
+
+export const INITIAL_COMMUNITY_CHANNELS: CommunityChannel[] = [
+  {
+    id: 'ch-masa-madre',
+    name: 'Maestros de la Masa Madre',
+    description:
+      'Compartimos hidrataciones, horarios de fermentación en frío y trucos para lograr migas bien abiertas en horno doméstico.',
+    category: 'panaderia',
+    authorName: 'Lucía Fernández',
+    memberCount: 342,
+    isJoined: true,
+    createdAt: 'Hace 3 días',
+    recipes: [
+      {
+        id: 'cr-1',
+        authorName: 'Lucía Fernández',
+        title: 'Pan Rústico con Semillas Tostadas',
+        prepTimeMin: 35,
+        servings: 8,
+        description:
+          'Hidratación al 72% incorporando semillas de girasol y lino previamente hidratadas para que no roben agua a la miga.',
+        ingredients: [
+          '450 g harina 000',
+          '50 g centeno integral',
+          '360 ml agua',
+          '100 g masa madre activa',
+          '60 g mix de semillas remojadas',
+          '10 g sal',
+        ],
+        steps: [
+          'Remoja las semillas 30 minutos en 60 ml de agua para evitar que sequen la masa.',
+          'Realiza autólisis de harinas con 300 ml de agua durante 40 minutos.',
+          'Integra masa madre, sal y suma las semillas hidratadas en el segundo pliegue.',
+          'Fermenta en heladera toda la noche y hornea en olla tapada a 245 °C.',
+        ],
+        createdAt: 'Hace 2 días',
+      },
+    ],
+    questions: [
+      {
+        id: 'cq-1',
+        authorName: 'Martín Soler',
+        question: '¿Cómo sabes que tu masa madre está en el pico ideal para mezclar con la harina?',
+        options: [
+          'Duplicó o triplicó volumen, tiene cúpula abombada y burbujas activas',
+          'Cuando está completamente chata y con líquido gris arriba',
+          'A los 5 minutos de sacarla de la heladera sin alimentar',
+        ],
+        correctIndex: 0,
+        explanation:
+          'La cúpula ligeramente convexa indica máxima actividad de levaduras salvajes antes de comenzar a decaer.',
+        createdAt: 'Ayer',
+      },
+    ],
+    lessons: [
+      {
+        id: 'cl-1',
+        bookId: 'community',
+        title: 'Diagnóstico Rápido de Miga',
+        subtitle: 'Aprende a leer los alvéolos de tu pan casero',
+        category: 'panaderia',
+        xpReward: 25,
+        estimatedMinutes: 2,
+        exercises: [
+          {
+            id: 'cex-1',
+            type: 'multiple_choice',
+            prompt:
+              'Si tu pan sale con un gran túnel debajo de la corteza y base muy densa y gomosa, ¿qué ocurrió?',
+            options: [
+              'Subfermentación: le faltó tiempo de fermentación en bloque',
+              'Exceso de sal marina en el agua',
+              'Demasiado vapor dentro de la olla',
+              'Corteza greñada demasiado profundo',
+            ],
+            correctIndex: 0,
+            explanation:
+              'La subfermentación deja la base pesada con grandes cavernas aisladas arriba cuando entra al calor del horno.',
+          },
+          {
+            id: 'cex-2',
+            type: 'fill_ingredients',
+            prompt: 'Completa el ajuste de fermentación en clima cálido:',
+            sentenceParts: [
+              'En verano utiliza ',
+              ' más fría (18 °C) para evitar que la ',
+              ' fermente demasiado rápido.',
+            ],
+            missingIngredients: ['agua', 'masa'],
+            distractors: ['manteca', 'canela'],
+            explanation:
+              'Controlar la temperatura del agua regula la actividad microbiana durante todo el año.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ch-criolla',
+    name: 'Cocina Criolla y Fuegos',
+    description:
+      'Espacio dedicado a empanadas regionales, chimichurris de guarda, cortes económicos braseados y técnicas de parrilla.',
+    category: 'argentina',
+    authorName: 'Mateo Quiroga',
+    memberCount: 518,
+    isJoined: true,
+    createdAt: 'Hace 5 días',
+    recipes: [
+      {
+        id: 'cr-2',
+        authorName: 'Mateo Quiroga',
+        title: 'Chimichurri Clásico de Bodegón',
+        prepTimeMin: 15,
+        servings: 6,
+        description:
+          'Hidratación de hierbas secas con salmuera tibia antes de sumar el aceite para conservar color y perfume por semanas.',
+        ingredients: [
+          '2 cdas orégano seco',
+          '2 cdas perejil fresco picado',
+          '1 cda ají molido',
+          '3 dientes de ajo picado fino',
+          '60 ml agua tibia con sal',
+          '60 ml vinagre de vino',
+          '150 ml aceite neutro o girasol',
+        ],
+        steps: [
+          'Disuelve 1 cucharadita de sal en el agua tibia y remoja allí el orégano y ají molido 10 minutos.',
+          'Agrega el ajo picado, perejil fresco y vinagre de vino.',
+          'Completa con el aceite y deja reposar en frasco limpio 24 horas en heladera.',
+        ],
+        createdAt: 'Hace 3 días',
+      },
+    ],
+    questions: [
+      {
+        id: 'cq-2',
+        authorName: 'Camila Paz',
+        question: '¿Por qué se hidratan primero las especias secas en salmuera tibia en el chimichurri?',
+        options: [
+          'Para despertar sus aceites esenciales y evitar que queden secas y duras',
+          'Para quitarles todo el sabor picante',
+          'Para espesar la salsa como mayonesa',
+        ],
+        correctIndex: 0,
+        explanation:
+          'El agua tibia rehidrata las hojas secas permitiendo que luego se integren con el aceite y el vinagre.',
+        createdAt: 'Hace 2 días',
+      },
+    ],
+    lessons: [
+      {
+        id: 'cl-2',
+        bookId: 'community',
+        title: 'Punto de la Salmuera y Sellado',
+        subtitle: 'Mini lección creada por Mateo Quiroga',
+        category: 'argentina',
+        xpReward: 25,
+        estimatedMinutes: 2,
+        exercises: [
+          {
+            id: 'cex-3',
+            type: 'multiple_choice',
+            prompt: '¿Qué sucede si pinchas con tenedor un corte grueso mientras se cocina en la plancha?',
+            options: [
+              'Escapan los jugos internos y la carne queda más seca',
+              'Se ablanda al instante el colágeno',
+              'Se carameliza más rápido la superficie',
+              'Aumenta la temperatura interna',
+            ],
+            correctIndex: 0,
+            explanation:
+              'Usa siempre pinzas de cocina para dar vuelta las piezas sin perforar la costra sellada.',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ch-pasta-domingo',
+    name: 'Pasta Fresca de Domingo',
+    description:
+      'Proporción exacta de sémola y huevo, laminado a palo y salsas rápidas que abrazan cada forma de pasta.',
+    category: 'italiana',
+    authorName: 'Sofía Conti',
+    memberCount: 289,
+    isJoined: false,
+    createdAt: 'Hace 1 semana',
+    recipes: [
+      {
+        id: 'cr-3',
+        authorName: 'Sofía Conti',
+        title: 'Tagliatelle al Huevo 100g/1h',
+        prepTimeMin: 40,
+        servings: 4,
+        description:
+          'La regla áurea italiana: 100 gramos de harina 0000 por cada huevo grande para una cinta sedosa y firme.',
+        ingredients: [
+          '400 g harina 0000',
+          '4 huevos grandes a temperatura ambiente',
+          '1 cdita aceite de oliva',
+          'Semolín para espolvorear',
+        ],
+        steps: [
+          'Forma una corona con la harina, casca los huevos en el centro e integra con tenedor.',
+          'Amasa 10 minutos firmes hasta obtener una esfera lisa y cubre en film 30 minutos.',
+          'Estira fino hasta ver la silueta de tu mano a través de la lámina y corta cintas de 7 mm.',
+          'Hierve solo 2 a 3 minutos en agua salada.',
+        ],
+        createdAt: 'Hace 4 días',
+      },
+    ],
+    questions: [
+      {
+        id: 'cq-3',
+        authorName: 'Sofía Conti',
+        question: '¿Por qué reposamos la masa de pasta fresca 30 minutos tapada antes de estirarla?',
+        options: [
+          'Para relajar el gluten y evitar que la lámina se encoja al pasar el palote',
+          'Para que leve con el aire de la cocina',
+          'Para secar por completo los huevos',
+        ],
+        correctIndex: 0,
+        explanation:
+          'El reposo relaja la tensión elástica del amasado y hace el estirado mucho más fácil.',
+        createdAt: 'Hace 3 días',
+      },
+    ],
+    lessons: [],
+  },
+  {
+    id: 'ch-pasteleria',
+    name: 'Pastelería sin Secretos',
+    description:
+      'Resolvemos dudas sobre merengues que lloran, ganaches cortadas y hornos irregulares en casa.',
+    category: 'reposteria',
+    authorName: 'Valentina Ríos',
+    memberCount: 410,
+    isJoined: false,
+    createdAt: 'Hace 6 días',
+    recipes: [],
+    questions: [
+      {
+        id: 'cq-4',
+        authorName: 'Valentina Ríos',
+        question: '¿Qué ingrediente o residuo impide por completo que monten las claras a nieve?',
+        options: [
+          'Cualquier rastro de grasa o yema en el bol o batidor',
+          'Una pizca de sal o gotas de limón',
+          'Usar claras a temperatura ambiente',
+        ],
+        correctIndex: 0,
+        explanation:
+          'La grasa recubre las proteínas de la clara e impide que atrapen burbujas de aire al batir.',
+        createdAt: 'Hace 1 día',
+      },
+    ],
+    lessons: [],
+  },
+];
