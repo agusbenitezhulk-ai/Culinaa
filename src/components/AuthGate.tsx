@@ -341,6 +341,11 @@ export function AuthGate() {
 
     const previousOwner = localStorage.getItem('culina_cloud_owner_v1');
     if (previousOwner && previousOwner !== authenticatedUserId) {
+      // Preserve the previous account's local cache before isolating it.
+      localStorage.setItem(
+        `culina_account_backup_v1:${previousOwner}`,
+        JSON.stringify(readCulinaLocalSnapshot())
+      );
       const privateKeys: string[] = [];
       for (let index = 0; index < localStorage.length; index += 1) {
         const key = localStorage.key(index);
