@@ -84,8 +84,15 @@ export async function restoreAndMergeCulinaState(
       ? (data.state as CulinaLocalSnapshot)
       : null;
 
+  // On a device already associated with this same account, local values
+  // may contain edits made while offline. Preserve those over the last cloud
+  // snapshot. On a new device (no matching owner marker), prefer cloud values
+  // for conflicts so an old browser cache cannot overwrite newer account data.
+  const sameAccountDevice = previousOwner === userId;
   const finalState: CulinaLocalSnapshot = cloudState
-    ? { ...localSnapshot, ...cloudState }
+    ? sameAccountDevice
+      ? { ...cloudState, ...localSnapshot }
+      : { ...localSnapshot, ...cloudState }
     : localSnapshot;
 
   // Persist the new account's snapshot before clearing another account's
