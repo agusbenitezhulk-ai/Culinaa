@@ -45,9 +45,14 @@ jobs:
           version: latest
       - name: Supabase local con las migraciones del repo
         run: |
-          supabase init --force </dev/null
-          sed -i 's#^site_url = .*#site_url = "http://127.0.0.1:4173"#' supabase/config.toml
-          sed -i 's#^additional_redirect_urls = .*#additional_redirect_urls = ["http://127.0.0.1:4173/"]#' supabase/config.toml
+          cat > supabase/config.toml <<'TOML'
+          project_id = "culina"
+          [auth]
+          site_url = "http://127.0.0.1:4173"
+          additional_redirect_urls = ["http://127.0.0.1:4173/"]
+          [auth.email]
+          enable_confirmations = false
+          TOML
           supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
       - name: Compilar y servir la app
         run: |
