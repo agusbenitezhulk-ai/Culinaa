@@ -1,32 +1,78 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 const APP_KEY_PREFIX = 'culina_';
-// Community books/channels are deliberately excluded from this release.
-const EXCLUDED_KEYS = new Set(['culina_community_channels_v1']);
+const COMMUNITY_KEY = 'culina_community_channels_v1';
+const LOCAL_OWNER_KEY = 'culina_cloud_owner_v1';
 
 export type CulinaLocalSnapshot = Record<string, string>;
+
+function isSyncableKey(key: string): boolean {
+  return key.startsWith(APP_KEY_PREFIX) && key !== COMMUNITY_KEY && key !== LOCAL_OWNER_KEY;
+}
 
 export function readCulinaLocalSnapshot(): CulinaLocalSnapshot {
   const snapshot: CulinaLocalSnapshot = {};
   for (let index = 0; index < localStorage.length; index += 1) {
     const key = localStorage.key(index);
-    if (!key || !key.startsWith(APP_KEY_PREFIX) || EXCLUDED_KEYS.has(key)) continue;
+    if (!key || !isSyncableKey(key)) continue;
     const value = localStorage.getItem(key);
     if (value !== null) snapshot[key] = value;
   }
   return snapshot;
 }
 
+function clearPreviousAccountData(): void {
+  const keysToRemove: string[] = [];
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index);
+    if (key && isSyncableKey(key)) keysToRemove.push(key);
+  }
+  keysToRemove.forEach((key) => localStorage.removeItem(key));
+}
+
+function getDisplayName(snapshot: CulinaLocalSnapshot): string | null {
+  const rawProgress = snapshot.culina_user_progress_v1;
+  if (!rawProgress) return null;
+  try {
+    const progress = JSON.parse(rawProgress) as { userName?: unknown };
+    return typeof progress.userName === 'string' && progress.userName.trim()
+      ? progress.userName.trim().slice(0, 28)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+async function syncProfile(
+  client: SupabaseClient,
+  userId: string,
+  snapshot: CulinaLocalSnapshot
+): Promise<void> {
+  const displayName = getDisplayName(snapshot);
+  if (!displayName) return;
+
+  const { error } = await client.from('profiles').upsert({
+    id: userId,
+    display_name: displayName,
+  });
+  if (error) throw error;
+}
+
 /**
- * First login uploads local progress. Returning users restore the cloud copy,
- * while preserving local-only keys introduced by a newer app version.
- * Cloud values win for keys already present remotely to avoid empty defaults
- * on a second device overwriting an established account.
+ * First account login migrates this device's local progress. When another
+ * account was previously used on this device, its private app data is cleared
+ * before restoring the new account. Community content remains local and is
+ * intentionally not part of personal account backup in this release.
  */
 export async function restoreAndMergeCulinaState(
   client: SupabaseClient,
   userId: string
 ): Promise<void> {
+  const previousOwner = localStorage.getItem(LOCAL_OWNER_KEY);
+  if (previousOwner && previousOwner !== userId) {
+    clearPreviousAccountData();
+  }
+
   const localSnapshot = readCulinaLocalSnapshot();
   const { data, error } = await client
     .from('user_app_state')
@@ -41,42 +87,38 @@ export async function restoreAndMergeCulinaState(
       ? (data.state as CulinaLocalSnapshot)
       : null;
 
-  if (!cloudState) {
-    const { error: insertError } = await client.from('user_app_state').upsert({
-      user_id: userId,
-      state: localSnapshot,
-    });
-    if (insertError) throw insertError;
-    return;
-  }
+  const finalState: CulinaLocalSnapshot = cloudState
+    ? { ...localSnapshot, ...cloudState }
+    : localSnapshot;
 
-  const merged: CulinaLocalSnapshot = { ...localSnapshot, ...cloudState };
-  for (const [key, value] of Object.entries(merged)) {
-    if (
-      key.startsWith(APP_KEY_PREFIX) &&
-      !EXCLUDED_KEYS.has(key) &&
-      typeof value === 'string'
-    ) {
+  for (const [key, value] of Object.entries(finalState)) {
+    if (isSyncableKey(key) && typeof value === 'string') {
       localStorage.setItem(key, value);
     }
   }
 
-  if (JSON.stringify(merged) !== JSON.stringify(cloudState)) {
-    const { error: mergeError } = await client.from('user_app_state').upsert({
+  if (!cloudState || JSON.stringify(finalState) !== JSON.stringify(cloudState)) {
+    const { error: saveError } = await client.from('user_app_state').upsert({
       user_id: userId,
-      state: merged,
+      state: finalState,
     });
-    if (mergeError) throw mergeError;
+    if (saveError) throw saveError;
   }
+
+  await syncProfile(client, userId, finalState);
+  localStorage.setItem(LOCAL_OWNER_KEY, userId);
 }
 
 export async function pushCulinaState(
   client: SupabaseClient,
   userId: string
 ): Promise<void> {
+  const snapshot = readCulinaLocalSnapshot();
   const { error } = await client.from('user_app_state').upsert({
     user_id: userId,
-    state: readCulinaLocalSnapshot(),
+    state: snapshot,
   });
   if (error) throw error;
+
+  await syncProfile(client, userId, snapshot);
 }
