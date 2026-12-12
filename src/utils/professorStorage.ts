@@ -1,3 +1,4 @@
+import { personalStorage } from '../lib/sync/personalStorage';
 import { BOOKS, LESSONS, RECIPES } from '../data/culinaData';
 import { CULINARY_SKILLS } from '../data/culinarySkillsData';
 import { UserProgress } from '../types/culina';
@@ -39,7 +40,7 @@ export function createDefaultPedagogicalMemory(): PedagogicalMemory {
 
 export function loadPedagogicalMemory(): PedagogicalMemory {
   try {
-    const raw = localStorage.getItem(PEDAGOGICAL_MEMORY_KEY);
+    const raw = personalStorage.getItem(PEDAGOGICAL_MEMORY_KEY);
     if (!raw) return createDefaultPedagogicalMemory();
     const parsed = JSON.parse(raw) as Partial<PedagogicalMemory>;
     const defaults = createDefaultPedagogicalMemory();
@@ -79,7 +80,7 @@ export function loadPedagogicalMemory(): PedagogicalMemory {
 
 export function savePedagogicalMemory(memory: PedagogicalMemory): void {
   try {
-    localStorage.setItem(PEDAGOGICAL_MEMORY_KEY, JSON.stringify(memory));
+    personalStorage.setItem(PEDAGOGICAL_MEMORY_KEY, JSON.stringify(memory));
   } catch {
     // Ignore quota errors
   }

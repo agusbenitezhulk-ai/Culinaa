@@ -1,3 +1,4 @@
+import { personalStorage } from '../lib/sync/personalStorage';
 import { CommunityChannel, UserProgress } from '../types/culina';
 import { INITIAL_COMMUNITY_CHANNELS } from '../data/culinaData';
 
@@ -52,7 +53,7 @@ export function createDefaultProgress(): UserProgress {
 
 export function loadProgress(): UserProgress {
   try {
-    const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+    const raw = personalStorage.getItem(PROGRESS_STORAGE_KEY);
     if (!raw) return createDefaultProgress();
     const parsed = JSON.parse(raw) as Partial<UserProgress>;
     if (!parsed || typeof parsed.xp !== 'number' || !Number.isFinite(parsed.xp)) {
@@ -140,7 +141,7 @@ export function loadProgress(): UserProgress {
 
 export function saveProgress(progress: UserProgress): void {
   try {
-    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    personalStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
   } catch {
     // Ignore quota errors in restricted sandboxes
   }
@@ -148,7 +149,7 @@ export function saveProgress(progress: UserProgress): void {
 
 export function loadChannels(): CommunityChannel[] {
   try {
-    const raw = localStorage.getItem(CHANNELS_STORAGE_KEY);
+    const raw = personalStorage.getItem(CHANNELS_STORAGE_KEY);
     if (!raw) return INITIAL_COMMUNITY_CHANNELS;
     const parsed = JSON.parse(raw) as CommunityChannel[];
     if (!Array.isArray(parsed) || parsed.length === 0) {
@@ -162,7 +163,7 @@ export function loadChannels(): CommunityChannel[] {
 
 export function saveChannels(channels: CommunityChannel[]): void {
   try {
-    localStorage.setItem(CHANNELS_STORAGE_KEY, JSON.stringify(channels));
+    personalStorage.setItem(CHANNELS_STORAGE_KEY, JSON.stringify(channels));
   } catch {
     // Ignore quota errors
   }

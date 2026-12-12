@@ -1,3 +1,4 @@
+import { personalStorage } from '../lib/sync/personalStorage';
 import {
   GameDifficulty,
   GameGoal,
@@ -107,7 +108,7 @@ export function createDefaultGameProgress(): GameProgress {
 
 export function loadGameProgress(): GameProgress {
   try {
-    const raw = localStorage.getItem(GAME_PROGRESS_KEY);
+    const raw = personalStorage.getItem(GAME_PROGRESS_KEY);
     if (!raw) return createDefaultGameProgress();
     const parsed = JSON.parse(raw) as Partial<GameProgress>;
     const defaults = createDefaultGameProgress();
@@ -145,7 +146,7 @@ export function loadGameProgress(): GameProgress {
 
 export function saveGameProgress(gameProgress: GameProgress): void {
   try {
-    localStorage.setItem(GAME_PROGRESS_KEY, JSON.stringify(gameProgress));
+    personalStorage.setItem(GAME_PROGRESS_KEY, JSON.stringify(gameProgress));
   } catch {
     // Ignore storage quota restrictions
   }

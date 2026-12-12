@@ -1,3 +1,4 @@
+import { personalStorage } from '../lib/sync/personalStorage';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
@@ -45,7 +46,7 @@ function normalizeIngredientKey(name: string): string {
 
 function loadShoppingState(approvedRecipes: Recipe[]): PersistedShoppingState {
   try {
-    const raw = localStorage.getItem(SHOPPING_STORAGE_KEY);
+    const raw = personalStorage.getItem(SHOPPING_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedShoppingState>;
       const validIds = new Set(approvedRecipes.map((r) => r.id));
@@ -95,7 +96,7 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
 
   useEffect(() => {
     try {
-      localStorage.setItem(SHOPPING_STORAGE_KEY, JSON.stringify(state));
+      personalStorage.setItem(SHOPPING_STORAGE_KEY, JSON.stringify(state));
     } catch {
       // ignore
     }

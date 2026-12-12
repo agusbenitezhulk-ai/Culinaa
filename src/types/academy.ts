@@ -219,6 +219,9 @@ export interface CertificationFinalReport {
 
 export interface CertificationAttemptsState {
   dateKey: string;
+  /** Failed academic assessments across recipes, books and certifications for this local day. */
+  failuresUsed: number;
+  /** Kept for backward compatibility with previously saved Culina profiles. */
   attemptsUsedByCert: Record<string, number>;
 }
 

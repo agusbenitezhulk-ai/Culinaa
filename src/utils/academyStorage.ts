@@ -1,3 +1,4 @@
+import { personalStorage } from '../lib/sync/personalStorage';
 import { BOOKS, RECIPES } from '../data/culinaData';
 import {
   COLLECTIBLE_BADGES,
@@ -136,6 +137,7 @@ export function createDefaultAcademyState(initialPassedRecipeIds: string[] = [])
     certificationReports: [],
     certificationAttempts: {
       dateKey: getTodayKey(),
+      failuresUsed: 0,
       attemptsUsedByCert: {},
     },
     publicRankingOptIn: false,
@@ -146,7 +148,7 @@ export function createDefaultAcademyState(initialPassedRecipeIds: string[] = [])
 
 export function loadAcademyState(initialPassedRecipeIds: string[] = []): AcademyState {
   try {
-    const raw = localStorage.getItem(ACADEMY_STATE_KEY);
+    const raw = personalStorage.getItem(ACADEMY_STATE_KEY);
     if (!raw) return createDefaultAcademyState(initialPassedRecipeIds);
     const parsed = JSON.parse(raw) as Partial<AcademyState>;
     const defaults = createDefaultAcademyState(initialPassedRecipeIds);
@@ -154,8 +156,18 @@ export function loadAcademyState(initialPassedRecipeIds: string[] = []): Academy
 
     const attempts =
       parsed.certificationAttempts?.dateKey === todayKey
-        ? parsed.certificationAttempts
-        : { dateKey: todayKey, attemptsUsedByCert: {} };
+        ? {
+            dateKey: todayKey,
+            failuresUsed: Math.max(
+              0,
+              Math.min(
+                CERT_DAILY_MAX_ATTEMPTS,
+                Number(parsed.certificationAttempts.failuresUsed) || 0
+              )
+            ),
+            attemptsUsedByCert: parsed.certificationAttempts.attemptsUsedByCert || {},
+          }
+        : { dateKey: todayKey, failuresUsed: 0, attemptsUsedByCert: {} };
 
     return {
       ...defaults,
@@ -203,7 +215,7 @@ export function loadAcademyState(initialPassedRecipeIds: string[] = []): Academy
 
 export function saveAcademyState(state: AcademyState): void {
   try {
-    localStorage.setItem(ACADEMY_STATE_KEY, JSON.stringify(state));
+    personalStorage.setItem(ACADEMY_STATE_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage quota restrictions
   }
@@ -215,30 +227,35 @@ export function resetAcademyState(initialPassedRecipeIds: string[] = []): Academ
   return fresh;
 }
 
-export function getRemainingCertAttempts(state: AcademyState, certId: string): number {
+export function getRemainingDailyFailures(state: AcademyState): number {
   const todayKey = getTodayKey();
   if (state.certificationAttempts.dateKey !== todayKey) {
     return CERT_DAILY_MAX_ATTEMPTS;
   }
-  const used = state.certificationAttempts.attemptsUsedByCert[certId] || 0;
-  return Math.max(0, CERT_DAILY_MAX_ATTEMPTS - used);
+  return Math.max(
+    0,
+    CERT_DAILY_MAX_ATTEMPTS - (state.certificationAttempts.failuresUsed || 0)
+  );
 }
 
-export function consumeCertAttempt(state: AcademyState, certId: string): AcademyState {
+/** Backward-compatible name: the remaining count is now shared across all academic exams. */
+export function getRemainingCertAttempts(state: AcademyState, _certId?: string): number {
+  return getRemainingDailyFailures(state);
+}
+
+/** Counts one completed, failed academic assessment. Starting or abandoning an exam is free. */
+export function recordAcademicFailure(state: AcademyState): AcademyState {
   const todayKey = getTodayKey();
-  const baseMap =
+  const currentFailures =
     state.certificationAttempts.dateKey === todayKey
-      ? state.certificationAttempts.attemptsUsedByCert
-      : {};
-  const nextUsed = Math.min(CERT_DAILY_MAX_ATTEMPTS, (baseMap[certId] || 0) + 1);
+      ? state.certificationAttempts.failuresUsed || 0
+      : 0;
   return {
     ...state,
     certificationAttempts: {
       dateKey: todayKey,
-      attemptsUsedByCert: {
-        ...baseMap,
-        [certId]: nextUsed,
-      },
+      failuresUsed: Math.min(CERT_DAILY_MAX_ATTEMPTS, currentFailures + 1),
+      attemptsUsedByCert: {},
     },
   };
 }

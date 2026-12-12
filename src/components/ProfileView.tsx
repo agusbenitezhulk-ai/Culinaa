@@ -29,6 +29,7 @@ import { COOKING_TAG_META, CookingJournalEntry } from '../utils/journalStorage';
 import { getBookMasteryStats, getGlobalMasteryStats } from '../utils/mastery';
 import { getLevelInfo } from '../utils/storage';
 import { NarrationPreferences } from '../utils/tts/types';
+import { AccountCard } from './account/AccountCard';
 import { BadgeCollectionPanel } from './BadgeCollectionPanel';
 import { VoiceSelectorPanel } from './VoiceSelectorPanel';
 
@@ -211,6 +212,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
   return (
     <div className="space-y-6">
+      <AccountCard />
       {/* Compact Editorial Profile Header */}
       <section
         data-guide-target="profile-header"

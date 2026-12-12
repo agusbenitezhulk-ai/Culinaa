@@ -1,3 +1,4 @@
+import { personalStorage } from '../lib/sync/personalStorage';
 import {
   getKitchenItemById,
   getKitchenLevelDef,
@@ -273,7 +274,7 @@ export function sanitizeKitchenState(raw: unknown): KitchenState {
 
 export function loadKitchenState(): KitchenState {
   try {
-    const raw = localStorage.getItem(KITCHEN_STORAGE_KEY);
+    const raw = personalStorage.getItem(KITCHEN_STORAGE_KEY);
     if (!raw) return createDefaultKitchenState();
     return sanitizeKitchenState(JSON.parse(raw));
   } catch {
@@ -283,7 +284,7 @@ export function loadKitchenState(): KitchenState {
 
 export function saveKitchenState(state: KitchenState): void {
   try {
-    localStorage.setItem(KITCHEN_STORAGE_KEY, JSON.stringify(state));
+    personalStorage.setItem(KITCHEN_STORAGE_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage quota errors
   }

@@ -1,3 +1,4 @@
+import { personalStorage } from '../lib/sync/personalStorage';
 import {
   CULINA_THEMES,
   DEFAULT_CULINA_THEME_ID,
@@ -98,7 +99,7 @@ export function sanitizeThemePreferences(raw: unknown): CulinaThemePreferences {
 
 export function loadThemePreferences(): CulinaThemePreferences {
   try {
-    const raw = localStorage.getItem(THEME_PREFS_STORAGE_KEY);
+    const raw = personalStorage.getItem(THEME_PREFS_STORAGE_KEY);
     if (!raw) return createDefaultThemePreferences();
     return sanitizeThemePreferences(JSON.parse(raw));
   } catch {
@@ -108,7 +109,7 @@ export function loadThemePreferences(): CulinaThemePreferences {
 
 export function saveThemePreferences(prefs: CulinaThemePreferences): void {
   try {
-    localStorage.setItem(THEME_PREFS_STORAGE_KEY, JSON.stringify(prefs));
+    personalStorage.setItem(THEME_PREFS_STORAGE_KEY, JSON.stringify(prefs));
   } catch {
     // Ignore storage quota restrictions
   }

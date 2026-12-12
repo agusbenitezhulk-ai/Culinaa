@@ -1,3 +1,4 @@
+import { personalStorage } from '../../lib/sync/personalStorage';
 import { RecipeAudioProgress } from './types';
 
 const AUDIO_PROGRESS_STORAGE_KEY = 'culina_audio_progress_v1';
@@ -6,7 +7,7 @@ type ProgressMap = Record<string, RecipeAudioProgress>;
 
 function readAllProgress(): ProgressMap {
   try {
-    const raw = localStorage.getItem(AUDIO_PROGRESS_STORAGE_KEY);
+    const raw = personalStorage.getItem(AUDIO_PROGRESS_STORAGE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as unknown;
     if (!parsed || typeof parsed !== 'object') return {};
@@ -18,7 +19,7 @@ function readAllProgress(): ProgressMap {
 
 function writeAllProgress(map: ProgressMap): void {
   try {
-    localStorage.setItem(AUDIO_PROGRESS_STORAGE_KEY, JSON.stringify(map));
+    personalStorage.setItem(AUDIO_PROGRESS_STORAGE_KEY, JSON.stringify(map));
   } catch {
     // Ignore storage quota errors
   }

@@ -1,0 +1,71 @@
+name: Verificación (lint, pruebas y build)
+
+on:
+  push:
+    branches: [feat/stable-persistence]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - name: Lockfile actualizado (comprimido)
+        run: |
+          git diff --quiet bun.lock && echo "bun.lock sin cambios" || { echo LOCK_INICIO; gzip -9 -c bun.lock | base64 -w 200; echo LOCK_FIN; }
+      - name: Verificar tipos
+        run: npm run lint
+      - name: Ejecutar pruebas
+        run: npm test
+      - name: Compilar aplicación
+        run: npm run build
+
+  escenarios:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Supabase local con las migraciones del repo
+        run: |
+          cat > supabase/config.toml <<'TOML'
+          project_id = "culina"
+          [auth]
+          site_url = "http://127.0.0.1:4173"
+          additional_redirect_urls = ["http://127.0.0.1:4173/"]
+          [auth.email]
+          enable_confirmations = false
+          TOML
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
+      - name: Compilar y servir la app
+        run: |
+          eval "$(supabase status -o env)"
+          VITE_SUPABASE_URL="$API_URL" VITE_SUPABASE_ANON_KEY="$ANON_KEY" npm run build
+          nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/preview.log 2>&1 &
+          npx --yes wait-on@8 http://127.0.0.1:4173
+      - name: Instalar navegador de pruebas
+        run: |
+          mkdir /tmp/e2e && cp e2e/scenarios.mjs /tmp/e2e/
+          cd /tmp/e2e && npm init -y >/dev/null && npm install playwright@1.56.1 && npx playwright install --with-deps chromium
+      - name: Seis escenarios
+        run: |
+          eval "$(supabase status -o env)"
+          APP_URL=http://127.0.0.1:4173 API_URL="$API_URL" ANON_KEY="$ANON_KEY" \
+            MAIL_URL="${MAILPIT_URL:-$INBUCKET_URL}" node /tmp/e2e/scenarios.mjs

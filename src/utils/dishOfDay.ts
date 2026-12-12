@@ -1,3 +1,4 @@
+import { personalStorage } from '../lib/sync/personalStorage';
 import { Recipe } from '../types/culina';
 import { getTodayKey } from './storage';
 
@@ -24,7 +25,7 @@ function hashSeed(input: string): number {
 
 export function loadDishOfDayState(fallbackLastCookedId: string | null = null): DishOfDayState {
   try {
-    const raw = localStorage.getItem(DISH_OF_DAY_KEY);
+    const raw = personalStorage.getItem(DISH_OF_DAY_KEY);
     if (!raw) {
       return {
         lastCookedRecipeId: fallbackLastCookedId,
@@ -53,7 +54,7 @@ export function loadDishOfDayState(fallbackLastCookedId: string | null = null): 
 
 export function saveDishOfDayState(state: DishOfDayState): void {
   try {
-    localStorage.setItem(DISH_OF_DAY_KEY, JSON.stringify(state));
+    personalStorage.setItem(DISH_OF_DAY_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage quota errors
   }

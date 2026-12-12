@@ -1,3 +1,4 @@
+import { personalStorage } from '../lib/sync/personalStorage';
 import { BOOKS } from '../data/culinaData';
 import { CULINARY_SKILLS, GYM_DRILLS } from '../data/culinarySkillsData';
 import { UserProgress } from '../types/culina';
@@ -125,7 +126,7 @@ export function createDefaultGymProgress(): GymProgress {
 
 export function loadGymProgress(): GymProgress {
   try {
-    const raw = localStorage.getItem(GYM_PROGRESS_KEY);
+    const raw = personalStorage.getItem(GYM_PROGRESS_KEY);
     if (!raw) return createDefaultGymProgress();
     const parsed = JSON.parse(raw) as Partial<GymProgress>;
     const defaults = createDefaultGymProgress();
@@ -161,7 +162,7 @@ export function loadGymProgress(): GymProgress {
 
 export function saveGymProgress(progress: GymProgress): void {
   try {
-    localStorage.setItem(GYM_PROGRESS_KEY, JSON.stringify(progress));
+    personalStorage.setItem(GYM_PROGRESS_KEY, JSON.stringify(progress));
   } catch {
     // Ignore storage errors
   }
