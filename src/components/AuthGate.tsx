@@ -8,7 +8,7 @@ import {
   openedFromRecoveryLink,
   supabase,
 } from '../lib/supabase';
-import { hasMeaningfulData, moveGuestData, SyncEngine, SyncStatus } from '../lib/sync/engine';
+import { hasMeaningfulData, mergeGuestData, moveGuestData, recoverGuestMerge, SyncEngine, SyncStatus } from '../lib/sync/engine';
 import { onPersonalWrite, personalStorage, scopedKey, setStorageOwner } from '../lib/sync/personalStorage';
 import { LOCAL_ONLY_KEYS, SYNC_SPECS } from '../lib/sync/registry';
 import { createScheduler } from '../lib/sync/scheduler';
@@ -234,6 +234,21 @@ export function AuthGate() {
       if (cancelled) return;
 
       if (authUser && !recovering) {
+        // Completa cualquier migración interrumpida antes de descargar la nube
+        // o comprobar si todavía quedan datos invitados para ofrecer combinar.
+        try {
+          recoverGuestMerge(localStorage, authUser.id);
+        } catch (caught) {
+          console.warn('Culina: no se pudo recuperar la migración de invitado', caught);
+          if (!cancelled) {
+            setView({
+              phase: 'error',
+              message: 'Hay una migración de progreso pendiente que no pudo completarse. Tus copias se conservaron; liberá espacio o revisá el almacenamiento y volvé a intentar.',
+            });
+          }
+          return;
+        }
+
         const engine = createEngine(authUser.id);
         engineRef.current = engine;
         remoteEmptyRef.current = false;
@@ -254,7 +269,6 @@ export function AuthGate() {
         }
         if (cancelled) return;
         if (
-          remoteEmptyRef.current &&
           !localStorage.getItem(migrationDeclinedKey(authUser.id)) &&
           hasMeaningfulData(SYNC_SPECS, localStorage, null)
         ) {
@@ -315,12 +329,12 @@ export function AuthGate() {
     const engine = engineRef.current;
     if (!authUser || !engine) return;
     try {
-      if (accept) moveGuestData(DATA_KEYS, localStorage, authUser.id);
+      if (accept) mergeGuestData(SYNC_SPECS, LOCAL_ONLY_KEYS, localStorage, authUser.id);
       else localStorage.setItem(migrationDeclinedKey(authUser.id), '1');
     } catch {
       setView({
         phase: 'error',
-        message: 'No se pudo copiar el progreso: el almacenamiento del navegador está lleno. Tu progreso de invitado sigue intacto.',
+        message: 'No se pudo combinar todo el progreso. No se borró la copia de invitado; revisá el espacio disponible o los datos en conflicto e intentá de nuevo.',
       });
       return;
     }
@@ -396,8 +410,9 @@ export function AuthGate() {
           setMessage('Cuenta creada. Revisá tu correo para confirmar la dirección antes de iniciar sesión.');
         }
       } else if (mode === 'login') {
-        const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (authError) throw authError;
+        if (data.session?.user) setAuthUser(toAuthUser(data.session.user));
         setPassword('');
       } else {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
@@ -440,12 +455,12 @@ export function AuthGate() {
     return (
       <main className={screen}>
         <section className={`${card} space-y-4 text-center`}>
-          <h1 className="text-2xl font-bold">¿Traer tu progreso de invitado?</h1>
+          <h1 className="text-2xl font-bold">¿Combinar tu progreso de invitado?</h1>
           <p className="text-sm text-[var(--culina-text-secondary)]">
-            En este dispositivo hay avances sin cuenta. Podés pasarlos a {authUser?.email}.
+            Encontramos avances de invitado y datos en {authUser?.email}. Vamos a combinar ambos sin reemplazar el progreso de tu cuenta.
           </p>
-          <button type="button" className={primary} onClick={() => resolveMigration(true)}>Sí, traer mi progreso</button>
-          <button type="button" className={secondary} onClick={() => resolveMigration(false)}>No, empezar de cero</button>
+          <button type="button" className={primary} onClick={() => resolveMigration(true)}>Sí, combinar ambos progresos</button>
+          <button type="button" className={secondary} onClick={() => resolveMigration(false)}>Ahora no</button>
         </section>
       </main>
     );

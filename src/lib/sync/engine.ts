@@ -116,6 +116,130 @@ export function moveGuestData(storageKeys: string[], store: KVStore, userId: str
   moved.forEach((key) => store.removeItem(key));
 }
 
+
+/**
+ * Combina el progreso invitado con el estado ya descargado de una cuenta.
+ * Primero calcula y valida todas las copias; después escribe y verifica todas;
+ * recién entonces elimina las claves originales del invitado.
+ */
+const GUEST_MERGE_JOURNAL = 'culina_guest_merge_journal_v1';
+
+interface GuestMergeWrite {
+  source: string;
+  target: string;
+  value: string;
+}
+
+interface GuestMergeJournal {
+  version: 1;
+  userId: string;
+  writes: GuestMergeWrite[];
+}
+
+/**
+ * Reanuda una migración interrumpida. El diario contiene los valores finales
+ * exactos, por lo que repetir una escritura nunca vuelve a sumar recompensas.
+ * Debe ejecutarse antes de hidratar la cuenta o decidir si hay datos invitados.
+ */
+export function recoverGuestMerge(store: KVStore, userId: string): boolean {
+  const journalKey = `${GUEST_MERGE_JOURNAL}:${userId}`;
+  const raw = store.getItem(journalKey);
+  if (raw === null) return false;
+
+  const journal = parse(raw) as GuestMergeJournal | undefined;
+  if (
+    !journal ||
+    journal.version !== 1 ||
+    journal.userId !== userId ||
+    !Array.isArray(journal.writes) ||
+    !journal.writes.every(
+      (write) =>
+        write &&
+        typeof write.source === 'string' &&
+        typeof write.target === 'string' &&
+        typeof write.value === 'string' &&
+        write.target === scopedKey(userId, write.source)
+    )
+  ) {
+    throw new Error('El registro de recuperación de la migración no es válido. Se conservaron los datos.');
+  }
+
+  // Repetir estas escrituras es seguro: se reutiliza el resultado ya calculado.
+  for (const write of journal.writes) {
+    store.setItem(write.target, write.value);
+    if (store.getItem(write.target) !== write.value) {
+      throw new Error('No se pudo recuperar la copia combinada. Se conservaron los datos originales.');
+    }
+  }
+  for (const write of journal.writes) store.removeItem(write.source);
+  store.removeItem(journalKey);
+  return true;
+}
+
+/**
+ * Combina el progreso invitado con el estado ya descargado de una cuenta.
+ * Primero guarda un diario recuperable; luego copia y verifica todo; al final
+ * elimina las claves invitadas y borra el diario.
+ */
+export function mergeGuestData(
+  specs: DocSpec[],
+  localOnlyKeys: string[],
+  store: KVStore,
+  userId: string
+): void {
+  // Si una ejecución anterior quedó interrumpida, terminarla antes de empezar otra.
+  recoverGuestMerge(store, userId);
+
+  const writes: GuestMergeWrite[] = [];
+
+  for (const spec of specs) {
+    const guestRaw = store.getItem(spec.storageKey);
+    if (guestRaw === null) continue;
+    const guest = parse(guestRaw);
+    if (guest === undefined || !spec.validate(guest)) {
+      throw new Error(`El progreso invitado "${spec.name}" no es válido; no se modificó.`);
+    }
+
+    const target = scopedKey(userId, spec.storageKey);
+    const accountRaw = store.getItem(target);
+    const account = accountRaw === null ? spec.createDefault() : parse(accountRaw);
+    if (account === undefined || !spec.validate(account)) {
+      throw new Error(`El progreso de la cuenta "${spec.name}" no es válido; no se modificó.`);
+    }
+
+    const merged = threeWayMerge(spec.createDefault(), guest, account);
+    if (!spec.validate(merged)) {
+      throw new Error(`No se pudo combinar "${spec.name}" de forma segura.`);
+    }
+    writes.push({ source: spec.storageKey, target, value: JSON.stringify(merged) });
+  }
+
+  // Los datos locales no sincronizados no tienen una regla de combinación conocida.
+  for (const key of localOnlyKeys) {
+    const guestRaw = store.getItem(key);
+    if (guestRaw === null) continue;
+    const target = scopedKey(userId, key);
+    const accountRaw = store.getItem(target);
+    if (accountRaw !== null && accountRaw !== guestRaw) {
+      throw new Error(`Hay datos locales en conflicto en "${key}". No se borró ninguna copia.`);
+    }
+    writes.push({ source: key, target, value: guestRaw });
+  }
+
+  if (writes.length === 0) return;
+
+  const journalKey = `${GUEST_MERGE_JOURNAL}:${userId}`;
+  const journal: GuestMergeJournal = { version: 1, userId, writes };
+  // localStorage guarda cada valor de forma atómica: si esto falla, no se tocó
+  // ninguna copia; si funciona, cualquier cierre posterior puede recuperarse.
+  store.setItem(journalKey, JSON.stringify(journal));
+  if (store.getItem(journalKey) !== JSON.stringify(journal)) {
+    throw new Error('No se pudo preparar la migración. El progreso original sigue intacto.');
+  }
+
+  recoverGuestMerge(store, userId);
+}
+
 export class SyncEngine {
   /** Documentos que no se tocan: versión más nueva o datos remotos inválidos. */
   private blocked = new Set<string>();

@@ -4,7 +4,9 @@ import {
   DocSpec,
   hasMeaningfulData,
   KVStore,
+  mergeGuestData,
   moveGuestData,
+  recoverGuestMerge,
   RemoteDoc,
   RemoteStore,
   SyncEngine,
@@ -167,6 +169,83 @@ describe('sincronización', () => {
     moveGuestData(['progress'], store, 'a');
     assert.equal(get(store, 'a').xp, 30);
     assert.equal(store.getItem('progress'), null);
+  });
+
+
+  it('combina invitado y cuenta existente sin borrar avances de ninguno', () => {
+    const store = device();
+    const spec: DocSpec = {
+      ...progress,
+      createDefault: () => ({ xp: 0, done: [], culicoins: 100 }),
+      validate: (d) => {
+        const value = d as { xp?: unknown; done?: unknown; culicoins?: unknown };
+        return typeof value?.xp === 'number' && Array.isArray(value.done) && typeof value.culicoins === 'number';
+      },
+    };
+    store.setItem('progress', JSON.stringify({ xp: 30, done: ['guest'], culicoins: 150 }));
+    store.setItem('u:a:progress', JSON.stringify({ xp: 50, done: ['account'], culicoins: 120 }));
+
+    mergeGuestData([spec], [], store, 'a');
+
+    assert.deepEqual(JSON.parse(store.getItem('u:a:progress')!), {
+      xp: 50,
+      done: ['guest', 'account'],
+      culicoins: 170,
+    });
+    assert.equal(store.getItem('progress'), null);
+  });
+
+  it('recupera una migración interrumpida sin duplicar Culicoins', () => {
+    const base = device();
+    const spec: DocSpec = {
+      ...progress,
+      createDefault: () => ({ xp: 0, done: [], culicoins: 100 }),
+      validate: (d) => {
+        const value = d as { xp?: unknown; done?: unknown; culicoins?: unknown };
+        return typeof value?.xp === 'number' && Array.isArray(value.done) && typeof value.culicoins === 'number';
+      },
+    };
+    base.setItem('progress', JSON.stringify({ xp: 30, done: ['guest'], culicoins: 150 }));
+    base.setItem('u:a:progress', JSON.stringify({ xp: 50, done: ['account'], culicoins: 120 }));
+
+    let interrupt = true;
+    const flaky: KVStore = {
+      getItem: (key) => base.getItem(key),
+      setItem: (key, value) => {
+        if (interrupt && key === 'u:a:progress') {
+          interrupt = false;
+          throw new Error('simulated interruption');
+        }
+        base.setItem(key, value);
+      },
+      removeItem: (key) => base.removeItem(key),
+    };
+
+    assert.throws(() => mergeGuestData([spec], [], flaky, 'a'));
+    assert.notEqual(base.getItem('progress'), null);
+    assert.notEqual(base.getItem('culina_guest_merge_journal_v1:a'), null);
+
+    assert.equal(recoverGuestMerge(flaky, 'a'), true);
+    assert.deepEqual(JSON.parse(base.getItem('u:a:progress')!), {
+      xp: 50,
+      done: ['guest', 'account'],
+      culicoins: 170,
+    });
+    assert.equal(base.getItem('progress'), null);
+    assert.equal(base.getItem('culina_guest_merge_journal_v1:a'), null);
+    assert.equal(recoverGuestMerge(flaky, 'a'), false);
+  });
+
+  it('si hay datos locales no combinables, conserva ambas copias', () => {
+    const store = device();
+    store.setItem('progress', JSON.stringify({ xp: 30, done: [] }));
+    store.setItem('u:a:local-only', 'cuenta');
+    store.setItem('local-only', 'invitado');
+    assert.throws(() => mergeGuestData([progress], ['local-only'], store, 'a'));
+    assert.equal(store.getItem('progress') !== null, true);
+    assert.equal(store.getItem('u:a:progress'), null);
+    assert.equal(store.getItem('local-only'), 'invitado');
+    assert.equal(store.getItem('u:a:local-only'), 'cuenta');
   });
 
   it('no toca datos de una versión más nueva', async () => {

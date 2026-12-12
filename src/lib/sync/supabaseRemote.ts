@@ -29,14 +29,9 @@ export function createSupabaseRemote(client: SupabaseClient): RemoteStore {
         if (error) throw error;
         if (!updated?.length) return false;
       }
-      if (key === 'progress') {
-        const { userName } = data as { userName: string };
-        const { error } = await client
-          .from('profiles')
-          .update({ display_name: userName })
-          .eq('id', userId);
-        if (error) console.warn('Culina: no se pudo actualizar el perfil', error.message);
-      }
+      // userName pertenece al progreso del chef, no a la identidad de la cuenta.
+      // El nombre del perfil se establece al crear la cuenta y no debe cambiar
+      // al importar progreso de invitado ni al sincronizar otro dispositivo.
       return true;
     },
   };

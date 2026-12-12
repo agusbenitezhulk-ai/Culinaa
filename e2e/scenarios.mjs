@@ -134,7 +134,7 @@ await scenario('1. Invitado: guardar, cerrar y volver a abrir', async () => {
 await scenario('2. Registro desde invitado: migra el progreso', async () => {
   await button(main.page, 'Crear cuenta o iniciar sesión').click();
   await signUp(main.page, emailA, 'Cuenta A');
-  await button(main.page, 'Sí, traer mi progreso').click();
+  await button(main.page, 'Sí, combinar ambos progresos').click();
   await openProfile(main.page);
   await saved(main.page);
   a = await session(emailA);
@@ -142,7 +142,47 @@ await scenario('2. Registro desde invitado: migra el progreso', async () => {
   assert.equal(await chefName(main.page, a.id), 'Invitada Ana');
   assert.equal(await chefName(main.page), null);
   const profile = await api('/rest/v1/profiles?select=display_name', { token: a.token });
-  assert.equal(profile.body[0].display_name, 'Invitada Ana');
+  assert.equal(profile.body[0].display_name, 'Cuenta A');
+});
+
+await scenario('2b. Invitado se combina con una cuenta que ya tiene progreso en la nube', async () => {
+  const emailC = `c-${run}@culina.test`;
+
+  // Crear una cuenta independiente y guardar progreso remoto antes de iniciar
+  // sesión desde el dispositivo que conserva el progreso invitado.
+  const existing = await device();
+  await enter(existing.page);
+  await signUp(existing.page, emailC, 'Cuenta existente');
+  await openProfile(existing.page);
+  await rename(existing.page, 'Cuenta existente');
+  await saved(existing.page);
+  const c = await session(emailC);
+  assert.equal(await cloudName(c), 'Cuenta existente');
+
+  // En otro dispositivo, generar progreso como invitado.
+  const guestDevice = await device();
+  await enter(guestDevice.page);
+  await button(guestDevice.page, 'Continuar sin cuenta por ahora').click();
+  await rename(guestDevice.page, 'Invitada Bea');
+
+  // Autenticar la cuenta que ya tiene progreso remoto y aceptar la combinación.
+  await button(guestDevice.page, 'Crear cuenta o iniciar sesión').click();
+  await signIn(guestDevice.page, emailC);
+  await button(guestDevice.page, 'Sí, combinar ambos progresos').waitFor();
+  await button(guestDevice.page, 'Sí, combinar ambos progresos').click();
+  await openProfile(guestDevice.page);
+  await saved(guestDevice.page);
+
+  // El progreso de invitado prevalece en el campo editado en ambos lados,
+  // mientras la identidad/perfil de la cuenta existente sigue intacta.
+  assert.equal(await chefName(guestDevice.page, c.id), 'Invitada Bea');
+  assert.equal(await cloudName(c), 'Invitada Bea');
+  const profile = await api(`/rest/v1/profiles?id=eq.${c.id}&select=display_name`, { token: c.token });
+  assert.equal(profile.body[0].display_name, 'Cuenta existente');
+
+  await existing.context.close();
+  await guestDevice.context.close();
+  current = main.page;
 });
 
 await scenario('3. Cerrar sesión y volver a entrar (y abrir en otro dispositivo)', async () => {
