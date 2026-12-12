@@ -8,7 +8,7 @@ import {
   openedFromRecoveryLink,
   supabase,
 } from '../lib/supabase';
-import { hasMeaningfulData, moveGuestData, SyncEngine, SyncStatus } from '../lib/sync/engine';
+import { hasMeaningfulData, mergeGuestData, moveGuestData, SyncEngine, SyncStatus } from '../lib/sync/engine';
 import { onPersonalWrite, personalStorage, scopedKey, setStorageOwner } from '../lib/sync/personalStorage';
 import { LOCAL_ONLY_KEYS, SYNC_SPECS } from '../lib/sync/registry';
 import { createScheduler } from '../lib/sync/scheduler';
@@ -254,7 +254,6 @@ export function AuthGate() {
         }
         if (cancelled) return;
         if (
-          remoteEmptyRef.current &&
           !localStorage.getItem(migrationDeclinedKey(authUser.id)) &&
           hasMeaningfulData(SYNC_SPECS, localStorage, null)
         ) {
@@ -315,7 +314,7 @@ export function AuthGate() {
     const engine = engineRef.current;
     if (!authUser || !engine) return;
     try {
-      if (accept) moveGuestData(DATA_KEYS, localStorage, authUser.id);
+      if (accept) mergeGuestData(SYNC_SPECS, LOCAL_ONLY_KEYS, localStorage, authUser.id);
       else localStorage.setItem(migrationDeclinedKey(authUser.id), '1');
     } catch {
       setView({
@@ -440,12 +439,12 @@ export function AuthGate() {
     return (
       <main className={screen}>
         <section className={`${card} space-y-4 text-center`}>
-          <h1 className="text-2xl font-bold">¿Traer tu progreso de invitado?</h1>
+          <h1 className="text-2xl font-bold">¿Combinar tu progreso de invitado?</h1>
           <p className="text-sm text-[var(--culina-text-secondary)]">
-            En este dispositivo hay avances sin cuenta. Podés pasarlos a {authUser?.email}.
+            Encontramos avances de invitado y datos en {authUser?.email}. Vamos a combinar ambos sin reemplazar el progreso de tu cuenta.
           </p>
-          <button type="button" className={primary} onClick={() => resolveMigration(true)}>Sí, traer mi progreso</button>
-          <button type="button" className={secondary} onClick={() => resolveMigration(false)}>No, empezar de cero</button>
+          <button type="button" className={primary} onClick={() => resolveMigration(true)}>Sí, combinar ambos progresos</button>
+          <button type="button" className={secondary} onClick={() => resolveMigration(false)}>Ahora no</button>
         </section>
       </main>
     );
