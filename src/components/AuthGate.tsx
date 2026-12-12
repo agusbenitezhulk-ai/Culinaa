@@ -48,7 +48,8 @@ export function AuthGate() {
   // Restore the account snapshot before mounting App, then keep its local-first
   // storage synchronized in the background. The community channel cache stays local.
   useEffect(() => {
-    if (!supabase || !authenticatedUserId || isGuestSession) return;
+    const client = supabase;
+    if (!client || !authenticatedUserId || isGuestSession) return;
 
     let disposed = false;
     let debounceTimer: number | undefined;
@@ -61,7 +62,7 @@ export function AuthGate() {
       debounceTimer = window.setTimeout(() => {
         if (syncing || disposed) return;
         syncing = true;
-        void pushCulinaState(supabase, authenticatedUserId)
+        void pushCulinaState(client, authenticatedUserId)
           .catch((syncError) => {
             if (!disposed) {
               setError('No se pudo sincronizar el último cambio. Tus datos locales siguen guardados.');
@@ -115,7 +116,7 @@ export function AuthGate() {
 
     const initializeCloudState = async () => {
       try {
-        await restoreAndMergeCulinaState(supabase, authenticatedUserId);
+        await restoreAndMergeCulinaState(client, authenticatedUserId);
         if (disposed) return;
         installStorageSync();
         window.addEventListener('storage', handleOtherTabStorage);
