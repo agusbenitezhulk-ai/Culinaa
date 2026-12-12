@@ -412,10 +412,12 @@ export function AuthGate() {
                 <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} autoComplete="nickname" className="mt-1 w-full rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--culina-accent-primary)]" placeholder="Cómo querés que te llamemos" />
               </label>
             )}
-            <label className="block text-sm font-medium">
-              Correo electrónico
-              <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" className="mt-1 w-full rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--culina-accent-primary)]" placeholder="tu@correo.com" />
-            </label>
+            {mode !== 'recovery' && (
+              <label className="block text-sm font-medium">
+                Correo electrónico
+                <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" className="mt-1 w-full rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--culina-accent-primary)]" placeholder="tu@correo.com" />
+              </label>
+            )}
             {mode !== 'reset' && (
               <label className="block text-sm font-medium">
                 Contraseña
