@@ -93,9 +93,9 @@ import {
 } from './utils/professorStorage';
 import {
   addPrestigeEntry,
-  consumeCertAttempt,
   evaluateAllBadges,
   getRemainingCertAttempts,
+  recordAcademicFailure,
   loadAcademyState,
   purchaseCosmetic,
   resetAcademyState,
@@ -240,6 +240,10 @@ export default function App() {
   const [showShoppingList, setShowShoppingList] = useState(false);
   const [badgeToast, setBadgeToast] = useState<string | null>(null);
   const [kitchenState, setKitchenState] = useState<KitchenState>(() => loadKitchenState());
+  const academyStateRef = useRef(academyState);
+  const kitchenStateRef = useRef(kitchenState);
+  academyStateRef.current = academyState;
+  kitchenStateRef.current = kitchenState;
   const [showKitchenStudio, setShowKitchenStudio] = useState(false);
   const [kitchenStudioInitialTab, setKitchenStudioInitialTab] = useState<
     'espacio' | 'inventario' | 'tienda'
@@ -747,7 +751,6 @@ export default function App() {
     mistakes: { prompt: string; correction: string }[];
   }) => {
     const { recipe, stageIndex, totalStages, scorePct, passed, mistakes } = params;
-
     if (mistakes.length > 0) {
       setPedagogicalMemory((prev) =>
         recordLessonOrGymError(prev, {
@@ -757,61 +760,68 @@ export default function App() {
       );
     }
 
-    const prevRecord = academyState.recipeExamRecords[recipe.id];
+    const current = academyStateRef.current;
+    const prevRecord = current.recipeExamRecords[recipe.id];
     const prevPassedStages = new Set(prevRecord?.passedStageIndices || []);
+    const stageWasAlreadyPassed = prevPassedStages.has(stageIndex);
     if (passed) prevPassedStages.add(stageIndex);
-
     const nextBestByStage = {
       ...(prevRecord?.bestScoreByStage || {}),
       [stageIndex]: Math.max(prevRecord?.bestScoreByStage[stageIndex] || 0, scorePct),
     };
-
     const allStagesNowPassed = Array.from({ length: totalStages }).every((_, i) =>
       prevPassedStages.has(i)
     );
+    const wasAlreadyComplete =
+      Array.from({ length: totalStages }).every((_, i) =>
+        (prevRecord?.passedStageIndices || []).includes(i)
+      );
     const alreadyDominated = progress.passedEvaluationRecipeIds.includes(recipe.id);
 
-    setAcademyState((prev) => {
-      let next = {
-        ...prev,
-        recipeExamRecords: {
-          ...prev.recipeExamRecords,
-          [recipe.id]: {
-            recipeId: recipe.id,
-            passedStageIndices: Array.from(prevPassedStages),
-            bestScoreByStage: nextBestByStage,
-            lastAttemptAt: new Date().toISOString(),
-          },
+    let next: AcademyState = {
+      ...current,
+      recipeExamRecords: {
+        ...current.recipeExamRecords,
+        [recipe.id]: {
+          recipeId: recipe.id,
+          passedStageIndices: Array.from(prevPassedStages),
+          bestScoreByStage: nextBestByStage,
+          lastAttemptAt: new Date().toISOString(),
         },
-      };
+      },
+    };
 
-      if (allStagesNowPassed && !alreadyDominated) {
-        const rewards = getExamRewardsByDifficulty(recipe.difficulty);
+    if (!passed && !stageWasAlreadyPassed && !alreadyDominated) {
+      next = recordAcademicFailure(next);
+    }
+
+    if (allStagesNowPassed && !wasAlreadyComplete && !alreadyDominated) {
+      const rewards = getExamRewardsByDifficulty(recipe.difficulty);
+      const overallScore = Math.round(
+        Array.from({ length: totalStages }, (_, i) => nextBestByStage[i] || 0)
+          .reduce((sum, value) => sum + value, 0) / Math.max(1, totalStages)
+      );
+      next = addPrestigeEntry(next, {
+        source: 'recipe_exam',
+        title: `Examen aprobado: ${recipe.title}`,
+        points: rewards.prestige,
+        detail: `Dificultad ${recipe.difficulty} (${totalStages} ${totalStages === 1 ? 'etapa' : 'etapas'})`,
+      });
+      if (overallScore >= 90) {
         next = addPrestigeEntry(next, {
-          source: 'recipe_exam',
-          title: `Examen aprobado: ${recipe.title}`,
-          points: rewards.prestige,
-          detail: `Dificultad ${recipe.difficulty} (${totalStages} ${
-            totalStages === 1 ? 'etapa' : 'etapas'
-          })`,
+          source: 'excellence',
+          title: `Mención de excelencia: ${recipe.title}`,
+          points: 10,
+          detail: `Promedio de todas las etapas: ${overallScore}%`,
         });
-        if (scorePct >= 90) {
-          next = addPrestigeEntry(next, {
-            source: 'excellence',
-            title: `Mención de excelencia: ${recipe.title}`,
-            points: 10,
-            detail: `Desempeño destacado (${scorePct}%)`,
-          });
-        }
-        next = {
-          ...next,
-          culicoins: next.culicoins + rewards.culicoins,
-        };
       }
-      return next;
-    });
+      next = { ...next, culicoins: next.culicoins + rewards.culicoins };
+    }
 
-    if (allStagesNowPassed && !alreadyDominated) {
+    academyStateRef.current = next;
+    setAcademyState(next);
+
+    if (allStagesNowPassed && !wasAlreadyComplete && !alreadyDominated) {
       const rewards = getExamRewardsByDifficulty(recipe.difficulty);
       setProgress((prev) => {
         if (prev.passedEvaluationRecipeIds.includes(recipe.id)) return prev;
@@ -823,7 +833,7 @@ export default function App() {
       });
       setPedagogicalMemory((prev) =>
         recordMasteredConcept(prev, {
-          knowledge: `Examen completo aprobado en "${recipe.title}" (${scorePct}%)`,
+          knowledge: `Examen completo aprobado en "${recipe.title}" (promedio de etapas)`,
         })
       );
     }
@@ -838,7 +848,6 @@ export default function App() {
     mistakes: { prompt: string; correction: string }[];
   }) => {
     const { book, stageIndex, totalStages, scorePct, passed, mistakes } = params;
-
     if (mistakes.length > 0) {
       setPedagogicalMemory((prev) =>
         recordLessonOrGymError(prev, {
@@ -848,76 +857,84 @@ export default function App() {
       );
     }
 
-    const prevRecord = academyState.bookExamRecords[book.id];
+    const current = academyStateRef.current;
+    const prevRecord = current.bookExamRecords[book.id];
     const prevPassedStages = new Set(prevRecord?.passedStageIndices || []);
+    const stageWasAlreadyPassed = prevPassedStages.has(stageIndex);
     if (passed) prevPassedStages.add(stageIndex);
-
     const nextBestByStage = {
       ...(prevRecord?.bestScoreByStage || {}),
       [stageIndex]: Math.max(prevRecord?.bestScoreByStage[stageIndex] || 0, scorePct),
     };
-
     const allStagesNowPassed = Array.from({ length: totalStages }).every((_, i) =>
       prevPassedStages.has(i)
     );
-    const alreadyCertified = academyState.passedBookExamIds.includes(book.id);
+    const wasAlreadyComplete =
+      current.passedBookExamIds.includes(book.id) ||
+      Array.from({ length: totalStages }, (_, i) => i).every((i) =>
+        (prevRecord?.passedStageIndices || []).includes(i)
+      );
 
-    setAcademyState((prev) => {
-      let next: AcademyState = {
-        ...prev,
-        bookExamRecords: {
-          ...prev.bookExamRecords,
-          [book.id]: {
-            bookId: book.id,
-            passedStageIndices: Array.from(prevPassedStages),
-            bestScoreByStage: nextBestByStage,
-            passedAt:
-              allStagesNowPassed && !prevRecord?.passedAt
-                ? new Date().toISOString()
-                : prevRecord?.passedAt,
-            lastAttemptAt: new Date().toISOString(),
-          },
+    let next: AcademyState = {
+      ...current,
+      bookExamRecords: {
+        ...current.bookExamRecords,
+        [book.id]: {
+          bookId: book.id,
+          passedStageIndices: Array.from(prevPassedStages),
+          bestScoreByStage: nextBestByStage,
+          passedAt:
+            allStagesNowPassed && !prevRecord?.passedAt
+              ? new Date().toISOString()
+              : prevRecord?.passedAt,
+          lastAttemptAt: new Date().toISOString(),
         },
+      },
+    };
+
+    if (!passed && !stageWasAlreadyPassed && !current.passedBookExamIds.includes(book.id)) {
+      next = recordAcademicFailure(next);
+    }
+
+    if (allStagesNowPassed && !wasAlreadyComplete) {
+      const rewards = getBookExamRewards();
+      const overallScore = Math.round(
+        Array.from({ length: totalStages }, (_, i) => nextBestByStage[i] || 0)
+          .reduce((sum, value) => sum + value, 0) / Math.max(1, totalStages)
+      );
+      next = {
+        ...next,
+        passedBookExamIds: [...next.passedBookExamIds, book.id],
+        culicoins: next.culicoins + rewards.culicoins,
       };
-
-      if (allStagesNowPassed && !alreadyCertified) {
-        const rewards = getBookExamRewards();
-        next = {
-          ...next,
-          passedBookExamIds: [...prev.passedBookExamIds, book.id],
-          culicoins: prev.culicoins + rewards.culicoins,
-        };
+      next = addPrestigeEntry(next, {
+        source: 'book_exam',
+        title: `Examen final del libro: ${book.title}`,
+        points: rewards.prestige,
+        detail: `Graduación integradora (${totalStages} etapas)`,
+      });
+      if (overallScore >= 90) {
         next = addPrestigeEntry(next, {
-          source: 'book_exam',
-          title: `Examen final del libro: ${book.title}`,
-          points: rewards.prestige,
-          detail: `Graduación integradora (${totalStages} etapas)`,
+          source: 'excellence',
+          title: `Distinción de tomo: ${book.title}`,
+          points: 15,
+          detail: `Promedio de todas las etapas: ${overallScore}%`,
         });
-        if (scorePct >= 90) {
-          next = addPrestigeEntry(next, {
-            source: 'excellence',
-            title: `Distinción de tomo: ${book.title}`,
-            points: 15,
-            detail: `Desempeño sobresaliente (${scorePct}%)`,
-          });
-        }
       }
-      return next;
-    });
+    }
 
-    if (allStagesNowPassed && !alreadyCertified) {
+    academyStateRef.current = next;
+    setAcademyState(next);
+
+    if (allStagesNowPassed && !wasAlreadyComplete) {
       const rewards = getBookExamRewards();
       setProgress((prev) => addXpToToday(prev, rewards.xp));
       setPedagogicalMemory((prev) =>
         recordMasteredConcept(prev, {
-          knowledge: `Examen final integrador aprobado: "${book.title}" (${scorePct}%)`,
+          knowledge: `Examen final integrador aprobado: "${book.title}" (promedio de etapas)`,
         })
       );
     }
-  };
-
-  const handleConsumeCertAttempt = (certId: string) => {
-    setAcademyState((prev) => consumeCertAttempt(prev, certId));
   };
 
   const handleFinishCertReport = (
@@ -925,37 +942,41 @@ export default function App() {
     mission: CertificationMission,
     usedHintsCount: number
   ) => {
-    const alreadyPassed = academyState.passedCertificationIds.includes(mission.id);
+    const current = academyStateRef.current;
+    const alreadyPassed = current.passedCertificationIds.includes(mission.id);
+    let next: AcademyState = {
+      ...current,
+      certificationReports: [report, ...current.certificationReports].slice(0, 20),
+    };
 
-    setAcademyState((prev) => {
-      let next: AcademyState = {
-        ...prev,
-        certificationReports: [report, ...prev.certificationReports].slice(0, 20),
+    if (!report.passed && !alreadyPassed) {
+      next = recordAcademicFailure(next);
+    }
+
+    if (report.passed && !alreadyPassed) {
+      next = {
+        ...next,
+        passedCertificationIds: [...next.passedCertificationIds, mission.id],
+        culicoins: next.culicoins + mission.culicoinsReward,
       };
-
-      if (report.passed && !alreadyPassed) {
-        next = {
-          ...next,
-          passedCertificationIds: [...prev.passedCertificationIds, mission.id],
-          culicoins: prev.culicoins + mission.culicoinsReward,
-        };
+      next = addPrestigeEntry(next, {
+        source: 'certification',
+        title: `Certificación: ${mission.title}`,
+        points: mission.prestigeReward,
+        detail: `Calificación ${report.overallScore}/100`,
+      });
+      if (report.overallScore >= 90 && usedHintsCount === 0) {
         next = addPrestigeEntry(next, {
-          source: 'certification',
-          title: `Certificación: ${mission.title}`,
-          points: mission.prestigeReward,
-          detail: `Calificación ${report.overallScore}/100`,
+          source: 'excellence',
+          title: `Distinción sin pistas: ${mission.title}`,
+          points: 15,
+          detail: `Aprobación sobresaliente (${report.overallScore}/100)`,
         });
-        if (report.overallScore >= 90 && usedHintsCount === 0) {
-          next = addPrestigeEntry(next, {
-            source: 'excellence',
-            title: `Distinción sin pistas: ${mission.title}`,
-            points: 15,
-            detail: `Aprobación sobresaliente (${report.overallScore}/100)`,
-          });
-        }
       }
-      return next;
-    });
+    }
+
+    academyStateRef.current = next;
+    setAcademyState(next);
 
     if (report.passed && !alreadyPassed) {
       setProgress((prev) => addXpToToday(prev, mission.xpReward));
@@ -987,9 +1008,10 @@ export default function App() {
       challengeCode: string;
     };
   }) => {
+    const current = academyStateRef.current;
     const todayKey = getTodayKey();
     const alreadyClaimedToday =
-      academyState.completedChallengeDates[params.challenge.id] === todayKey;
+      current.completedChallengeDates[params.challenge.id] === todayKey;
     const xpAwarded = alreadyClaimedToday ? 0 : params.challenge.xpDailyReward;
     const culicoinsAwarded = alreadyClaimedToday
       ? 0
@@ -1008,15 +1030,17 @@ export default function App() {
       opponentReference: params.opponentReference,
     };
 
-    setAcademyState((prev) => ({
-      ...prev,
-      culicoins: prev.culicoins + culicoinsAwarded,
-      asyncChallengeResults: [newRecord, ...prev.asyncChallengeResults].slice(0, 30),
+    const nextAcademyState: AcademyState = {
+      ...current,
+      culicoins: current.culicoins + culicoinsAwarded,
+      asyncChallengeResults: [newRecord, ...current.asyncChallengeResults].slice(0, 30),
       completedChallengeDates: {
-        ...prev.completedChallengeDates,
+        ...current.completedChallengeDates,
         [params.challenge.id]: todayKey,
       },
-    }));
+    };
+    academyStateRef.current = nextAcademyState;
+    setAcademyState(nextAcademyState);
 
     if (xpAwarded > 0) {
       setProgress((prev) => addXpToToday(prev, xpAwarded));
@@ -1026,37 +1050,42 @@ export default function App() {
   };
 
   const handlePurchaseOrEquipCosmetic = (itemId: string) => {
-    const res = purchaseCosmetic(academyState, itemId);
+    const res = purchaseCosmetic(academyStateRef.current, itemId);
     if (res.success) {
+      academyStateRef.current = res.nextState;
       setAcademyState(res.nextState);
     }
     return { success: res.success, error: res.error };
   };
 
   const handlePurchaseKitchenItem = (itemId: string) => {
+    const currentKitchen = kitchenStateRef.current;
+    const currentAcademy = academyStateRef.current;
     const res = purchaseKitchenItemWithCulicoins(
-      kitchenState,
-      academyState.culicoins,
+      currentKitchen,
+      currentAcademy.culicoins,
       itemId
     );
     if (res.success) {
+      const nextAcademy = { ...currentAcademy, culicoins: res.nextCulicoinsBalance };
+      kitchenStateRef.current = res.nextKitchenState;
+      academyStateRef.current = nextAcademy;
       setKitchenState(res.nextKitchenState);
-      setAcademyState((prev) => ({
-        ...prev,
-        culicoins: res.nextCulicoinsBalance,
-      }));
+      setAcademyState(nextAcademy);
     }
     return { success: res.success, error: res.error };
   };
 
   const handleUpgradeKitchenLevel = () => {
-    const res = upgradeKitchenLevel(kitchenState, academyState.culicoins);
+    const currentKitchen = kitchenStateRef.current;
+    const currentAcademy = academyStateRef.current;
+    const res = upgradeKitchenLevel(currentKitchen, currentAcademy.culicoins);
     if (res.success) {
+      const nextAcademy = { ...currentAcademy, culicoins: res.nextCulicoinsBalance };
+      kitchenStateRef.current = res.nextKitchenState;
+      academyStateRef.current = nextAcademy;
       setKitchenState(res.nextKitchenState);
-      setAcademyState((prev) => ({
-        ...prev,
-        culicoins: res.nextCulicoinsBalance,
-      }));
+      setAcademyState(nextAcademy);
     }
     return { success: res.success, error: res.error };
   };
@@ -1541,6 +1570,7 @@ export default function App() {
           isRecipeAlreadyDominated={progress.passedEvaluationRecipeIds.includes(
             activeExamRecipe.id
           )}
+          remainingAttempts={getRemainingCertAttempts(academyState)}
           soundEnabled={gameProgress.soundEnabled}
           onStageEvaluated={handleStageEvaluated}
           onGoToGym={() => {
@@ -1558,6 +1588,7 @@ export default function App() {
           isBookAlreadyCertified={academyState.passedBookExamIds.includes(
             activeBookExam.id
           )}
+          remainingAttempts={getRemainingCertAttempts(academyState)}
           soundEnabled={gameProgress.soundEnabled}
           onStageEvaluated={handleBookExamStageEvaluated}
           onGoToGym={() => {
@@ -1583,7 +1614,6 @@ export default function App() {
           pedagogicalSummary={pedagogicalSummary}
           activeBooksSummary={activeBooksSummary}
           skillMapSummary={skillMapSummary}
-          onConsumeAttempt={handleConsumeCertAttempt}
           onFinishReport={handleFinishCertReport}
           onGoToGymSkill={() => {
             setActiveCertificationMission(null);
