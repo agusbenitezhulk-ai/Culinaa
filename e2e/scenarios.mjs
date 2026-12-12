@@ -127,14 +127,14 @@ await scenario('1. Invitado: guardar, cerrar y volver a abrir', async () => {
   current = main.page;
   await main.page.goto(APP_URL);
   await openProfile(main.page);
-  await account(main.page).getByText('Estás como invitado').waitFor();
+  await account(main.page).getByText('Estás usando Culina como invitado').waitFor();
   assert.equal(await chefName(main.page), 'Invitada Ana');
 });
 
 await scenario('2. Registro desde invitado: migra el progreso', async () => {
-  await button(main.page, 'Crear cuenta o iniciar sesión').click();
+  await button(main.page, 'Guardar mi progreso en una cuenta').click();
   await signUp(main.page, emailA, 'Cuenta A');
-  await button(main.page, 'Sí, traer mi progreso').click();
+  await button(main.page, 'Sí, transferir todo mi progreso').click();
   await openProfile(main.page);
   await saved(main.page);
   a = await session(emailA);
