@@ -122,13 +122,75 @@ export function moveGuestData(storageKeys: string[], store: KVStore, userId: str
  * Primero calcula y valida todas las copias; después escribe y verifica todas;
  * recién entonces elimina las claves originales del invitado.
  */
+const GUEST_MERGE_JOURNAL = 'culina_guest_merge_journal_v1';
+
+interface GuestMergeWrite {
+  source: string;
+  target: string;
+  value: string;
+}
+
+interface GuestMergeJournal {
+  version: 1;
+  userId: string;
+  writes: GuestMergeWrite[];
+}
+
+/**
+ * Reanuda una migración interrumpida. El diario contiene los valores finales
+ * exactos, por lo que repetir una escritura nunca vuelve a sumar recompensas.
+ * Debe ejecutarse antes de hidratar la cuenta o decidir si hay datos invitados.
+ */
+export function recoverGuestMerge(store: KVStore, userId: string): boolean {
+  const journalKey = `${GUEST_MERGE_JOURNAL}:${userId}`;
+  const raw = store.getItem(journalKey);
+  if (raw === null) return false;
+
+  const journal = parse(raw) as GuestMergeJournal | undefined;
+  if (
+    !journal ||
+    journal.version !== 1 ||
+    journal.userId !== userId ||
+    !Array.isArray(journal.writes) ||
+    !journal.writes.every(
+      (write) =>
+        write &&
+        typeof write.source === 'string' &&
+        typeof write.target === 'string' &&
+        typeof write.value === 'string' &&
+        write.target === scopedKey(userId, write.source)
+    )
+  ) {
+    throw new Error('El registro de recuperación de la migración no es válido. Se conservaron los datos.');
+  }
+
+  // Repetir estas escrituras es seguro: se reutiliza el resultado ya calculado.
+  for (const write of journal.writes) {
+    store.setItem(write.target, write.value);
+    if (store.getItem(write.target) !== write.value) {
+      throw new Error('No se pudo recuperar la copia combinada. Se conservaron los datos originales.');
+    }
+  }
+  for (const write of journal.writes) store.removeItem(write.source);
+  store.removeItem(journalKey);
+  return true;
+}
+
+/**
+ * Combina el progreso invitado con el estado ya descargado de una cuenta.
+ * Primero guarda un diario recuperable; luego copia y verifica todo; al final
+ * elimina las claves invitadas y borra el diario.
+ */
 export function mergeGuestData(
   specs: DocSpec[],
   localOnlyKeys: string[],
   store: KVStore,
   userId: string
 ): void {
-  const writes: Array<{ source: string; target: string; value: string }> = [];
+  // Si una ejecución anterior quedó interrumpida, terminarla antes de empezar otra.
+  recoverGuestMerge(store, userId);
+
+  const writes: GuestMergeWrite[] = [];
 
   for (const spec of specs) {
     const guestRaw = store.getItem(spec.storageKey);
@@ -152,8 +214,7 @@ export function mergeGuestData(
     writes.push({ source: spec.storageKey, target, value: JSON.stringify(merged) });
   }
 
-  // Los datos locales no sincronizados no tienen una regla de combinación
-  // conocida: si ambas copias difieren, se conserva todo y se pide revisión.
+  // Los datos locales no sincronizados no tienen una regla de combinación conocida.
   for (const key of localOnlyKeys) {
     const guestRaw = store.getItem(key);
     if (guestRaw === null) continue;
@@ -165,16 +226,18 @@ export function mergeGuestData(
     writes.push({ source: key, target, value: guestRaw });
   }
 
-  // Fase 1: escribir y comprobar todas las copias de destino.
-  for (const write of writes) {
-    store.setItem(write.target, write.value);
-    if (store.getItem(write.target) !== write.value) {
-      throw new Error('No se pudo verificar la copia combinada. El progreso original sigue intacto.');
-    }
+  if (writes.length === 0) return;
+
+  const journalKey = `${GUEST_MERGE_JOURNAL}:${userId}`;
+  const journal: GuestMergeJournal = { version: 1, userId, writes };
+  // localStorage guarda cada valor de forma atómica: si esto falla, no se tocó
+  // ninguna copia; si funciona, cualquier cierre posterior puede recuperarse.
+  store.setItem(journalKey, JSON.stringify(journal));
+  if (store.getItem(journalKey) !== JSON.stringify(journal)) {
+    throw new Error('No se pudo preparar la migración. El progreso original sigue intacto.');
   }
 
-  // Fase 2: eliminar los originales únicamente después de verificar todo.
-  for (const write of writes) store.removeItem(write.source);
+  recoverGuestMerge(store, userId);
 }
 
 export class SyncEngine {
