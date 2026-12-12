@@ -90,7 +90,6 @@ export function AuthGate() {
 
     const originalSetItem = Storage.prototype.setItem;
     const originalRemoveItem = Storage.prototype.removeItem;
-    const originalClear = Storage.prototype.clear;
 
     const installStorageSync = () => {
       if (storagePatched) return;
@@ -131,8 +130,10 @@ export function AuthGate() {
         window.addEventListener('storage', handleOtherTabStorage);
       } catch (syncError) {
         if (!disposed) {
-          setError('La cuenta inició sesión, pero falta completar la sincronización de Supabase. Tus avances locales se conservan.');
+          setError('La cuenta inició sesión, pero falta completar la sincronización de Supabase. Tus avances locales se conservan; volveremos a intentar al próximo cambio.');
           console.error('[Culina cloud restore]', syncError);
+          installStorageSync();
+          window.addEventListener('storage', handleOtherTabStorage);
         }
       } finally {
         if (!disposed) setCloudReadyUser(authenticatedUserId);
@@ -284,6 +285,11 @@ export function AuthGate() {
   const isGuest = Boolean(session.user?.isGuest);
   return (
     <>
+      {error && (
+        <div role="status" className="fixed bottom-3 left-3 right-3 z-[60] mx-auto max-w-xl rounded-xl border border-amber-500/40 bg-[var(--culina-bg-surface)] p-3 text-sm text-[var(--culina-text-primary)] shadow-lg">
+          {error}
+        </div>
+      )}
       {!isGuest && (
         <div className="fixed right-3 top-3 z-50 flex items-center gap-2 rounded-full border border-[var(--culina-border)] bg-[var(--culina-bg-surface)] px-3 py-2 text-xs shadow-md">
           <span className="max-w-[45vw] truncate text-[var(--culina-text-secondary)]">{session.user?.email}</span>
