@@ -83,6 +83,20 @@ describe('Culina cloud persistence', () => {
     assert.equal(storage.getItem('culina_cloud_owner_v1'), 'user-a');
   });
 
+  it('preserves same-account local changes made while offline over older cloud values', async () => {
+    storage.setItem('culina_cloud_owner_v1', 'user-a');
+    storage.setItem('culina_progress', 'edited-offline');
+    const mock = mockSupabase({
+      cloudState: { culina_progress: 'older-cloud', culina_book: 'cloud-only-book' },
+    });
+
+    await restoreAndMergeCulinaState(mock.client, 'user-a');
+
+    assert.equal(storage.getItem('culina_progress'), 'edited-offline');
+    assert.equal(storage.getItem('culina_book'), 'cloud-only-book');
+    assert.equal(storage.getItem('culina_cloud_owner_v1'), 'user-a');
+  });
+
   it('does not import the previous account data when switching accounts', async () => {
     storage.setItem('culina_cloud_owner_v1', 'user-a');
     storage.setItem('culina_private_progress', 'user-a-secret');
