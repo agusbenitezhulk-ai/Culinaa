@@ -116,6 +116,67 @@ export function moveGuestData(storageKeys: string[], store: KVStore, userId: str
   moved.forEach((key) => store.removeItem(key));
 }
 
+
+/**
+ * Combina el progreso invitado con el estado ya descargado de una cuenta.
+ * Primero calcula y valida todas las copias; después escribe y verifica todas;
+ * recién entonces elimina las claves originales del invitado.
+ */
+export function mergeGuestData(
+  specs: DocSpec[],
+  localOnlyKeys: string[],
+  store: KVStore,
+  userId: string
+): void {
+  const writes: Array<{ source: string; target: string; value: string }> = [];
+
+  for (const spec of specs) {
+    const guestRaw = store.getItem(spec.storageKey);
+    if (guestRaw === null) continue;
+    const guest = parse(guestRaw);
+    if (guest === undefined || !spec.validate(guest)) {
+      throw new Error(`El progreso invitado "${spec.name}" no es válido; no se modificó.`);
+    }
+
+    const target = scopedKey(userId, spec.storageKey);
+    const accountRaw = store.getItem(target);
+    const account = accountRaw === null ? spec.createDefault() : parse(accountRaw);
+    if (account === undefined || !spec.validate(account)) {
+      throw new Error(`El progreso de la cuenta "${spec.name}" no es válido; no se modificó.`);
+    }
+
+    const merged = threeWayMerge(spec.createDefault(), guest, account);
+    if (!spec.validate(merged)) {
+      throw new Error(`No se pudo combinar "${spec.name}" de forma segura.`);
+    }
+    writes.push({ source: spec.storageKey, target, value: JSON.stringify(merged) });
+  }
+
+  // Los datos locales no sincronizados no tienen una regla de combinación
+  // conocida: si ambas copias difieren, se conserva todo y se pide revisión.
+  for (const key of localOnlyKeys) {
+    const guestRaw = store.getItem(key);
+    if (guestRaw === null) continue;
+    const target = scopedKey(userId, key);
+    const accountRaw = store.getItem(target);
+    if (accountRaw !== null && accountRaw !== guestRaw) {
+      throw new Error(`Hay datos locales en conflicto en "${key}". No se borró ninguna copia.`);
+    }
+    writes.push({ source: key, target, value: guestRaw });
+  }
+
+  // Fase 1: escribir y comprobar todas las copias de destino.
+  for (const write of writes) {
+    store.setItem(write.target, write.value);
+    if (store.getItem(write.target) !== write.value) {
+      throw new Error('No se pudo verificar la copia combinada. El progreso original sigue intacto.');
+    }
+  }
+
+  // Fase 2: eliminar los originales únicamente después de verificar todo.
+  for (const write of writes) store.removeItem(write.source);
+}
+
 export class SyncEngine {
   /** Documentos que no se tocan: versión más nueva o datos remotos inválidos. */
   private blocked = new Set<string>();
