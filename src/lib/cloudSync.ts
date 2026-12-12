@@ -1,13 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 const APP_KEY_PREFIX = 'culina_';
-const COMMUNITY_KEY = 'culina_community_channels_v1';
 const LOCAL_OWNER_KEY = 'culina_cloud_owner_v1';
 
 export type CulinaLocalSnapshot = Record<string, string>;
 
 function isSyncableKey(key: string): boolean {
-  return key.startsWith(APP_KEY_PREFIX) && key !== COMMUNITY_KEY && key !== LOCAL_OWNER_KEY;
+  return key.startsWith(APP_KEY_PREFIX) && key !== LOCAL_OWNER_KEY && key !== 'culina_guest_snapshot_v1' && !key.startsWith('culina_account_backup_v1:');
 }
 
 export function readCulinaLocalSnapshot(): CulinaLocalSnapshot {
