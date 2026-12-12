@@ -38,7 +38,6 @@ interface CertificationMissionModalProps {
   pedagogicalSummary: string;
   activeBooksSummary: string;
   skillMapSummary: string;
-  onConsumeAttempt: (certId: string) => void;
   onFinishReport: (
     report: CertificationFinalReport,
     mission: CertificationMission,
@@ -76,7 +75,6 @@ export const CertificationMissionModal: React.FC<CertificationMissionModalProps>
   pedagogicalSummary,
   activeBooksSummary,
   skillMapSummary,
-  onConsumeAttempt,
   onFinishReport,
   onGoToGymSkill,
   onClose,
@@ -153,8 +151,7 @@ export const CertificationMissionModal: React.FC<CertificationMissionModalProps>
   }, [phase, timeLeftSec, currentStep, hasSubmittedStep, showHint, soundEnabled]);
 
   const handleStartMission = () => {
-    if (remainingAttempts <= 0) return;
-    onConsumeAttempt(mission.id);
+    if (remainingAttempts <= 0 && !alreadyPassed) return;
     setPhase('active');
     setStepIdx(0);
     setSelectedOptionId(null);
@@ -392,13 +389,13 @@ export const CertificationMissionModal: React.FC<CertificationMissionModalProps>
 
                 <div className="rounded-2xl border border-[#E8D28F] bg-[#FDF7DE]/75 p-4 text-xs text-[#734B07]">
                   <p className="font-bold uppercase tracking-wide">
-                    Intentos diarios disponibles
+                    Fallos académicos restantes hoy
                   </p>
                   <p className="mt-1.5 font-display text-2xl font-semibold text-[#1F1D1A] tabular-nums">
                     {remainingAttempts} / {CERT_DAILY_MAX_ATTEMPTS} hoy
                   </p>
                   <p className="mt-1 leading-snug">
-                    Iniciar consume 1 intento del día (incluso si abandonas). El Gimnasio es siempre ilimitado.
+                    Solo cuenta un examen finalizado sin aprobar. Abandonar no consume fallos. El Gimnasio es siempre ilimitado.
                   </p>
                 </div>
               </div>
@@ -420,7 +417,7 @@ export const CertificationMissionModal: React.FC<CertificationMissionModalProps>
                 </span>
                 <button
                   type="button"
-                  disabled={remainingAttempts <= 0}
+                  disabled={remainingAttempts <= 0 && !alreadyPassed}
                   onClick={handleStartMission}
                   className={`inline-flex min-h-[46px] items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold transition-colors ${
                     remainingAttempts > 0

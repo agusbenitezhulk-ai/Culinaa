@@ -32,6 +32,7 @@ interface BookExamModalProps {
   book: Book;
   examRecord?: BookExamProgressRecord;
   isBookAlreadyCertified: boolean;
+  remainingAttempts: number;
   soundEnabled: boolean;
   onStageEvaluated: (params: {
     book: Book;
@@ -69,6 +70,7 @@ export const BookExamModal: React.FC<BookExamModalProps> = ({
   book,
   examRecord,
   isBookAlreadyCertified,
+  remainingAttempts,
   soundEnabled,
   onStageEvaluated,
   onGoToGym,
@@ -168,6 +170,9 @@ export const BookExamModal: React.FC<BookExamModalProps> = ({
   }, [timeLeftSec, currentQuestion, hasSubmittedCurrent, soundEnabled]);
 
   const startStage = (stageIndex: number, incrementNonce = false) => {
+    const stageAlreadyPassed =
+      isBookAlreadyCertified || passedSet.has(stageIndex);
+    if (remainingAttempts <= 0 && !stageAlreadyPassed) return;
     if (incrementNonce) {
       setAttemptNonce((n) => n + 1);
     }
@@ -326,6 +331,12 @@ export const BookExamModal: React.FC<BookExamModalProps> = ({
                 </div>
               </div>
 
+              {!isBookAlreadyCertified && remainingAttempts <= 0 && (
+                <p className="rounded-xl border border-[#EAC5B4] bg-[#FDF1EB] px-4 py-3 text-sm font-semibold text-[#8E3618]">
+                  Alcanzaste los 3 fallos académicos de hoy. Podés seguir practicando en el Gimnasio y volver mañana.
+                </p>
+              )}
+
               {!isBookAlreadyCertified && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E8D28F] bg-[#FDF7DE]/80 px-4 py-3 text-xs font-semibold text-[#734B07]">
                   <span>Recompensa de graduación del tomo:</span>
@@ -381,7 +392,9 @@ export const BookExamModal: React.FC<BookExamModalProps> = ({
 
                         <button
                           type="button"
-                          disabled={!prevPassed}
+                          disabled={
+                            !prevPassed || (remainingAttempts <= 0 && !isStagePassed)
+                          }
                           onClick={() => startStage(st.stageIndex)}
                           className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
                             !prevPassed
