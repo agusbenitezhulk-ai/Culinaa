@@ -151,6 +151,7 @@ await scenario('2b. Invitado se combina con una cuenta que ya tiene progreso en 
   // Crear una cuenta independiente y guardar progreso remoto antes de iniciar
   // sesión desde el dispositivo que conserva el progreso invitado.
   const existing = await device();
+  await enter(existing.page);
   await signUp(existing.page, emailC, 'Cuenta existente');
   await openProfile(existing.page);
   await rename(existing.page, 'Cuenta existente');
