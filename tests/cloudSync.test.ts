@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { pushCulinaState, readCulinaLocalSnapshot, restoreAndMergeCulinaState } from '../src/lib/cloudSync';
+import { clearLocalAccountData, pushCulinaState, readCulinaLocalSnapshot, restoreAndMergeCulinaState } from '../src/lib/cloudSync';
 
 class MemoryStorage {
   private values = new Map<string, string>();
@@ -45,7 +45,7 @@ beforeEach(() => storage.clear());
 afterEach(() => storage.clear());
 
 describe('Culina cloud persistence', () => {
-  it('includes account-owned community content but excludes owner and backup markers', () => {
+  it('excludes community content, owner and backup markers from the cloud snapshot', () => {
     storage.setItem('culina_progress', 'ok');
     storage.setItem('culina_community_channels_v1', 'account-community');
     storage.setItem('culina_cloud_owner_v1', 'user-a');
@@ -55,7 +55,6 @@ describe('Culina cloud persistence', () => {
 
     assert.deepEqual(readCulinaLocalSnapshot(), {
       culina_progress: 'ok',
-      culina_community_channels_v1: 'account-community',
     });
   });
 
@@ -108,13 +107,15 @@ describe('Culina cloud persistence', () => {
     storage.setItem('culina_community_channels_v1', 'user-a-community');
     const mock = mockSupabase({ cloudState: {
       culina_private_progress: 'user-b-data',
-      culina_community_channels_v1: 'user-b-community',
+      culina_community_channels_v1: 'uploaded-by-an-earlier-build',
     } });
 
     await restoreAndMergeCulinaState(mock.client, 'user-b');
 
     assert.equal(storage.getItem('culina_private_progress'), 'user-b-data');
-    assert.equal(storage.getItem('culina_community_channels_v1'), 'user-b-community');
+    assert.equal(storage.getItem('culina_community_channels_v1'), null);
+    const saved = mock.writes.find((w) => w.table === 'user_app_state');
+    assert.deepEqual(saved?.value.state, { culina_private_progress: 'user-b-data' });
     assert.equal(storage.getItem('culina_cloud_owner_v1'), 'user-b');
   });
 
@@ -130,6 +131,20 @@ describe('Culina cloud persistence', () => {
 
     assert.equal(storage.getItem('culina_private_progress'), 'user-a-secret');
     assert.equal(storage.getItem('culina_cloud_owner_v1'), 'user-a');
+  });
+
+  it('keeps each account community content on the device and brings it back', async () => {
+    storage.setItem('culina_cloud_owner_v1', 'user-a');
+    storage.setItem('culina_community_channels_v1', 'user-a-community');
+    clearLocalAccountData('user-a');
+    storage.removeItem('culina_cloud_owner_v1');
+    assert.equal(storage.getItem('culina_community_channels_v1'), null);
+
+    await restoreAndMergeCulinaState(mockSupabase().client, 'user-b');
+    assert.equal(storage.getItem('culina_community_channels_v1'), null);
+
+    await restoreAndMergeCulinaState(mockSupabase().client, 'user-a');
+    assert.equal(storage.getItem('culina_community_channels_v1'), 'user-a-community');
   });
 
   it('pushes only the signed-in user snapshot and propagates database errors', async () => {

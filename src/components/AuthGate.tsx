@@ -50,7 +50,13 @@ function ProfileSetupScreen({ selectedProfile, onSelect, onComplete }: {
 import { FormEvent, useEffect, useState } from 'react';
 import App from '../App';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { pushCulinaState, readCulinaLocalSnapshot, restoreAndMergeCulinaState } from '../lib/cloudSync';
+import {
+  clearLocalAccountData,
+  pushCulinaState,
+  readCulinaLocalSnapshot,
+  restoreAndMergeCulinaState,
+  restoreGuestCommunity,
+} from '../lib/cloudSync';
 import { KITCHEN_PROFILES } from '../data/kitchenCatalogData';
 import { KitchenProfilePreference } from '../types/kitchen';
 import { changeKitchenProfilePreference, createDefaultKitchenState, saveKitchenState } from '../utils/kitchenStorage';
@@ -316,12 +322,9 @@ export function AuthGate() {
       await pushCulinaState(supabase, authenticatedUserId);
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) throw signOutError;
-      const privateKeys: string[] = [];
-      for (let index = 0; index < localStorage.length; index += 1) {
-        const key = localStorage.key(index);
-        if (key?.startsWith('culina_') && key !== 'culina_guest_snapshot_v1' && !key.startsWith('culina_account_backup_v1:')) privateKeys.push(key);
-      }
-      privateKeys.forEach((key) => localStorage.removeItem(key));
+      clearLocalAccountData(authenticatedUserId);
+      localStorage.removeItem('culina_cloud_owner_v1');
+      restoreGuestCommunity();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'No se pudo cerrar la sesión de forma segura.');
     } finally {
@@ -346,13 +349,9 @@ export function AuthGate() {
         `culina_account_backup_v1:${previousOwner}`,
         JSON.stringify(readCulinaLocalSnapshot())
       );
-      const privateKeys: string[] = [];
-      for (let index = 0; index < localStorage.length; index += 1) {
-        const key = localStorage.key(index);
-        if (key?.startsWith('culina_') && key !== 'culina_guest_snapshot_v1' &&
-          !key.startsWith('culina_account_backup_v1:')) privateKeys.push(key);
-      }
-      privateKeys.forEach((key) => localStorage.removeItem(key));
+      clearLocalAccountData(previousOwner);
+      localStorage.removeItem('culina_cloud_owner_v1');
+      restoreGuestCommunity();
     }
     // With no previous owner, local data is unclaimed guest progress. Keep it
     // unclaimed rather than assigning it to an account whose cloud restore failed.
@@ -446,14 +445,9 @@ export function AuthGate() {
               if (owner) {
                 const snapshot = readCulinaLocalSnapshot();
                 localStorage.setItem(`culina_account_backup_v1:${owner}`, JSON.stringify(snapshot));
-                const privateKeys: string[] = [];
-                for (let index = 0; index < localStorage.length; index += 1) {
-                  const key = localStorage.key(index);
-                  if (key?.startsWith('culina_') && key !== 'culina_cloud_owner_v1' &&
-                    key !== 'culina_guest_snapshot_v1' && !key.startsWith('culina_account_backup_v1:')) privateKeys.push(key);
-                }
-                privateKeys.forEach((key) => localStorage.removeItem(key));
+                clearLocalAccountData(owner);
                 localStorage.removeItem('culina_cloud_owner_v1');
+                restoreGuestCommunity();
                 try {
                   const guestSnapshot = JSON.parse(localStorage.getItem('culina_guest_snapshot_v1') || '{}') as Record<string, string>;
                   for (const [key, value] of Object.entries(guestSnapshot)) {
