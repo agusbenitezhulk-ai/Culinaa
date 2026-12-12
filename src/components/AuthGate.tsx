@@ -1,7 +1,59 @@
+
+function LoadingScreen() {
+  return <div className="min-h-screen grid place-items-center bg-[var(--culina-bg-canvas)] text-[var(--culina-text-primary)]">Preparando tu espacio de Culina…</div>;
+}
+
+function WelcomeScreen({ onContinue }: { onContinue: () => void }) {
+  return <main className="min-h-screen grid place-items-center bg-[var(--culina-bg-canvas)] px-5 py-10 text-[var(--culina-text-primary)]">
+    <section className="w-full max-w-lg rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-surface)] p-8 text-center shadow-xl">
+      <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[var(--culina-accent-gold)]">Academia culinaria</p>
+      <h1 className="mt-3 text-5xl font-bold">Culina</h1>
+      <p className="mt-4 text-base text-[var(--culina-text-secondary)]">Aprendé, practicá y convertí tu pasión por la cocina en conocimiento.</p>
+      <button type="button" onClick={onContinue} className="mt-8 w-full rounded-xl bg-[var(--culina-accent-primary)] px-5 py-3 font-semibold text-white">Comenzar</button>
+    </section>
+  </main>;
+}
+
+function AccessScreen({ onGuest }: { onGuest: () => void }) {
+  return <main className="min-h-screen grid place-items-center bg-[var(--culina-bg-canvas)] px-5 py-10 text-[var(--culina-text-primary)]">
+    <section className="w-full max-w-md rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-surface)] p-6 text-center shadow-xl">
+      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--culina-accent-gold)]">Tu espacio personal</p>
+      <h2 className="mt-2 text-2xl font-bold">Bienvenido a Culina</h2>
+      <p className="mt-2 text-sm text-[var(--culina-text-secondary)]">Creá una cuenta o iniciá sesión para conservar tu progreso en la nube.</p>
+      <button type="button" onClick={onGuest} className="mt-6 w-full rounded-xl border border-[var(--culina-border)] px-4 py-3 font-semibold">Continuar como invitado</button>
+      <p className="mt-3 text-xs text-[var(--culina-text-muted)]">También podés crear una cuenta o iniciar sesión desde esta pantalla.</p>
+    </section>
+  </main>;
+}
+
+function ProfileSetupScreen({ selectedProfile, onSelect, onComplete }: {
+  selectedProfile: KitchenProfilePreference;
+  onSelect: (profile: KitchenProfilePreference) => void;
+  onComplete: () => void;
+}) {
+  return <main className="min-h-screen bg-[var(--culina-bg-canvas)] px-4 py-8 text-[var(--culina-text-primary)]">
+    <section className="mx-auto w-full max-w-2xl rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-surface)] p-5 shadow-xl sm:p-7">
+      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--culina-accent-gold)]">Personalización inicial</p>
+      <h2 className="mt-2 text-2xl font-bold">¿Cómo vivís la cocina?</h2>
+      <p className="mt-2 text-sm text-[var(--culina-text-secondary)]">Elegí el perfil que mejor te representa. Solo adapta las sugerencias y el estilo inicial; no limita recetas, libros, juegos ni exámenes.</p>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        {KITCHEN_PROFILES.map((profile) => <button key={profile.id} type="button" onClick={() => onSelect(profile.id)} aria-pressed={selectedProfile === profile.id} className={`rounded-2xl border p-4 text-left transition ${selectedProfile === profile.id ? 'border-[var(--culina-accent-gold)] bg-[var(--culina-accent-gold)]/10 ring-2 ring-[var(--culina-accent-gold)]/30' : 'border-[var(--culina-border)]'}`}>
+          <span className="block font-semibold">{profile.label}</span>
+          <span className="mt-1 block text-sm text-[var(--culina-text-secondary)]">{profile.description}</span>
+        </button>)}
+      </div>
+      <button type="button" onClick={onComplete} className="mt-6 w-full rounded-xl bg-[var(--culina-accent-primary)] px-5 py-3 font-semibold text-white">Guardar perfil y entrar</button>
+    </section>
+  </main>;
+}
+
 import { FormEvent, useEffect, useState } from 'react';
 import App from '../App';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { pushCulinaState, restoreAndMergeCulinaState } from '../lib/cloudSync';
+import { KITCHEN_PROFILES } from '../data/kitchenCatalogData';
+import { KitchenProfilePreference } from '../types/kitchen';
+import { changeKitchenProfilePreference, createDefaultKitchenState, saveKitchenState } from '../utils/kitchenStorage';
 
 type AuthMode = 'login' | 'signup' | 'reset';
 
@@ -11,6 +63,10 @@ export function AuthGate() {
   const [cloudReadyUser, setCloudReadyUser] = useState<string | null>(null);
   const [restoreAttempt, setRestoreAttempt] = useState(0);
   const [mode, setMode] = useState<AuthMode>('login');
+  const [welcomeStarted, setWelcomeStarted] = useState(false);
+  const [onboardingChecked, setOnboardingChecked] = useState(false);
+  const [needsProfileSetup, setNeedsProfileSetup] = useState(false);
+  const [selectedProfile, setSelectedProfile] = useState<KitchenProfilePreference>('hogar');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -42,6 +98,36 @@ export function AuthGate() {
       listener.subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    const ready = !supabase || Boolean(session?.user?.isGuest) ||
+      Boolean(session?.user?.id && cloudReadyUser === session.user.id);
+    if (!ready) return;
+    setNeedsProfileSetup(!localStorage.getItem('culina_kitchen_3d_v1'));
+    setOnboardingChecked(true);
+  }, [session, cloudReadyUser]);
+
+  async function completeProfileSetup() {
+    const current = (() => {
+      try {
+        const raw = localStorage.getItem('culina_kitchen_3d_v1');
+        return raw ? JSON.parse(raw) : createDefaultKitchenState();
+      } catch {
+        return createDefaultKitchenState();
+      }
+    })();
+    const next = changeKitchenProfilePreference(current, selectedProfile);
+    saveKitchenState(next);
+    setNeedsProfileSetup(false);
+    if (supabase && authenticatedUserId && !isGuestSession) {
+      try {
+        await pushCulinaState(supabase, authenticatedUserId);
+      } catch (syncError) {
+        console.error('[Culina onboarding sync]', syncError);
+        setError('Tu perfil quedó guardado en este dispositivo. La sincronización se reintentará al próximo cambio.');
+      }
+    }
+  }
 
   const authenticatedUserId = session?.user?.id as string | undefined;
   const isGuestSession = Boolean(session?.user?.isGuest);
@@ -247,14 +333,11 @@ export function AuthGate() {
   }
 
   if (!isSupabaseConfigured || !supabase) {
-    return (
-      <>
-        <div className="fixed z-50 bottom-3 left-3 right-3 mx-auto max-w-xl rounded-xl border border-amber-500/40 bg-[var(--culina-bg-surface)] p-3 text-sm text-[var(--culina-text-primary)] shadow-lg">
-          <strong>Modo local:</strong> las cuentas todavía no están configuradas. Podés seguir usando Culina; tus avances continúan guardándose en este dispositivo.
-        </div>
-        <App />
-      </>
-    );
+    if (!welcomeStarted) return <WelcomeScreen onContinue={() => setWelcomeStarted(true)} />;
+    if (!session) return <AccessScreen onGuest={() => setSession({ user: { isGuest: true } })} />;
+    if (!onboardingChecked) return <LoadingScreen />;
+    if (needsProfileSetup) return <ProfileSetupScreen selectedProfile={selectedProfile} onSelect={setSelectedProfile} onComplete={completeProfileSetup} />;
+    return <><div className="fixed z-50 bottom-3 left-3 right-3 mx-auto max-w-xl rounded-xl border border-amber-500/40 bg-[var(--culina-bg-surface)] p-3 text-sm text-[var(--culina-text-primary)] shadow-lg"><strong>Modo local:</strong> tus avances se guardan en este dispositivo.</div><App /></>;
   }
 
   if (authenticatedUserId && !isGuestSession && cloudReadyUser !== authenticatedUserId) {
@@ -279,6 +362,7 @@ export function AuthGate() {
   }
 
   if (!session) {
+    if (!welcomeStarted) return <WelcomeScreen onContinue={() => setWelcomeStarted(true)} />;
     return (
       <main className="min-h-screen grid place-items-center bg-[var(--culina-bg-canvas)] px-4 py-8 text-[var(--culina-text-primary)]">
         <section className="w-full max-w-md rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-surface)] p-6 shadow-xl">
@@ -342,6 +426,9 @@ export function AuthGate() {
       </main>
     );
   }
+
+  if (!onboardingChecked) return <LoadingScreen />;
+  if (needsProfileSetup) return <ProfileSetupScreen selectedProfile={selectedProfile} onSelect={setSelectedProfile} onComplete={completeProfileSetup} />;
 
   const isGuest = Boolean(session.user?.isGuest);
   return (
