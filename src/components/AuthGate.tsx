@@ -9,6 +9,7 @@ export function AuthGate() {
   const [session, setSession] = useState<any>(null);
   const [checkingSession, setCheckingSession] = useState(Boolean(supabase));
   const [cloudReadyUser, setCloudReadyUser] = useState<string | null>(null);
+  const [restoreAttempt, setRestoreAttempt] = useState(0);
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -123,20 +124,20 @@ export function AuthGate() {
     };
 
     const initializeCloudState = async () => {
+      let restoreSucceeded = false;
       try {
         await restoreAndMergeCulinaState(client, authenticatedUserId);
         if (disposed) return;
+        restoreSucceeded = true;
         installStorageSync();
         window.addEventListener('storage', handleOtherTabStorage);
       } catch (syncError) {
         if (!disposed) {
-          setError('La cuenta inició sesión, pero falta completar la sincronización de Supabase. Tus avances locales se conservan; volveremos a intentar al próximo cambio.');
+          setError('No pudimos recuperar los datos de esta cuenta. Para proteger la privacidad, Culina no mostrará datos locales hasta completar la sincronización. Revisá la conexión y volvé a intentar.');
           console.error('[Culina cloud restore]', syncError);
-          installStorageSync();
-          window.addEventListener('storage', handleOtherTabStorage);
         }
       } finally {
-        if (!disposed) setCloudReadyUser(authenticatedUserId);
+        if (!disposed && restoreSucceeded) setCloudReadyUser(authenticatedUserId);
       }
     };
 
@@ -151,7 +152,7 @@ export function AuthGate() {
         Storage.prototype.removeItem = originalRemoveItem;
       }
     };
-  }, [authenticatedUserId, isGuestSession]);
+  }, [authenticatedUserId, isGuestSession, restoreAttempt]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -195,11 +196,24 @@ export function AuthGate() {
   }
 
   async function handleSignOut() {
-    if (!supabase) return;
+    if (!supabase || !authenticatedUserId) return;
     setBusy(true);
-    const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) setError(signOutError.message);
-    setBusy(false);
+    setError('');
+    try {
+      await pushCulinaState(supabase, authenticatedUserId);
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) throw signOutError;
+      const privateKeys: string[] = [];
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (key?.startsWith('culina_') && key !== 'culina_community_channels_v1') privateKeys.push(key);
+      }
+      privateKeys.forEach((key) => localStorage.removeItem(key));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'No se pudo cerrar la sesión de forma segura.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (checkingSession) {
@@ -220,9 +234,17 @@ export function AuthGate() {
   if (authenticatedUserId && !isGuestSession && cloudReadyUser !== authenticatedUserId) {
     return (
       <div className="min-h-screen grid place-items-center bg-[var(--culina-bg-canvas)] px-6 text-center text-[var(--culina-text-primary)]">
-        <div>
-          <p className="text-lg font-semibold">Preparando tu espacio de Culina…</p>
-          <p className="mt-2 text-sm text-[var(--culina-text-secondary)]">Estamos recuperando tus avances de forma segura.</p>
+        <div className="w-full max-w-md">
+          <p className="text-lg font-semibold">{error ? 'No pudimos recuperar tu espacio' : 'Preparando tu espacio de Culina…'}</p>
+          <p className="mt-2 text-sm text-[var(--culina-text-secondary)]">{error || 'Estamos recuperando tus avances de forma segura.'}</p>
+          {error && (
+            <button type="button" onClick={() => { setError(''); setRestoreAttempt((value) => value + 1); }} className="mt-5 rounded-xl bg-[var(--culina-accent-primary)] px-5 py-3 font-semibold text-white">
+              Volver a intentar
+            </button>
+          )}
+          <button type="button" disabled={busy} onClick={handleSignOut} className="mt-4 block w-full text-sm font-semibold text-[var(--culina-text-secondary)] disabled:opacity-60">
+            Cerrar sesión
+          </button>
         </div>
       </div>
     );
@@ -274,7 +296,18 @@ export function AuthGate() {
               </>
             )}
             {mode !== 'login' && <button type="button" onClick={() => { setMode('login'); setError(''); setMessage(''); }} className="font-semibold text-[var(--culina-accent-primary)]">Volver a iniciar sesión</button>}
-            <button type="button" onClick={() => { setSession({ user: { isGuest: true } }); }} className="rounded-xl border border-[var(--culina-border)] px-4 py-3 text-[var(--culina-text-secondary)]">Continuar sin cuenta por ahora</button>
+            <button type="button" disabled={busy} onClick={() => {
+              const owner = localStorage.getItem('culina_cloud_owner_v1');
+              if (owner) {
+                const privateKeys: string[] = [];
+                for (let index = 0; index < localStorage.length; index += 1) {
+                  const key = localStorage.key(index);
+                  if (key?.startsWith('culina_') && key !== 'culina_community_channels_v1') privateKeys.push(key);
+                }
+                privateKeys.forEach((key) => localStorage.removeItem(key));
+              }
+              setSession({ user: { isGuest: true } });
+            }} className="rounded-xl border border-[var(--culina-border)] px-4 py-3 text-[var(--culina-text-secondary)] disabled:opacity-60">Continuar sin cuenta por ahora</button>
           </div>
           <p className="mt-5 text-center text-xs text-[var(--culina-text-muted)]">Podés continuar como invitado. Tus datos locales no se borran.</p>
         </section>
