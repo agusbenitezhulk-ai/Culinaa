@@ -1,7 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+// server.ts puede inyectar estos valores públicos al servir la app (secretos de AI Studio);
+// si no, se usan los que Vite incorporó al compilar.
+const runtimeConfig = (globalThis as { __CULINA_CONFIG__?: { supabaseUrl?: string; supabaseAnonKey?: string } })
+  .__CULINA_CONFIG__;
+const supabaseUrl = runtimeConfig?.supabaseUrl || (import.meta.env.VITE_SUPABASE_URL as string | undefined);
+const supabaseAnonKey =
+  runtimeConfig?.supabaseAnonKey || (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined);
 
 /** Clave del token de sesión; se lee para poder abrir la app sin conexión. */
 export const AUTH_STORAGE_KEY = 'culina_auth_v1';
@@ -48,3 +53,17 @@ export const supabase = isSupabaseConfigured
       },
     })
   : null;
+
+/** Consulta la configuración pública de Auth; ante una duda deja que Supabase decida. */
+export async function isGoogleEnabled(): Promise<boolean> {
+  try {
+    const response = await fetch(`${supabaseUrl}/auth/v1/settings`, {
+      headers: { apikey: supabaseAnonKey! },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return true;
+    return (await response.json())?.external?.google !== false;
+  } catch {
+    return true;
+  }
+}

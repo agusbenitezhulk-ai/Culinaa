@@ -119,7 +119,7 @@ let a;
 
 await scenario('1. Invitado: guardar, cerrar y volver a abrir', async () => {
   await enter(main.page);
-  await button(main.page, 'Continuar sin cuenta por ahora').click();
+  await button(main.page, 'Continuar como invitado').click();
   await rename(main.page, 'Invitada Ana');
   await main.page.close();
   main.page = await main.context.newPage();
@@ -127,12 +127,12 @@ await scenario('1. Invitado: guardar, cerrar y volver a abrir', async () => {
   current = main.page;
   await main.page.goto(APP_URL);
   await openProfile(main.page);
-  await account(main.page).getByText('Estás como invitado').waitFor();
+  await account(main.page).getByText('Estás usando Culina como invitado').waitFor();
   assert.equal(await chefName(main.page), 'Invitada Ana');
 });
 
 await scenario('2. Registro desde invitado: migra el progreso', async () => {
-  await button(main.page, 'Crear cuenta o iniciar sesión').click();
+  await button(main.page, 'Guardar mi progreso en una cuenta').click();
   await signUp(main.page, emailA, 'Cuenta A');
   await button(main.page, 'Sí, combinar ambos progresos').click();
   await openProfile(main.page);
@@ -162,11 +162,11 @@ await scenario('2b. Invitado se combina con una cuenta que ya tiene progreso en 
   // En otro dispositivo, generar progreso como invitado.
   const guestDevice = await device();
   await enter(guestDevice.page);
-  await button(guestDevice.page, 'Continuar sin cuenta por ahora').click();
+  await button(guestDevice.page, 'Continuar como invitado').click();
   await rename(guestDevice.page, 'Invitada Bea');
 
   // Autenticar la cuenta que ya tiene progreso remoto y aceptar la combinación.
-  await button(guestDevice.page, 'Crear cuenta o iniciar sesión').click();
+  await button(guestDevice.page, 'Guardar mi progreso en una cuenta').click();
   await signIn(guestDevice.page, emailC);
   await button(guestDevice.page, 'Sí, combinar ambos progresos').waitFor();
   await button(guestDevice.page, 'Sí, combinar ambos progresos').click();

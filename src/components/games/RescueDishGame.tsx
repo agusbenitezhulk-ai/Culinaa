@@ -198,18 +198,18 @@ export const RescueDishGame: React.FC<RescueDishGameProps> = ({
           onClick: () => goToStage(1, 'next'),
         }}
       >
-        <div className="space-y-3 rounded-3xl border border-[#EBD0A4] bg-[#FEF5E6] p-5">
+        <div className="space-y-3 rounded-3xl border border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] p-5">
           <div className="flex items-center justify-between text-sm tabular-nums">
-            <span className="font-semibold text-[#6E4414]">Estado actual del plato</span>
-            <span className="font-bold text-[#B85D19]">Requiere rescate</span>
+            <span className="font-semibold text-[var(--culina-accent-gold-text)]">Estado actual del plato</span>
+            <span className="font-bold text-[var(--culina-accent-gold-text)]">Requiere rescate</span>
           </div>
-          <div className="h-3 w-full overflow-hidden rounded-full bg-white/80">
+          <div className="h-3 w-full overflow-hidden rounded-full bg-[var(--culina-bg-elevated)]/80">
             <div
-              className="h-full rounded-full bg-[#C85A32] transition-all duration-300"
+              className="h-full rounded-full bg-[var(--culina-accent-danger)] transition-all duration-300"
               style={{ width: '30%' }}
             />
           </div>
-          <p className="text-sm leading-relaxed text-[#5E4A32]">
+          <p className="text-sm leading-relaxed text-[var(--culina-accent-gold-text)]">
             Primero vas a detectar por qué ocurrió el problema y luego elegir las correcciones reales que salvan la preparación.
           </p>
         </div>
@@ -250,16 +250,16 @@ export const RescueDishGame: React.FC<RescueDishGameProps> = ({
                 }}
                 className={`flex min-h-[60px] w-full items-center justify-between gap-3 rounded-2xl border p-4 text-left transition-colors ${
                   active
-                    ? 'animate-culina-pop border-[#3F5234] bg-[#EAF1E4]'
-                    : 'border-[#E4DBC9] bg-white hover:bg-[#FAF7F1]'
+                    ? 'animate-culina-pop border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)]'
+                    : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] hover:bg-[var(--culina-bg-canvas)]'
                 }`}
               >
-                <p className="text-[15px] font-semibold leading-snug text-[#1F1D1A]">
+                <p className="text-[15px] font-semibold leading-snug text-[var(--culina-text-primary)]">
                   {cause.label}
                 </p>
                 <span
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
-                    active ? 'border-[#3F5234] bg-[#3F5234] text-white' : 'border-[#C9BFA9]'
+                    active ? 'border-[var(--culina-accent-primary)] bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)]' : 'border-[var(--culina-border)]'
                   }`}
                 >
                   {active && <CheckCircle2 className="h-4 w-4" />}
@@ -286,7 +286,7 @@ export const RescueDishGame: React.FC<RescueDishGameProps> = ({
         subtitle="Evitá mitos de cocina que empeoran la textura o tapan el error."
         titleIcon={<Wrench className="h-5 w-5" />}
         statusRight={
-          <span className="text-xs font-bold text-[#1F1D1A] tabular-nums">
+          <span className="text-xs font-bold text-[var(--culina-text-primary)] tabular-nums">
             {selectedActionIds.length}/{scenario.maxSelectableActions}
           </span>
         }
@@ -314,15 +314,15 @@ export const RescueDishGame: React.FC<RescueDishGameProps> = ({
                 onClick={() => toggleAction(action.id)}
                 className={`rounded-2xl border p-4 text-left transition-colors ${
                   active
-                    ? 'animate-culina-pop border-[#3F5234] bg-[#EAF1E4]'
-                    : 'border-[#E4DBC9] bg-white hover:bg-[#FAF7F1]'
+                    ? 'animate-culina-pop border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)]'
+                    : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] hover:bg-[var(--culina-bg-canvas)]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-[15px] font-semibold text-[#1F1D1A]">{action.label}</p>
-                  {active && <CheckCircle2 className="h-5 w-5 shrink-0 text-[#3F5234]" />}
+                  <p className="text-[15px] font-semibold text-[var(--culina-text-primary)]">{action.label}</p>
+                  {active && <CheckCircle2 className="h-5 w-5 shrink-0 text-[var(--culina-accent-primary)]" />}
                 </div>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#5E574D]">
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--culina-text-secondary)]">
                   {action.detail}
                 </p>
               </button>
@@ -393,15 +393,15 @@ export const RescueDishGame: React.FC<RescueDishGameProps> = ({
         onClick: handleComplete,
       }}
     >
-      <div className="space-y-2 rounded-2xl border border-[#E4DBC9] bg-white p-4">
+      <div className="space-y-2 rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-4">
         <div className="flex items-center justify-between text-sm tabular-nums">
-          <span className="font-medium text-[#5E574D]">Recuperación lograda</span>
-          <span className="font-bold text-[#3F5234]">{visualHealthPct}%</span>
+          <span className="font-medium text-[var(--culina-text-secondary)]">Recuperación lograda</span>
+          <span className="font-bold text-[var(--culina-accent-primary)]">{visualHealthPct}%</span>
         </div>
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F3EFE6]">
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--culina-bg-surface)]">
           <div
             className={`h-full rounded-full transition-all duration-300 ${
-              visualHealthPct >= 70 ? 'bg-[#3F5234]' : 'bg-[#B8621B]'
+              visualHealthPct >= 70 ? 'bg-[var(--culina-accent-primary)]' : 'bg-[var(--culina-accent-gold-bg)]'
             }`}
             style={{ width: `${visualHealthPct}%` }}
           />
@@ -412,19 +412,19 @@ export const RescueDishGame: React.FC<RescueDishGameProps> = ({
         <div
           className={`rounded-2xl border p-4 ${
             chosenCause.isCorrect
-              ? 'border-[#3F5234] bg-[#EAF1E4]'
-              : 'border-[#C85A32] bg-[#FDF0EA]'
+              ? 'border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)]'
+              : 'border-[var(--culina-accent-danger)] bg-[var(--culina-bg-danger-soft)]'
           }`}
         >
-          <p className="flex items-center gap-2 text-sm font-bold text-[#1F1D1A]">
+          <p className="flex items-center gap-2 text-sm font-bold text-[var(--culina-text-primary)]">
             {chosenCause.isCorrect ? (
-              <CheckCircle2 className="h-4 w-4 text-[#3F5234]" />
+              <CheckCircle2 className="h-4 w-4 text-[var(--culina-accent-primary)]" />
             ) : (
-              <XCircle className="h-4 w-4 text-[#C85A32]" />
+              <XCircle className="h-4 w-4 text-[var(--culina-accent-danger)]" />
             )}
             <span>Tu diagnóstico: {chosenCause.label}</span>
           </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#3F3A34]">
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--culina-text-secondary)]">
             {chosenCause.feedback}
           </p>
         </div>
@@ -436,26 +436,26 @@ export const RescueDishGame: React.FC<RescueDishGameProps> = ({
             key={act.id}
             className={`rounded-2xl border p-4 ${
               act.isValid
-                ? 'border-[#CED9C4] bg-white'
-                : 'border-[#E8B8A7] bg-[#FDF0EA]/70'
+                ? 'border-[var(--culina-border-accent)] bg-[var(--culina-bg-elevated)]'
+                : 'border-[var(--culina-border-danger)] bg-[var(--culina-bg-danger-soft)]/70'
             }`}
           >
-            <p className="flex items-center gap-2 text-sm font-bold text-[#1F1D1A]">
+            <p className="flex items-center gap-2 text-sm font-bold text-[var(--culina-text-primary)]">
               {act.isValid ? (
-                <CheckCircle2 className="h-4 w-4 text-[#3F5234]" />
+                <CheckCircle2 className="h-4 w-4 text-[var(--culina-accent-primary)]" />
               ) : (
-                <XCircle className="h-4 w-4 text-[#C85A32]" />
+                <XCircle className="h-4 w-4 text-[var(--culina-accent-danger)]" />
               )}
               <span>{act.label}</span>
             </p>
-            <p className="mt-1 text-sm leading-relaxed text-[#4F4940]">{act.feedback}</p>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--culina-text-secondary)]">{act.feedback}</p>
           </div>
         ))}
       </div>
 
-      <div className="rounded-2xl border border-[#E8D28F] bg-[#FDF7DE] p-4 text-sm leading-relaxed text-[#1F1D1A]">
-        <p className="font-bold text-[#734B07]">Por qué funciona</p>
-        <p className="mt-1 text-[#3F3A34]">{scenario.culinaryScience}</p>
+      <div className="rounded-2xl border border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] p-4 text-sm leading-relaxed text-[var(--culina-text-primary)]">
+        <p className="font-bold text-[var(--culina-accent-gold-text)]">Por qué funciona</p>
+        <p className="mt-1 text-[var(--culina-text-secondary)]">{scenario.culinaryScience}</p>
       </div>
     </GameStageShell>
   );

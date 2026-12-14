@@ -176,20 +176,20 @@ export const GastroDetectiveGame: React.FC<GastroDetectiveGameProps> = ({
         }}
       >
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-[#E4C1B6] bg-[#FBF0EC] p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#692E20]">
+          <div className="rounded-2xl border border-[var(--culina-border-danger)] bg-[var(--culina-bg-danger-soft)] p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-[var(--culina-accent-danger-text)]">
               Fallos ocultos
             </p>
-            <p className="mt-1 font-display text-2xl font-semibold text-[#1F1D1A] tabular-nums">
+            <p className="mt-1 font-display text-2xl font-semibold text-[var(--culina-text-primary)] tabular-nums">
               {errorLines.length} errores
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#E4DBC9] bg-white p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#5E574D]">
+          <div className="rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-[var(--culina-text-secondary)]">
               Pistas disponibles
             </p>
-            <p className="mt-1 font-display text-2xl font-semibold text-[#1F1D1A] tabular-nums">
+            <p className="mt-1 font-display text-2xl font-semibold text-[var(--culina-text-primary)] tabular-nums">
               {maxHints} {maxHints === 1 ? 'pista' : 'pistas'}
             </p>
           </div>
@@ -211,7 +211,7 @@ export const GastroDetectiveGame: React.FC<GastroDetectiveGameProps> = ({
         subtitle="Tocá cualquier línea que tenga fallas de técnica, temperatura, higiene o ingredientes."
         titleIcon={<ClipboardCheck className="h-5 w-5" />}
         statusRight={
-          <span className="text-xs font-bold text-[#1F1D1A] tabular-nums">
+          <span className="text-xs font-bold text-[var(--culina-text-primary)] tabular-nums">
             {flaggedIds.length}/{errorLines.length} marcadas
           </span>
         }
@@ -223,16 +223,16 @@ export const GastroDetectiveGame: React.FC<GastroDetectiveGameProps> = ({
         }}
       >
         {maxHints > 0 && (
-          <div className="space-y-2.5 rounded-2xl border border-[#E8D28F] bg-[#FDF7DE] p-4">
+          <div className="space-y-2.5 rounded-2xl border border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] p-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wide text-[#734B07]">
+              <span className="text-xs font-bold uppercase tracking-wide text-[var(--culina-accent-gold-text)]">
                 Pistas de auditoría
               </span>
               <button
                 type="button"
                 disabled={hintsShown >= maxHints}
                 onClick={handleRevealHint}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-[#734B07] shadow-2xs hover:bg-[#FAF7F1] disabled:opacity-45"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[var(--culina-bg-elevated)] px-3 py-1.5 text-xs font-bold text-[var(--culina-accent-gold-text)] shadow-2xs hover:bg-[var(--culina-bg-canvas)] disabled:opacity-45"
               >
                 <HelpCircle className="h-4 w-4" />
                 <span>
@@ -244,7 +244,7 @@ export const GastroDetectiveGame: React.FC<GastroDetectiveGameProps> = ({
             </div>
 
             {hintsShown > 0 && (
-              <ul className="animate-culina-enter space-y-1.5 text-sm leading-relaxed text-[#4E3B16]">
+              <ul className="animate-culina-enter space-y-1.5 text-sm leading-relaxed text-[var(--culina-accent-gold-text)]">
                 {scenario.hints.slice(0, hintsShown).map((hint, idx) => (
                   <li key={idx}>
                     · Pista {idx + 1}: {hint}
@@ -267,15 +267,15 @@ export const GastroDetectiveGame: React.FC<GastroDetectiveGameProps> = ({
                 onClick={() => toggleFlag(line.id)}
                 className={`flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-left transition-colors ${popClass} ${
                   isFlagged
-                    ? 'border-[#C85A32] bg-[#FDF0EA]'
-                    : 'border-[#E4DBC9] bg-white hover:bg-[#FAF7F1]'
+                    ? 'border-[var(--culina-accent-danger)] bg-[var(--culina-bg-danger-soft)]'
+                    : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] hover:bg-[var(--culina-bg-canvas)]'
                 }`}
               >
                 <div className="min-w-0 space-y-1">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#692E20]">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--culina-accent-danger-text)]">
                     {SECTION_LABEL[line.section]}
                   </p>
-                  <p className="text-[15px] leading-relaxed text-[#1F1D1A]">
+                  <p className="text-[15px] leading-relaxed text-[var(--culina-text-primary)]">
                     {line.text}
                   </p>
                 </div>
@@ -283,8 +283,8 @@ export const GastroDetectiveGame: React.FC<GastroDetectiveGameProps> = ({
                 <span
                   className={`mt-1 shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap ${
                     isFlagged
-                      ? 'bg-[#C85A32] text-white'
-                      : 'bg-[#F3EFE6] text-[#5E574D]'
+                      ? 'bg-[var(--culina-accent-danger)] text-[var(--culina-accent-on-danger)]'
+                      : 'bg-[var(--culina-bg-surface)] text-[var(--culina-text-secondary)]'
                   }`}
                 >
                   {isFlagged ? 'Marcado' : 'Revisar'}
@@ -322,48 +322,48 @@ export const GastroDetectiveGame: React.FC<GastroDetectiveGameProps> = ({
           const missed = line.hasError && !isFlagged;
           const falseAlarm = !line.hasError && isFlagged;
 
-          let cardClass = 'border-[#E4DBC9] bg-white';
-          if (hit) cardClass = 'border-[#3F5234] bg-[#EAF1E4]';
+          let cardClass = 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]';
+          if (hit) cardClass = 'border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)]';
           else if (missed || falseAlarm) {
-            cardClass = 'animate-culina-shake border-[#C85A32] bg-[#FDF0EA]';
+            cardClass = 'animate-culina-shake border-[var(--culina-accent-danger)] bg-[var(--culina-bg-danger-soft)]';
           }
 
           return (
             <div key={line.id} className={`rounded-2xl border p-4 ${cardClass}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#5E574D]">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--culina-text-secondary)]">
                     {SECTION_LABEL[line.section]}
                     {line.hasError && line.errorType ? ` · ${line.errorType}` : ''}
                   </p>
-                  <p className="text-[15px] font-medium leading-relaxed text-[#1F1D1A]">
+                  <p className="text-[15px] font-medium leading-relaxed text-[var(--culina-text-primary)]">
                     {line.text}
                   </p>
                 </div>
 
                 <span className="shrink-0 text-xs font-bold whitespace-nowrap">
                   {hit ? (
-                    <span className="inline-flex items-center gap-1 text-[#3F5234]">
+                    <span className="inline-flex items-center gap-1 text-[var(--culina-accent-primary)]">
                       <CheckCircle2 className="h-4 w-4" />
                       Detectado
                     </span>
                   ) : missed ? (
-                    <span className="inline-flex items-center gap-1 text-[#A84320]">
+                    <span className="inline-flex items-center gap-1 text-[var(--culina-accent-danger-text)]">
                       <XCircle className="h-4 w-4" />
                       Faltó marcar
                     </span>
                   ) : falseAlarm ? (
-                    <span className="inline-flex items-center gap-1 text-[#A84320]">
+                    <span className="inline-flex items-center gap-1 text-[var(--culina-accent-danger-text)]">
                       <XCircle className="h-4 w-4" />
                       Era correcto
                     </span>
                   ) : (
-                    <span className="text-[#3F5234]">Válido</span>
+                    <span className="text-[var(--culina-accent-primary)]">Válido</span>
                   )}
                 </span>
               </div>
 
-              <p className="mt-2.5 border-t border-black/10 pt-2.5 text-sm leading-relaxed text-[#4F4940]">
+              <p className="mt-2.5 border-t border-black/10 pt-2.5 text-sm leading-relaxed text-[var(--culina-text-secondary)]">
                 {line.explanation}
               </p>
             </div>

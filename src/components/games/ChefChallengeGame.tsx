@@ -244,16 +244,16 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
   const currentStageId = stages[stageIdx]?.id;
 
   const renderPanPreview = () => (
-    <div className="flex flex-col items-center rounded-3xl border border-[#EAC5B4] bg-[#FDF1EB] px-4 py-4">
+    <div className="flex flex-col items-center rounded-3xl border border-[var(--culina-border-danger)] bg-[var(--culina-bg-danger-soft)] px-4 py-4">
       <svg viewBox="0 0 180 112" className="h-24 w-44" aria-hidden="true">
-        <rect x="34" y="84" width="90" height="6" rx="3" fill="#6E675C" />
+        <rect x="34" y="84" width="90" height="6" rx="3" fill="var(--culina-text-muted)" />
         {Array.from({ length: flameCount }).map((_, i) => {
           const cx = 62 + i * 17 - (flameCount - 1) * 8.5;
           return (
             <path
               key={i}
               d={`M${cx - 5} 84 Q${cx} 68 ${cx + 5} 84 Z`}
-              fill={heatLevel === 'alto' ? '#C85A32' : '#D9822B'}
+              fill={heatLevel === 'alto' ? 'var(--culina-accent-danger)' : '#D9822B'}
             />
           );
         })}
@@ -265,22 +265,22 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
               width="82"
               height="42"
               rx="6"
-              fill="#FAF7F1"
-              stroke="#1F1D1A"
+              fill="var(--culina-bg-elevated)"
+              stroke="var(--culina-text-primary)"
               strokeWidth="2"
             />
-            <line x1="28" y1="48" x2="38" y2="48" stroke="#1F1D1A" strokeWidth="2.5" strokeLinecap="round" />
-            <line x1="120" y1="48" x2="130" y2="48" stroke="#1F1D1A" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="28" y1="48" x2="38" y2="48" stroke="var(--culina-text-primary)" strokeWidth="2.5" strokeLinecap="round" />
+            <line x1="120" y1="48" x2="130" y2="48" stroke="var(--culina-text-primary)" strokeWidth="2.5" strokeLinecap="round" />
           </>
         ) : (
           <>
             <path
               d="M34 52 H124 L116 78 H42 Z"
-              fill="#FAF7F1"
-              stroke="#1F1D1A"
+              fill="var(--culina-bg-elevated)"
+              stroke="var(--culina-text-primary)"
               strokeWidth="2"
             />
-            <line x1="122" y1="58" x2="162" y2="50" stroke="#1F1D1A" strokeWidth="3.5" strokeLinecap="round" />
+            <line x1="122" y1="58" x2="162" y2="50" stroke="var(--culina-text-primary)" strokeWidth="3.5" strokeLinecap="round" />
           </>
         )}
         {selectedIngredients.slice(0, 5).map((ing, idx) => (
@@ -292,15 +292,15 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
             className="transition-all duration-200"
             fill={
               ing.role === 'incompatible'
-                ? '#C85A32'
+                ? 'var(--culina-accent-danger)'
                 : ing.role === 'protein'
-                ? '#B47B14'
-                : '#3F5234'
+                ? 'var(--culina-accent-gold)'
+                : 'var(--culina-accent-primary)'
             }
           />
         ))}
       </svg>
-      <p className="mt-1 text-sm font-semibold text-[#1F1D1A] tabular-nums">
+      <p className="mt-1 text-sm font-semibold text-[var(--culina-text-primary)] tabular-nums">
         {selectedIds.length}/{scenario.maxIngredients} ingredientes · Fuego {heatLevel}
       </p>
     </div>
@@ -325,8 +325,8 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
       >
         {renderPanPreview()}
 
-        <div className="rounded-2xl border border-[#E4DBC9] bg-white p-4 text-sm leading-relaxed text-[#4F4940]">
-          <p className="font-semibold text-[#1F1D1A]">Cómo vas a cocinar este plato</p>
+        <div className="rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-4 text-sm leading-relaxed text-[var(--culina-text-secondary)]">
+          <p className="font-semibold text-[var(--culina-text-primary)]">Cómo vas a cocinar este plato</p>
           <p className="mt-1">
             Elegí entre {scenario.minIngredients} y {scenario.maxIngredients} ingredientes, definí el utensilio y la intensidad del fuego, y ordená qué entra primero a la sartén.
           </p>
@@ -349,7 +349,7 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
         titleIcon={<ChefHat className="h-5 w-5" />}
         coachMessage={coachMessage}
         statusRight={
-          <span className="text-xs font-bold text-[#1F1D1A] tabular-nums">
+          <span className="text-xs font-bold text-[var(--culina-text-primary)] tabular-nums">
             {selectedIds.length}/{scenario.maxIngredients}
           </span>
         }
@@ -373,19 +373,19 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
                 onClick={() => toggleIngredient(ing.id)}
                 className={`flex min-h-[64px] items-center justify-between gap-3 rounded-2xl border p-4 text-left transition-colors ${popClass} ${shakeClass} ${
                   isSelected
-                    ? 'border-[#3F5234] bg-[#EAF1E4] shadow-xs'
-                    : 'border-[#E4DBC9] bg-white hover:bg-[#FAF7F1]'
+                    ? 'border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)] shadow-xs'
+                    : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] hover:bg-[var(--culina-bg-canvas)]'
                 }`}
               >
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-[#1F1D1A]">{ing.name}</p>
-                  <p className="mt-0.5 text-sm text-[#5E574D]">{ing.note}</p>
+                  <p className="text-[15px] font-semibold text-[var(--culina-text-primary)]">{ing.name}</p>
+                  <p className="mt-0.5 text-sm text-[var(--culina-text-secondary)]">{ing.note}</p>
                 </div>
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-transform ${
                     isSelected
-                      ? 'scale-105 border-[#3F5234] bg-[#3F5234] text-white'
-                      : 'border-[#C9BFA9] bg-white'
+                      ? 'scale-105 border-[var(--culina-accent-primary)] bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)]'
+                      : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]'
                   }`}
                 >
                   {isSelected && <Check className="h-4 w-4" />}
@@ -422,9 +422,9 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
       >
         {renderPanPreview()}
 
-        <div className="space-y-3 rounded-3xl border border-[#E4DBC9] bg-white p-4">
-          <p className="flex items-center gap-2 text-sm font-bold text-[#1F1D1A]">
-            <Utensils className="h-4 w-4 text-[#A84320]" />
+        <div className="space-y-3 rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-4">
+          <p className="flex items-center gap-2 text-sm font-bold text-[var(--culina-text-primary)]">
+            <Utensils className="h-4 w-4 text-[var(--culina-accent-danger-text)]" />
             <span>Utensilio de cocción</span>
           </p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -445,12 +445,12 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
                   }}
                   className={`rounded-2xl border p-4 text-left transition-colors ${
                     active
-                      ? 'animate-culina-pop border-[#3F5234] bg-[#EAF1E4]'
-                      : 'border-[#E4DBC9] bg-[#FAF7F1]/60 hover:bg-[#FAF7F1]'
+                      ? 'animate-culina-pop border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)]'
+                      : 'border-[var(--culina-border)] bg-[var(--culina-bg-canvas)]/60 hover:bg-[var(--culina-bg-canvas)]'
                   }`}
                 >
-                  <p className="text-[15px] font-semibold text-[#1F1D1A]">{opt.name}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#5E574D]">
+                  <p className="text-[15px] font-semibold text-[var(--culina-text-primary)]">{opt.name}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--culina-text-secondary)]">
                     {opt.description}
                   </p>
                 </button>
@@ -459,9 +459,9 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
           </div>
         </div>
 
-        <div className="space-y-3 rounded-3xl border border-[#E4DBC9] bg-white p-4">
-          <p className="flex items-center gap-2 text-sm font-bold text-[#1F1D1A]">
-            <Flame className="h-4 w-4 text-[#C85A32]" />
+        <div className="space-y-3 rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-4">
+          <p className="flex items-center gap-2 text-sm font-bold text-[var(--culina-text-primary)]">
+            <Flame className="h-4 w-4 text-[var(--culina-accent-danger)]" />
             <span>Control del fuego</span>
           </p>
           <div className="grid grid-cols-3 gap-2.5">
@@ -487,14 +487,14 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
                 }}
                 className={`min-h-[66px] rounded-2xl border p-3 text-center transition-colors ${
                   heatLevel === h.id
-                    ? 'animate-culina-pop border-[#3F5234] bg-[#3F5234] text-white'
-                    : 'border-[#E4DBC9] bg-[#FAF7F1]/70 text-[#1F1D1A] hover:bg-[#F4EDE0]'
+                    ? 'animate-culina-pop border-[var(--culina-accent-primary)] bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)]'
+                    : 'border-[var(--culina-border)] bg-[var(--culina-bg-canvas)]/70 text-[var(--culina-text-primary)] hover:bg-[var(--culina-bg-surface)]'
                 }`}
               >
                 <p className="text-[15px] font-bold">{h.label}</p>
                 <p
                   className={`mt-0.5 text-xs ${
-                    heatLevel === h.id ? 'text-white/90' : 'text-[#5E574D]'
+                    heatLevel === h.id ? 'text-[var(--culina-accent-on-primary)]/90' : 'text-[var(--culina-text-secondary)]'
                   }`}
                 >
                   {h.desc}
@@ -541,15 +541,15 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
             return (
               <li
                 key={id}
-                className={`flex items-center justify-between gap-3 rounded-2xl border border-[#E4DBC9] bg-white px-4 py-3.5 ${
+                className={`flex items-center justify-between gap-3 rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] px-4 py-3.5 ${
                   lastPopId === id ? 'animate-culina-pop' : ''
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-3.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FDF1EB] text-sm font-bold text-[#A84320] tabular-nums">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--culina-bg-danger-soft)] text-sm font-bold text-[var(--culina-accent-danger-text)] tabular-nums">
                     {idx + 1}
                   </span>
-                  <span className="truncate text-[15px] font-semibold text-[#1F1D1A]">
+                  <span className="truncate text-[15px] font-semibold text-[var(--culina-text-primary)]">
                     {ing.name}
                   </span>
                 </div>
@@ -560,7 +560,7 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
                     disabled={idx === 0}
                     onClick={() => moveOrder(idx, -1)}
                     aria-label={`Subir ${ing.name}`}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E4DBC9] bg-[#FAF7F1] text-[#1F1D1A] hover:bg-[#F1EAE0] disabled:opacity-30"
+                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] text-[var(--culina-text-primary)] hover:bg-[var(--culina-bg-surface)] disabled:opacity-30"
                   >
                     <ArrowUp className="h-4 w-4" />
                   </button>
@@ -569,7 +569,7 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
                     disabled={idx === orderedIds.length - 1}
                     onClick={() => moveOrder(idx, 1)}
                     aria-label={`Bajar ${ing.name}`}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E4DBC9] bg-[#FAF7F1] text-[#1F1D1A] hover:bg-[#F1EAE0] disabled:opacity-30"
+                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] text-[var(--culina-text-primary)] hover:bg-[var(--culina-bg-surface)] disabled:opacity-30"
                   >
                     <ArrowDown className="h-4 w-4" />
                   </button>
@@ -579,8 +579,8 @@ export const ChefChallengeGame: React.FC<ChefChallengeGameProps> = ({
           })}
         </ol>
 
-        <div className="flex items-start gap-3 rounded-2xl border border-[#CED9C4] bg-[#EAF1E4] p-4 text-sm leading-relaxed text-[#25361C]">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#3F5234]" />
+        <div className="flex items-start gap-3 rounded-2xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-accent-soft)] p-4 text-sm leading-relaxed text-[var(--culina-accent-primary-dark)]">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--culina-accent-primary)]" />
           <span>{scenario.safetyNote}</span>
         </div>
       </GameStageShell>

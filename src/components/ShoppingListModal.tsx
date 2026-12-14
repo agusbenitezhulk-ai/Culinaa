@@ -212,22 +212,22 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#1F1D1A]/45 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 backdrop-blur-xs sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Lista de compras consolidada"
     >
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-[#FAF7F1] shadow-2xl sm:rounded-3xl">
-        <header className="flex items-center justify-between border-b border-[#E4DBC9] bg-white px-5 py-4 sm:px-6">
+      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-[var(--culina-bg-canvas)] shadow-2xl sm:rounded-3xl">
+        <header className="flex items-center justify-between border-b border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EAF1E4] text-[#3F5234]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--culina-bg-accent-soft)] text-[var(--culina-accent-primary)]">
               <ShoppingBasket className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="font-display text-xl font-semibold text-[#1F1D1A]">
+              <h1 className="font-display text-xl font-semibold text-[var(--culina-text-primary)]">
                 Lista de compras semanal
               </h1>
-              <p className="text-xs text-[#5E574D] tabular-nums">
+              <p className="text-xs text-[var(--culina-text-secondary)] tabular-nums">
                 {selectedCount} {selectedCount === 1 ? 'receta seleccionada' : 'recetas seleccionadas'} ·{' '}
                 {consolidated.length} ingredientes agrupados
               </p>
@@ -238,7 +238,7 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Cerrar lista de compras"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-[#5E574D] hover:bg-[#F3EFE6] hover:text-[#1F1D1A]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--culina-text-secondary)] hover:bg-[var(--culina-bg-surface)] hover:text-[var(--culina-text-primary)]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -246,11 +246,11 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
 
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           {approvedRecipes.length === 0 ? (
-            <div className="rounded-3xl border border-[#E4DBC9] bg-white p-8 text-center">
-              <p className="font-display text-xl font-semibold text-[#1F1D1A]">
+            <div className="rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-8 text-center">
+              <p className="font-display text-xl font-semibold text-[var(--culina-text-primary)]">
                 Aún no tenés recetas aprobadas
               </p>
-              <p className="mt-2 text-sm text-[#5E574D]">
+              <p className="mt-2 text-sm text-[var(--culina-text-secondary)]">
                 Aprobá el examen de al menos una receta en Libros para sumarla a tu planificación semanal y generar la lista de compras automática.
               </p>
             </div>
@@ -258,7 +258,7 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
             <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
               {/* Left: Approved Recipes Picker */}
               <section className="space-y-3 md:col-span-5">
-                <h2 className="text-xs font-bold uppercase tracking-wide text-[#5E574D]">
+                <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--culina-text-secondary)]">
                   Recetas aprobadas para planificar
                 </h2>
 
@@ -272,8 +272,8 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
                         key={recipe.id}
                         className={`rounded-2xl border p-3.5 transition-colors ${
                           isSelected
-                            ? 'border-[#3F5234] bg-[#EAF1E4]/55'
-                            : 'border-[#E4DBC9] bg-white'
+                            ? 'border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)]/55'
+                            : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]'
                         }`}
                       >
                         <button
@@ -284,44 +284,44 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
                           <span
                             className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
                               isSelected
-                                ? 'border-[#3F5234] bg-[#3F5234] text-white'
-                                : 'border-[#C9BFA9] bg-white'
+                                ? 'border-[var(--culina-accent-primary)] bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)]'
+                                : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]'
                             }`}
                           >
                             {isSelected && <Check className="h-3.5 w-3.5" />}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-[#3F5234]">
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--culina-accent-primary)]">
                               {CATEGORY_LABELS[recipe.category]}
                             </p>
-                            <p className="text-sm font-semibold leading-snug text-[#1F1D1A]">
+                            <p className="text-sm font-semibold leading-snug text-[var(--culina-text-primary)]">
                               {recipe.title}
                             </p>
                           </div>
                         </button>
 
                         {isSelected && (
-                          <div className="mt-3 flex items-center justify-between border-t border-[#CED9C4]/70 pt-2.5">
-                            <span className="text-xs font-medium text-[#4F4940]">
+                          <div className="mt-3 flex items-center justify-between border-t border-[var(--culina-border-accent)]/70 pt-2.5">
+                            <span className="text-xs font-medium text-[var(--culina-text-secondary)]">
                               Porciones
                             </span>
-                            <div className="flex items-center rounded-xl border border-[#D9CEB8] bg-white">
+                            <div className="flex items-center rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]">
                               <button
                                 type="button"
                                 onClick={() => adjustRecipeServings(recipe.id, -1)}
                                 aria-label="Reducir porciones"
-                                className="flex h-7 w-7 items-center justify-center text-[#5E574D] hover:text-[#1F1D1A]"
+                                className="flex h-7 w-7 items-center justify-center text-[var(--culina-text-secondary)] hover:text-[var(--culina-text-primary)]"
                               >
                                 <Minus className="h-3 w-3" />
                               </button>
-                              <span className="w-7 text-center text-xs font-bold text-[#1F1D1A] tabular-nums">
+                              <span className="w-7 text-center text-xs font-bold text-[var(--culina-text-primary)] tabular-nums">
                                 {selectedServings}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => adjustRecipeServings(recipe.id, 1)}
                                 aria-label="Aumentar porciones"
-                                className="flex h-7 w-7 items-center justify-center text-[#5E574D] hover:text-[#1F1D1A]"
+                                className="flex h-7 w-7 items-center justify-center text-[var(--culina-text-secondary)] hover:text-[var(--culina-text-primary)]"
                               >
                                 <Plus className="h-3 w-3" />
                               </button>
@@ -337,14 +337,14 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
               {/* Right: Consolidated Ingredients */}
               <section className="space-y-3 md:col-span-7">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-xs font-bold uppercase tracking-wide text-[#5E574D]">
+                  <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--culina-text-secondary)]">
                     Ingredientes consolidados
                   </h2>
                   {state.checkedItemKeys.length > 0 && (
                     <button
                       type="button"
                       onClick={clearChecked}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#5E574D] hover:text-[#1F1D1A]"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--culina-text-secondary)] hover:text-[var(--culina-text-primary)]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>Destildar todo</span>
@@ -353,11 +353,11 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
                 </div>
 
                 {consolidated.length === 0 ? (
-                  <div className="rounded-2xl border border-[#E4DBC9] bg-white p-6 text-center text-sm text-[#5E574D]">
+                  <div className="rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-6 text-center text-sm text-[var(--culina-text-secondary)]">
                     Marcá al menos una receta de la lista izquierda para agrupar sus ingredientes.
                   </div>
                 ) : (
-                  <ul className="divide-y divide-[#EFE8DA] overflow-hidden rounded-2xl border border-[#E4DBC9] bg-white">
+                  <ul className="divide-y divide-[var(--culina-border)] overflow-hidden rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]">
                     {consolidated.map((item) => {
                       const isChecked = checkedSet.has(item.key);
                       const qtyText = item.parts
@@ -369,14 +369,14 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
                           <button
                             type="button"
                             onClick={() => toggleItemChecked(item.key)}
-                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FAF7F1]/70"
+                            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--culina-bg-canvas)]/70"
                           >
                             <div className="flex min-w-0 items-start gap-3">
                               <span
                                 className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
                                   isChecked
-                                    ? 'border-[#3F5234] bg-[#3F5234] text-white'
-                                    : 'border-[#C9BFA9] bg-white'
+                                    ? 'border-[var(--culina-accent-primary)] bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)]'
+                                    : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]'
                                 }`}
                               >
                                 {isChecked && <Check className="h-3.5 w-3.5" />}
@@ -385,21 +385,21 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
                                 <p
                                   className={`text-sm font-medium ${
                                     isChecked
-                                      ? 'text-[#A39B8F] line-through'
-                                      : 'text-[#1F1D1A]'
+                                      ? 'text-[var(--culina-text-muted)] line-through'
+                                      : 'text-[var(--culina-text-primary)]'
                                   }`}
                                 >
                                   {item.name}
                                 </p>
                                 {item.recipes.length > 1 && (
-                                  <p className="truncate text-[11px] text-[#6E675C]">
+                                  <p className="truncate text-[11px] text-[var(--culina-text-muted)]">
                                     En {item.recipes.length} recetas
                                   </p>
                                 )}
                               </div>
                             </div>
 
-                            <span className="shrink-0 text-sm font-semibold text-[#25361C] tabular-nums whitespace-nowrap">
+                            <span className="shrink-0 text-sm font-semibold text-[var(--culina-accent-primary-dark)] tabular-nums whitespace-nowrap">
                               {qtyText}
                             </span>
                           </button>
@@ -413,8 +413,8 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
           )}
         </div>
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4DBC9] bg-white px-5 py-3.5 sm:px-6">
-          <p className="text-xs text-[#6E675C]">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] px-5 py-3.5 sm:px-6">
+          <p className="text-xs text-[var(--culina-text-muted)]">
             {copiedNotice
               ? 'Lista copiada al portapapeles.'
               : 'Tu lista se guarda localmente mientras hacés las compras.'}
@@ -425,7 +425,7 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
               <button
                 type="button"
                 onClick={handleCopyList}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#3F5234] px-4 py-2 text-xs font-semibold text-white hover:bg-[#25361C]"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[var(--culina-accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]"
               >
                 <Copy className="h-3.5 w-3.5" />
                 <span>{copiedNotice ? 'Copiada' : 'Copiar lista'}</span>
@@ -434,7 +434,7 @@ export const ShoppingListModal: React.FC<ShoppingListModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[42px] rounded-xl border border-[#D9CEB8] bg-[#FAF7F1] px-4 py-2 text-xs font-semibold text-[#1F1D1A] hover:border-[#3F5234]"
+              className="min-h-[42px] rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-4 py-2 text-xs font-semibold text-[var(--culina-text-primary)] hover:border-[var(--culina-accent-primary)]"
             >
               Cerrar
             </button>

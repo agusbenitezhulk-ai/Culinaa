@@ -16,17 +16,17 @@ export function AccountCard() {
   return (
     <section
       aria-label="Cuenta"
-      className="flex flex-col gap-3 rounded-2xl border-2 border-red-900 bg-red-600 p-4 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="min-w-0">
-        <p className="truncate text-sm font-bold text-white">
-          {account.mode === 'user' ? account.email : account.mode === 'guest' ? 'Estás como invitado' : 'Modo local'}
+        <p className="truncate text-sm font-semibold text-[var(--culina-text-primary)]">
+          {account.mode === 'user' ? account.email : account.mode === 'guest' ? 'Estás usando Culina como invitado' : 'Modo local'}
         </p>
-        <p role="status" className="text-xs font-medium text-white">
+        <p role="status" className="text-xs text-[var(--culina-text-secondary)]">
           {account.mode === 'user'
             ? STATUS_TEXT[account.syncStatus]
             : account.mode === 'guest'
-              ? 'Tu progreso se guarda en este dispositivo.'
+              ? 'Tu progreso está guardado en este dispositivo. Vinculá un correo para conservarlo y usarlo en otros dispositivos.'
               : 'Las cuentas todavía no están configuradas. Tu progreso se guarda en este dispositivo.'}
         </p>
       </div>
@@ -37,7 +37,7 @@ export function AccountCard() {
       )}
       {account.mode === 'guest' && (
         <button type="button" onClick={account.openAccess} className={button}>
-          Crear cuenta o iniciar sesión
+          Guardar mi progreso en una cuenta
         </button>
       )}
     </section>
