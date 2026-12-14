@@ -222,21 +222,21 @@ export const TimeAttackKitchenGame: React.FC<TimeAttackKitchenGameProps> = ({
           onClick: () => goToStage(1, 'next'),
         }}
       >
-        <div className="flex items-center justify-between gap-4 rounded-3xl border border-[#E8D28F] bg-[#FEF8E4] p-5">
+        <div className="flex items-center justify-between gap-4 rounded-3xl border border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] p-5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-[#734B07]">
+            <p className="text-xs font-bold uppercase tracking-wide text-[var(--culina-accent-gold-text)]">
               Tiempo sugerido de armado
             </p>
-            <p className="mt-1 font-display text-2xl font-semibold text-[#1F1D1A] tabular-nums">
+            <p className="mt-1 font-display text-2xl font-semibold text-[var(--culina-text-primary)] tabular-nums">
               {scenario.planningTimeLimitSec} segundos
             </p>
           </div>
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F7E5AE] text-[#734B07]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--culina-bg-gold-soft)] text-[var(--culina-accent-gold-text)]">
             <Clock className="h-6 w-6" />
           </span>
         </div>
 
-        <div className="rounded-2xl border border-[#E4DBC9] bg-white p-4 text-sm leading-relaxed text-[#4F4940]">
+        <div className="rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-4 text-sm leading-relaxed text-[var(--culina-text-secondary)]">
           Vas a asignar cada tarea a uno de 3 momentos (Inicio, Mitad o Final) y luego despachar las estaciones en orden.
         </div>
       </GameStageShell>
@@ -256,7 +256,7 @@ export const TimeAttackKitchenGame: React.FC<TimeAttackKitchenGameProps> = ({
         subtitle="Organizá qué arranca primero y qué sale justo antes de servir."
         titleIcon={<Clock className="h-5 w-5" />}
         statusRight={
-          <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-[#734B07] tabular-nums">
+          <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--culina-bg-elevated)] px-2.5 py-1 text-xs font-bold text-[var(--culina-accent-gold-text)] tabular-nums">
             <Clock className="h-3.5 w-3.5" />
             <span>{planTimeLeft}s</span>
           </span>
@@ -274,14 +274,14 @@ export const TimeAttackKitchenGame: React.FC<TimeAttackKitchenGameProps> = ({
             return (
               <div
                 key={task.id}
-                className={`rounded-2xl border border-[#E4DBC9] bg-white p-4 ${
+                className={`rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-4 ${
                   popTaskId === task.id ? 'animate-culina-pop' : ''
                 }`}
               >
-                <p className="text-xs font-semibold text-[#85570A] tabular-nums">
+                <p className="text-xs font-semibold text-[var(--culina-accent-gold-text)] tabular-nums">
                   {task.stationLabel} · {task.durationSec} min reales aprox.
                 </p>
-                <p className="mt-1 text-[15px] font-semibold text-[#1F1D1A]">
+                <p className="mt-1 text-[15px] font-semibold text-[var(--culina-text-primary)]">
                   {task.title}
                 </p>
 
@@ -299,8 +299,8 @@ export const TimeAttackKitchenGame: React.FC<TimeAttackKitchenGameProps> = ({
                       onClick={() => handleAssignPhase(task.id, slot.p)}
                       className={`min-h-[42px] rounded-xl px-2 py-1.5 text-xs font-bold transition-colors ${
                         phase === slot.p
-                          ? 'bg-[#3F5234] text-white'
-                          : 'bg-[#F3EFE6] text-[#4F4940] hover:text-[#1F1D1A]'
+                          ? 'bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)]'
+                          : 'bg-[var(--culina-bg-surface)] text-[var(--culina-text-secondary)] hover:text-[var(--culina-text-primary)]'
                       }`}
                     >
                       {slot.label}
@@ -334,7 +334,7 @@ export const TimeAttackKitchenGame: React.FC<TimeAttackKitchenGameProps> = ({
         titleIcon={<Play className="h-5 w-5" />}
         coachMessage={coachMessage}
         statusRight={
-          <span className="text-xs font-bold text-[#1F1D1A] tabular-nums">
+          <span className="text-xs font-bold text-[var(--culina-text-primary)] tabular-nums">
             {completedTaskIds.length}/{scenario.tasks.length}
           </span>
         }
@@ -364,14 +364,14 @@ export const TimeAttackKitchenGame: React.FC<TimeAttackKitchenGameProps> = ({
                 key={p}
                 className={`rounded-2xl border p-3 text-center transition-colors ${
                   isCurrent
-                    ? 'animate-culina-pop border-[#B47B14] bg-[#FEF8E4]'
-                    : 'border-[#E4DBC9] bg-white'
+                    ? 'animate-culina-pop border-[var(--culina-accent-gold)] bg-[var(--culina-bg-gold-soft)]'
+                    : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]'
                 }`}
               >
-                <p className="text-sm font-bold text-[#1F1D1A]">
+                <p className="text-sm font-bold text-[var(--culina-text-primary)]">
                   {p === 1 ? 'Inicio' : p === 2 ? 'Mitad' : 'Final'}
                 </p>
-                <p className="mt-0.5 text-xs font-semibold text-[#5E574D] tabular-nums">
+                <p className="mt-0.5 text-xs font-semibold text-[var(--culina-text-secondary)] tabular-nums">
                   {doneInPhase}/{phaseTasks.length} listas
                 </p>
               </div>
@@ -392,23 +392,23 @@ export const TimeAttackKitchenGame: React.FC<TimeAttackKitchenGameProps> = ({
                   popTaskId === task.id ? 'animate-culina-pop' : ''
                 } ${
                   done
-                    ? 'border-[#3F5234] bg-[#EAF1E4]'
-                    : 'border-[#E4DBC9] bg-white hover:bg-[#FAF7F1]'
+                    ? 'border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)]'
+                    : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] hover:bg-[var(--culina-bg-canvas)]'
                 }`}
               >
                 <div>
-                  <p className="text-xs font-semibold text-[#85570A]">
+                  <p className="text-xs font-semibold text-[var(--culina-accent-gold-text)]">
                     {task.stationLabel}
                   </p>
-                  <p className="mt-0.5 text-[15px] font-semibold text-[#1F1D1A]">
+                  <p className="mt-0.5 text-[15px] font-semibold text-[var(--culina-text-primary)]">
                     {task.title}
                   </p>
                 </div>
                 <span
                   className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold ${
                     done
-                      ? 'bg-[#3F5234] text-white'
-                      : 'bg-[#FEF8E4] text-[#734B07]'
+                      ? 'bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)]'
+                      : 'bg-[var(--culina-bg-gold-soft)] text-[var(--culina-accent-gold-text)]'
                   }`}
                 >
                   {done ? (
@@ -483,7 +483,7 @@ export const TimeAttackKitchenGame: React.FC<TimeAttackKitchenGameProps> = ({
         onClick: handleEvaluateService,
       }}
     >
-      <div className="animate-culina-celebrate rounded-3xl border border-[#CED9C4] bg-[#EAF1E4] p-5 text-[15px] font-medium leading-relaxed text-[#25361C]">
+      <div className="animate-culina-celebrate rounded-3xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-accent-soft)] p-5 text-[15px] font-medium leading-relaxed text-[var(--culina-accent-primary-dark)]">
         {scenario.organizationLesson}
       </div>
     </GameStageShell>

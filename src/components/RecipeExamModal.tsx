@@ -277,16 +277,16 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
     : false;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1D1A]/65 p-3 sm:p-5">
-      <div className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#E4DBC9] bg-[#FAF7F1] shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-5">
+      <div className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] shadow-2xl">
         {/* Top Modal Header */}
-        <header className="flex items-center justify-between border-b border-[#E4DBC9] bg-white px-5 py-4 sm:px-6">
+        <header className="flex items-center justify-between border-b border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#8E3618]">
+            <p className="text-xs font-bold uppercase tracking-wide text-[var(--culina-accent-danger-text)]">
               Examen Académico · Dificultad {recipe.difficulty} ({suite.totalStages}{' '}
               {suite.totalStages === 1 ? 'etapa' : 'etapas'})
             </p>
-            <h2 className="truncate font-display text-lg font-semibold text-[#1F1D1A] sm:text-xl">
+            <h2 className="truncate font-display text-lg font-semibold text-[var(--culina-text-primary)] sm:text-xl">
               {recipe.title}
             </h2>
           </div>
@@ -294,7 +294,7 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Cerrar examen"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E4DBC9] text-[#4F4940] hover:bg-[#F4EDE0] hover:text-[#1F1D1A]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--culina-border)] text-[var(--culina-text-secondary)] hover:bg-[var(--culina-bg-surface)] hover:text-[var(--culina-text-primary)]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -305,10 +305,10 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
           {/* STAGE OVERVIEW SCREEN */}
           {activeStageIdx === null && (
             <div className="space-y-6">
-              <div className="flex items-start gap-3.5 rounded-2xl border border-[#E4DBC9] bg-[#F4EDE0]/80 p-4">
+              <div className="flex items-start gap-3.5 rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-surface)]/80 p-4">
                 <ProfessorAvatar size="sm" />
-                <div className="text-sm text-[#3F3A32]">
-                  <p className="font-semibold text-[#1F1D1A]">
+                <div className="text-sm text-[var(--culina-text-secondary)]">
+                  <p className="font-semibold text-[var(--culina-text-primary)]">
                     Criterio del Profesor Culina
                   </p>
                   <p className="mt-1 leading-relaxed">
@@ -324,13 +324,13 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
               </div>
 
               {!isRecipeAlreadyDominated && remainingAttempts <= 0 && (
-                <p className="rounded-xl border border-[#EAC5B4] bg-[#FDF1EB] px-4 py-3 text-sm font-semibold text-[#8E3618]">
+                <p className="rounded-xl border border-[var(--culina-border-danger)] bg-[var(--culina-bg-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--culina-accent-danger-text)]">
                   Alcanzaste los 3 fallos académicos de hoy. Podés seguir practicando en el Gimnasio y volver mañana.
                 </p>
               )}
 
               {!isRecipeAlreadyDominated && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E8D28F] bg-[#FDF7DE]/75 px-4 py-3 text-xs font-semibold text-[#734B07]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)]/75 px-4 py-3 text-xs font-semibold text-[var(--culina-accent-gold-text)]">
                   <span>Recompensa al dominar todas las etapas:</span>
                   <span className="tabular-nums">
                     +{rewards.xp} XP · +{rewards.prestige} Prestigio · +{rewards.culicoins} Culicoins
@@ -353,28 +353,28 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                       key={st.stageIndex}
                       className={`rounded-2xl border p-4 sm:p-5 ${
                         isStagePassed
-                          ? 'border-[#CED9C4] bg-[#EAF1E4]/55'
+                          ? 'border-[var(--culina-border-accent)] bg-[var(--culina-bg-accent-soft)]/55'
                           : prevPassed
-                          ? 'border-[#E4DBC9] bg-white'
-                          : 'border-[#E4DBC9] bg-[#F4EDE0]/45 opacity-80'
+                          ? 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]'
+                          : 'border-[var(--culina-border)] bg-[var(--culina-bg-surface)]/45 opacity-80'
                       }`}
                     >
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             {isStagePassed ? (
-                              <CheckCircle2 className="h-4 w-4 text-[#3F5234]" />
+                              <CheckCircle2 className="h-4 w-4 text-[var(--culina-accent-primary)]" />
                             ) : prevPassed ? (
-                              <Award className="h-4 w-4 text-[#C85A32]" />
+                              <Award className="h-4 w-4 text-[var(--culina-accent-danger)]" />
                             ) : (
-                              <Lock className="h-4 w-4 text-[#857D70]" />
+                              <Lock className="h-4 w-4 text-[var(--culina-text-muted)]" />
                             )}
-                            <h3 className="font-display text-lg font-semibold text-[#1F1D1A]">
+                            <h3 className="font-display text-lg font-semibold text-[var(--culina-text-primary)]">
                               {st.title}
                             </h3>
                           </div>
-                          <p className="text-sm text-[#4F4940]">{st.subtitle}</p>
-                          <p className="text-xs font-medium text-[#6E675C] tabular-nums">
+                          <p className="text-sm text-[var(--culina-text-secondary)]">{st.subtitle}</p>
+                          <p className="text-xs font-medium text-[var(--culina-text-muted)] tabular-nums">
                             {st.questions.length} consignas
                             {st.includesTimedChallenge &&
                               ` · Incluye contrarreloj de ${st.timeLimitSec || 30}s`}
@@ -390,10 +390,10 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                           onClick={() => startStage(st.stageIndex)}
                           className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
                             !prevPassed
-                              ? 'cursor-not-allowed bg-[#E4DBC9] text-[#6E675C]'
+                              ? 'cursor-not-allowed bg-[var(--culina-border)] text-[var(--culina-text-muted)]'
                               : isStagePassed
-                              ? 'border border-[#CED9C4] bg-white text-[#25361C] hover:border-[#3F5234]'
-                              : 'bg-[#3F5234] text-white hover:bg-[#2F4026]'
+                              ? 'border border-[var(--culina-border-accent)] bg-[var(--culina-bg-elevated)] text-[var(--culina-accent-primary-dark)] hover:border-[var(--culina-accent-primary)]'
+                              : 'bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]'
                           }`}
                         >
                           <Play className="h-4 w-4" />
@@ -419,22 +419,22 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
               <div
                 className={`rounded-3xl border p-6 text-center ${
                   stageFinishedSummary.passed
-                    ? 'border-[#CED9C4] bg-[#EAF1E4]/75'
-                    : 'border-[#EAC5B4] bg-[#FDF1EB]/80'
+                    ? 'border-[var(--culina-border-accent)] bg-[var(--culina-bg-accent-soft)]/75'
+                    : 'border-[var(--culina-border-danger)] bg-[var(--culina-bg-danger-soft)]/80'
                 }`}
               >
-                <p className="text-xs font-bold uppercase tracking-wide text-[#5E574D]">
+                <p className="text-xs font-bold uppercase tracking-wide text-[var(--culina-text-secondary)]">
                   {activeStage.title}
                 </p>
-                <p className="mt-2 font-display text-4xl font-semibold text-[#1F1D1A] tabular-nums">
+                <p className="mt-2 font-display text-4xl font-semibold text-[var(--culina-text-primary)] tabular-nums">
                   {stageFinishedSummary.scorePct}%
                 </p>
-                <h3 className="mt-2 font-display text-xl font-semibold text-[#1F1D1A]">
+                <h3 className="mt-2 font-display text-xl font-semibold text-[var(--culina-text-primary)]">
                   {stageFinishedSummary.passed
                     ? 'Etapa aprobada con rigor técnico'
                     : 'Etapa aún sin aprobar'}
                 </h3>
-                <p className="mx-auto mt-1 max-w-md text-sm text-[#4F4940]">
+                <p className="mx-auto mt-1 max-w-md text-sm text-[var(--culina-text-secondary)]">
                   {stageFinishedSummary.passed
                     ? stageFinishedSummary.stageIndex + 1 < suite.totalStages
                       ? 'Ya desbloqueaste la siguiente etapa de esta receta.'
@@ -444,8 +444,8 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
               </div>
 
               {stageMistakes.length > 0 && (
-                <div className="space-y-3 rounded-2xl border border-[#E4DBC9] bg-white p-5">
-                  <div className="flex items-center gap-2 text-sm font-bold text-[#8E3618]">
+                <div className="space-y-3 rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-5">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[var(--culina-accent-danger-text)]">
                     <AlertTriangle className="h-4 w-4" />
                     <span>Devolución del Profesor sobre tus errores</span>
                   </div>
@@ -453,10 +453,10 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                     {stageMistakes.map((m, idx) => (
                       <div
                         key={idx}
-                        className="rounded-xl border border-[#F0E8D8] bg-[#FAF7F1] p-3.5 text-sm"
+                        className="rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] p-3.5 text-sm"
                       >
-                        <p className="font-semibold text-[#1F1D1A]">{m.prompt}</p>
-                        <p className="mt-1 text-[#4F4940]">{m.correction}</p>
+                        <p className="font-semibold text-[var(--culina-text-primary)]">{m.prompt}</p>
+                        <p className="mt-1 text-[var(--culina-text-secondary)]">{m.correction}</p>
                       </div>
                     ))}
                   </div>
@@ -470,7 +470,7 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                     setActiveStageIdx(null);
                     setStageFinishedSummary(null);
                   }}
-                  className="min-h-[44px] rounded-xl border border-[#D9CEB8] bg-white px-4 py-2 text-sm font-semibold text-[#1F1D1A] hover:border-[#3F5234]"
+                  className="min-h-[44px] rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] px-4 py-2 text-sm font-semibold text-[var(--culina-text-primary)] hover:border-[var(--culina-accent-primary)]"
                 >
                   Ver etapas de la receta
                 </button>
@@ -480,7 +480,7 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                     <button
                       type="button"
                       onClick={onGoToGym}
-                      className="min-h-[44px] rounded-xl border border-[#CED9C4] bg-[#EAF1E4] px-4 py-2 text-sm font-semibold text-[#25361C] hover:bg-[#DCE7D4]"
+                      className="min-h-[44px] rounded-xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-accent-soft)] px-4 py-2 text-sm font-semibold text-[var(--culina-accent-primary-dark)] hover:bg-[var(--culina-bg-accent-soft)]"
                     >
                       Practicar en Gimnasio
                     </button>
@@ -491,7 +491,7 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                     <button
                       type="button"
                       onClick={() => startStage(stageFinishedSummary.stageIndex + 1)}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#3F5234] px-5 py-2 text-sm font-semibold text-white hover:bg-[#2F4026]"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--culina-accent-primary)] px-5 py-2 text-sm font-semibold text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]"
                     >
                       <span>Siguiente etapa</span>
                       <ArrowRight className="h-4 w-4" />
@@ -500,7 +500,7 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                     <button
                       type="button"
                       onClick={() => startStage(stageFinishedSummary.stageIndex, true)}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#C85A32] px-5 py-2 text-sm font-semibold text-white hover:bg-[#AE4A25]"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--culina-accent-danger)] px-5 py-2 text-sm font-semibold text-[var(--culina-accent-on-danger)] hover:bg-[var(--culina-accent-danger)]"
                     >
                       <RotateCcw className="h-4 w-4" />
                       <span>Reintentar con preguntas rotadas</span>
@@ -509,7 +509,7 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                     <button
                       type="button"
                       onClick={onClose}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#3F5234] px-5 py-2 text-sm font-semibold text-white hover:bg-[#2F4026]"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--culina-accent-primary)] px-5 py-2 text-sm font-semibold text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]"
                     >
                       <Sparkles className="h-4 w-4" />
                       <span>Finalizar examen</span>
@@ -526,11 +526,11 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
               {/* Stage Progress & Timer Strip */}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#5E574D]">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--culina-text-secondary)]">
                     {activeStage.title} · Consigna {questionIdx + 1} de{' '}
                     {activeStage.questions.length}
                   </p>
-                  <p className="text-xs font-semibold text-[#3F5234]">
+                  <p className="text-xs font-semibold text-[var(--culina-accent-primary)]">
                     {FORMAT_LABELS[currentQuestion.format]}
                   </p>
                 </div>
@@ -539,8 +539,8 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                   <div
                     className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-bold tabular-nums ${
                       timeLeftSec <= 10
-                        ? 'border-[#EAC5B4] bg-[#FDF1EB] text-[#8E3618]'
-                        : 'border-[#E8D28F] bg-[#FDF7DE] text-[#734B07]'
+                        ? 'border-[var(--culina-border-danger)] bg-[var(--culina-bg-danger-soft)] text-[var(--culina-accent-danger-text)]'
+                        : 'border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] text-[var(--culina-accent-gold-text)]'
                     }`}
                   >
                     <Timer className="h-4 w-4" />
@@ -549,9 +549,9 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                 )}
               </div>
 
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[#EAE2D3]">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--culina-bg-surface)]">
                 <div
-                  className="h-full rounded-full bg-[#3F5234] transition-all"
+                  className="h-full rounded-full bg-[var(--culina-accent-primary)] transition-all"
                   style={{
                     width: `${Math.round(
                       ((questionIdx + (hasSubmittedCurrent ? 1 : 0)) /
@@ -564,9 +564,9 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
 
               {/* Scenario Card */}
               {currentQuestion.scenario && (
-                <div className="rounded-2xl border border-[#E4DBC9] bg-[#F4EDE0]/75 p-4 text-sm text-[#4F4940]">
+                <div className="rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-surface)]/75 p-4 text-sm text-[var(--culina-text-secondary)]">
                   {currentQuestion.isFoodSafetyCritical && (
-                    <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#8E3618]">
+                    <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--culina-accent-danger-text)]">
                       <ShieldAlert className="h-3.5 w-3.5" />
                       Seguridad alimentaria crítica
                     </p>
@@ -576,16 +576,16 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
               )}
 
               {/* Question Title */}
-              <h3 className="font-display text-xl font-semibold leading-snug text-[#1F1D1A]">
+              <h3 className="font-display text-xl font-semibold leading-snug text-[var(--culina-text-primary)]">
                 {currentQuestion.prompt}
               </h3>
 
               {/* Question Interaction */}
               {currentQuestion.format === 'order' && currentQuestion.orderedSteps ? (
                 <div className="space-y-4">
-                  <div className="rounded-2xl border border-[#E4DBC9] bg-white p-4">
+                  <div className="rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-4">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-bold uppercase tracking-wide text-[#5E574D]">
+                      <p className="text-xs font-bold uppercase tracking-wide text-[var(--culina-text-secondary)]">
                         Tu secuencia seleccionada ({orderedSelection.length}/
                         {currentQuestion.orderedSteps.length})
                       </p>
@@ -593,14 +593,14 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setOrderedSelection([])}
-                          className="text-xs font-semibold text-[#C85A32] hover:underline"
+                          className="text-xs font-semibold text-[var(--culina-accent-danger)] hover:underline"
                         >
                           Limpiar orden
                         </button>
                       )}
                     </div>
                     {orderedSelection.length === 0 ? (
-                      <p className="mt-2 text-sm text-[#857D70]">
+                      <p className="mt-2 text-sm text-[var(--culina-text-muted)]">
                         Toca los pasos abajo en el orden exacto de preparación.
                       </p>
                     ) : (
@@ -608,9 +608,9 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                         {orderedSelection.map((step, i) => (
                           <li
                             key={step}
-                            className="flex items-start gap-2.5 rounded-xl bg-[#EAF1E4]/65 px-3 py-2 text-sm text-[#1F1D1A]"
+                            className="flex items-start gap-2.5 rounded-xl bg-[var(--culina-bg-accent-soft)]/65 px-3 py-2 text-sm text-[var(--culina-text-primary)]"
                           >
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3F5234] text-xs font-bold text-white">
+                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--culina-accent-primary)] text-xs font-bold text-[var(--culina-accent-on-primary)]">
                               {i + 1}
                             </span>
                             <span>{step}</span>
@@ -632,15 +632,15 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                           onClick={() => handleToggleOrderStep(step)}
                           className={`flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left text-sm transition-colors ${
                             isPicked
-                              ? 'border-[#3F5234] bg-[#EAF1E4]/50 text-[#1F1D1A]'
-                              : 'border-[#E4DBC9] bg-white text-[#2B2723] hover:border-[#B6AC98]'
+                              ? 'border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)]/50 text-[var(--culina-text-primary)]'
+                              : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] text-[var(--culina-text-primary)] hover:border-[var(--culina-border)]'
                           }`}
                         >
                           <span
                             className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                               isPicked
-                                ? 'bg-[#3F5234] text-white'
-                                : 'border border-[#C9BFA9] text-[#5E574D]'
+                                ? 'bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)]'
+                                : 'border border-[var(--culina-border)] text-[var(--culina-text-secondary)]'
                             }`}
                           >
                             {isPicked ? pos + 1 : '·'}
@@ -657,19 +657,19 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                     const isPicked = selectedOption === idx;
                     const isRight = idx === currentQuestion.correctIndex;
                     let cardStyle =
-                      'border-[#E4DBC9] bg-white text-[#1F1D1A] hover:border-[#B6AC98]';
+                      'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] text-[var(--culina-text-primary)] hover:border-[var(--culina-border)]';
                     if (hasSubmittedCurrent) {
                       if (isRight) {
                         cardStyle =
-                          'border-[#3F5234] bg-[#EAF1E4]/85 text-[#1F1D1A] font-semibold';
+                          'border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)]/85 text-[var(--culina-text-primary)] font-semibold';
                       } else if (isPicked && !isRight) {
-                        cardStyle = 'border-[#C85A32] bg-[#FDF1EB] text-[#8E3618]';
+                        cardStyle = 'border-[var(--culina-accent-danger)] bg-[var(--culina-bg-danger-soft)] text-[var(--culina-accent-danger-text)]';
                       } else {
-                        cardStyle = 'border-[#E4DBC9] bg-white/60 text-[#6E675C]';
+                        cardStyle = 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]/60 text-[var(--culina-text-muted)]';
                       }
                     } else if (isPicked) {
                       cardStyle =
-                        'border-[#3F5234] bg-[#EAF1E4]/65 text-[#1F1D1A] font-semibold';
+                        'border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)]/65 text-[var(--culina-text-primary)] font-semibold';
                     }
 
                     return (
@@ -698,21 +698,21 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                 <div
                   className={`flex items-start gap-3.5 rounded-2xl border p-4 ${
                     isCurrentCorrect
-                      ? 'border-[#CED9C4] bg-[#EAF1E4]/75'
-                      : 'border-[#EAC5B4] bg-[#FDF1EB]'
+                      ? 'border-[var(--culina-border-accent)] bg-[var(--culina-bg-accent-soft)]/75'
+                      : 'border-[var(--culina-border-danger)] bg-[var(--culina-bg-danger-soft)]'
                   }`}
                 >
                   <div className="mt-0.5 shrink-0">
                     {isCurrentCorrect ? (
-                      <CheckCircle2 className="h-5 w-5 text-[#3F5234]" />
+                      <CheckCircle2 className="h-5 w-5 text-[var(--culina-accent-primary)]" />
                     ) : timedOut ? (
-                      <Clock className="h-5 w-5 text-[#8E3618]" />
+                      <Clock className="h-5 w-5 text-[var(--culina-accent-danger-text)]" />
                     ) : (
-                      <XCircle className="h-5 w-5 text-[#8E3618]" />
+                      <XCircle className="h-5 w-5 text-[var(--culina-accent-danger-text)]" />
                     )}
                   </div>
-                  <div className="text-sm text-[#3F3A32]">
-                    <p className="font-bold text-[#1F1D1A]">
+                  <div className="text-sm text-[var(--culina-text-secondary)]">
+                    <p className="font-bold text-[var(--culina-text-primary)]">
                       {isCurrentCorrect
                         ? 'Criterio técnico correcto'
                         : timedOut
@@ -735,8 +735,8 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                     onClick={handleSubmitAnswer}
                     className={`min-h-[46px] rounded-xl px-6 py-2.5 text-sm font-semibold transition-colors ${
                       canSubmit
-                        ? 'bg-[#3F5234] text-white hover:bg-[#2F4026]'
-                        : 'cursor-not-allowed bg-[#E4DBC9] text-[#6E675C]'
+                        ? 'bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]'
+                        : 'cursor-not-allowed bg-[var(--culina-border)] text-[var(--culina-text-muted)]'
                     }`}
                   >
                     Confirmar respuesta
@@ -745,7 +745,7 @@ export const RecipeExamModal: React.FC<RecipeExamModalProps> = ({
                   <button
                     type="button"
                     onClick={handleAdvanceQuestion}
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#25361C] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1B2814]"
+                    className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[var(--culina-accent-primary-dark)] px-6 py-2.5 text-sm font-semibold text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]"
                   >
                     <span>
                       {questionIdx + 1 < activeStage.questions.length

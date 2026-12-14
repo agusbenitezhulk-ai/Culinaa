@@ -4,6 +4,7 @@ import { KITCHEN_PROFILES } from '../data/kitchenCatalogData';
 import {
   AUTH_STORAGE_KEY,
   authLinkError,
+  isGoogleEnabled,
   isSupabaseConfigured,
   openedFromRecoveryLink,
   supabase,
@@ -52,7 +53,9 @@ function toAuthUser(user: any): AuthUser {
   return {
     id: user.id,
     email: user.email ?? null,
-    displayName: user.user_metadata?.display_name ?? null,
+    // Google no envía display_name: usa full_name o name.
+    displayName:
+      (user.user_metadata?.display_name || user.user_metadata?.full_name || user.user_metadata?.name)?.slice(0, 28) ?? null,
   };
 }
 
@@ -93,6 +96,7 @@ function createEngine(userId: string): SyncEngine {
 function authErrorText(caught: unknown): string {
   const text = caught instanceof Error ? caught.message : '';
   if (/invalid login credentials/i.test(text)) return 'El correo o la contraseña no son correctos.';
+  if (/email not confirmed/i.test(text)) return 'Todavía no confirmaste tu correo. Revisá tu bandeja de entrada.';
   if (/already registered/i.test(text)) return 'Ya existe una cuenta con ese correo.';
   if (/fetch|network/i.test(text)) return 'No hay conexión con el servidor. Probá de nuevo más tarde.';
   return text || 'No se pudo completar la operación.';
@@ -108,7 +112,7 @@ function WelcomeScreen({ onContinue }: { onContinue: () => void }) {
       <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[var(--culina-accent-gold)]">Academia culinaria</p>
       <h1 className="mt-3 text-5xl font-bold">Culina</h1>
       <p className="mt-4 text-base text-[var(--culina-text-secondary)]">Aprendé, practicá y convertí tu pasión por la cocina en conocimiento.</p>
-      <button type="button" onClick={onContinue} className="mt-8 w-full rounded-xl bg-[var(--culina-accent-primary)] px-5 py-3 font-semibold text-white">Comenzar</button>
+      <button type="button" onClick={onContinue} className="mt-8 w-full rounded-xl bg-[var(--culina-accent-primary)] px-5 py-3 font-semibold text-[var(--culina-accent-on-primary)]">Comenzar</button>
     </section>
   </main>;
 }
@@ -118,9 +122,9 @@ function AccessScreen({ onGuest }: { onGuest: () => void }) {
     <section className="w-full max-w-md rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-surface)] p-6 text-center shadow-xl">
       <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--culina-accent-gold)]">Tu espacio personal</p>
       <h2 className="mt-2 text-2xl font-bold">Bienvenido a Culina</h2>
-      <p className="mt-2 text-sm text-[var(--culina-text-secondary)]">Creá una cuenta o iniciá sesión para conservar tu progreso en la nube.</p>
+      <p className="mt-2 text-sm text-[var(--culina-text-secondary)]">Las cuentas todavía no están configuradas en esta publicación. Podés usar Culina como invitado.</p>
       <button type="button" onClick={onGuest} className="mt-6 w-full rounded-xl border border-[var(--culina-border)] px-4 py-3 font-semibold">Continuar como invitado</button>
-      <p className="mt-3 text-xs text-[var(--culina-text-muted)]">También podés crear una cuenta o iniciar sesión desde esta pantalla.</p>
+      <p className="mt-3 text-xs text-[var(--culina-text-muted)]">Tu progreso se guarda en este dispositivo.</p>
     </section>
   </main>;
 }
@@ -141,7 +145,7 @@ function ProfileSetupScreen({ selectedProfile, onSelect, onComplete }: {
           <span className="mt-1 block text-sm text-[var(--culina-text-secondary)]">{profile.description}</span>
         </button>)}
       </div>
-      <button type="button" onClick={onComplete} className="mt-6 w-full rounded-xl bg-[var(--culina-accent-primary)] px-5 py-3 font-semibold text-white">Guardar perfil y entrar</button>
+      <button type="button" onClick={onComplete} className="mt-6 w-full rounded-xl bg-[var(--culina-accent-primary)] px-5 py-3 font-semibold text-[var(--culina-accent-on-primary)]">Guardar perfil y entrar</button>
     </section>
   </main>;
 }
@@ -173,6 +177,13 @@ export function AuthGate() {
   const remoteEmptyRef = useRef(false);
 
   const userId = authUser?.id;
+
+  // Al volver atrás desde Google el navegador puede restaurar la página con el botón bloqueado.
+  useEffect(() => {
+    const restore = () => setBusy(false);
+    window.addEventListener('pageshow', restore);
+    return () => window.removeEventListener('pageshow', restore);
+  }, []);
 
   useEffect(() => {
     if (!supabase) return;
@@ -420,6 +431,10 @@ export function AuthGate() {
     setError('');
     setMessage('');
     try {
+      // Si el proveedor está apagado, Supabase muestra una página de error cruda: se avisa antes.
+      if (!(await isGoogleEnabled())) {
+        throw new Error('El ingreso con Google todavía no está activado. Usá tu correo o entrá como invitado.');
+      }
       const { error: authError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: `${window.location.origin}/` },
@@ -438,7 +453,7 @@ export function AuthGate() {
 
   const card = 'w-full max-w-md rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-surface)] p-6 shadow-xl';
   const screen = 'min-h-screen grid place-items-center bg-[var(--culina-bg-canvas)] px-4 py-8 text-[var(--culina-text-primary)]';
-  const primary = 'w-full rounded-xl bg-[var(--culina-accent-primary)] px-4 py-3 font-semibold text-white disabled:opacity-60';
+  const primary = 'w-full rounded-xl bg-[var(--culina-accent-primary)] px-4 py-3 font-semibold text-[var(--culina-accent-on-primary)] disabled:opacity-60';
   const secondary = 'w-full rounded-xl border border-[var(--culina-border)] px-4 py-3 text-[var(--culina-text-secondary)]';
   const field = 'mt-1 w-full rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-3 py-3 outline-none focus:ring-2 focus:ring-[var(--culina-accent-primary)]';
 
@@ -537,8 +552,8 @@ export function AuthGate() {
               </label>
             )}
 
-            {error && <p role="alert" className="rounded-xl bg-red-500/10 p-3 text-sm text-red-600">{error}</p>}
-            {message && <p role="status" className="rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-700">{message}</p>}
+            {error && <p role="alert" className="rounded-xl bg-[var(--culina-bg-danger-soft)] p-3 text-sm text-[var(--culina-accent-danger-text)]">{error}</p>}
+            {message && <p role="status" className="rounded-xl bg-[var(--culina-bg-accent-soft)] p-3 text-sm text-[var(--culina-text-primary)]">{message}</p>}
 
             <button disabled={busy} className={primary}>
               {busy ? 'Un momento…' : newPassword ? 'Guardar contraseña' : mode === 'signup' ? 'Crear cuenta' : mode === 'reset' ? 'Enviar instrucciones' : 'Iniciar sesión'}
@@ -580,7 +595,7 @@ export function AuthGate() {
     <AccountContext.Provider value={account}>
       <App key={`${view.userId ?? scopedKey(null, 'guest')}:${generation}`} />
       {remoteChanges && (
-        <div role="status" className="fixed bottom-24 left-3 right-3 z-[60] mx-auto flex max-w-xl items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-[var(--culina-bg-surface)] p-3 text-sm text-[var(--culina-text-primary)] shadow-lg">
+        <div role="status" className="fixed bottom-24 left-3 right-3 z-[60] mx-auto flex max-w-xl items-center justify-between gap-3 rounded-xl border border-[var(--culina-border-gold)] bg-[var(--culina-bg-surface)] p-3 text-sm text-[var(--culina-text-primary)] shadow-lg">
           <span>Hay cambios de esta cuenta hechos en otro dispositivo.</span>
           <button type="button" onClick={applyRemoteChanges} className="shrink-0 font-semibold text-[var(--culina-accent-primary)]">Actualizar</button>
         </div>

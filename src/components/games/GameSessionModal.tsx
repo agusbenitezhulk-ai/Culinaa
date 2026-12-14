@@ -167,16 +167,16 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end justify-center bg-[#1F1D1A]/50 backdrop-blur-xs sm:items-center sm:p-4 ${
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs sm:items-center sm:p-4 ${
         gameProgress.reduceAnimations ? 'culina-reduce-motion' : ''
       }`}
       role="dialog"
       aria-modal="true"
       aria-label={gameDef.title}
     >
-      <div className="flex h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-[#FAF7F1] shadow-2xl sm:h-[min(850px,92vh)] sm:rounded-3xl">
+      <div className="flex h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-[var(--culina-bg-canvas)] shadow-2xl sm:h-[min(850px,92vh)] sm:rounded-3xl">
         {/* Compact Game Identity Header */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E4DBC9] bg-white px-4 py-3 sm:px-6">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <span
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${theme.iconBgClass} ${theme.iconTextClass}`}
@@ -189,7 +189,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({
                 {isDailyChallenge ? ' · Desafío diario' : ''}
                 {activeScenario.isSpecialChallenge ? ' · Desafío especial' : ''}
               </p>
-              <h2 className="truncate font-display text-lg font-semibold text-[#1F1D1A] sm:text-xl">
+              <h2 className="truncate font-display text-lg font-semibold text-[var(--culina-text-primary)] sm:text-xl">
                 {activeScenario.title}
               </h2>
             </div>
@@ -211,8 +211,8 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({
               }
               className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
                 gameProgress.reduceAnimations
-                  ? 'bg-[#EAF1E4] text-[#3F5234]'
-                  : 'text-[#5E574D] hover:bg-[#F3EFE6] hover:text-[#1F1D1A]'
+                  ? 'bg-[var(--culina-bg-accent-soft)] text-[var(--culina-accent-primary)]'
+                  : 'text-[var(--culina-text-secondary)] hover:bg-[var(--culina-bg-surface)] hover:text-[var(--culina-text-primary)]'
               }`}
             >
               <Sparkles className="h-4 w-4" />
@@ -231,7 +231,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({
                   ? 'Silenciar efectos del juego'
                   : 'Activar efectos del juego'
               }
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-[#5E574D] hover:bg-[#F3EFE6] hover:text-[#1F1D1A]"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--culina-text-secondary)] hover:bg-[var(--culina-bg-surface)] hover:text-[var(--culina-text-primary)]"
             >
               {gameProgress.soundEnabled ? (
                 <Volume2 className="h-4 w-4" />
@@ -244,7 +244,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Cerrar juego"
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-[#5E574D] hover:bg-[#F3EFE6] hover:text-[#1F1D1A]"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--culina-text-secondary)] hover:bg-[var(--culina-bg-surface)] hover:text-[var(--culina-text-primary)]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -253,8 +253,8 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({
 
         {/* Difficulty Switcher (compact, non-scrolling) */}
         {!fixedScenario && !result && (
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#E4DBC9] bg-[#FAF7F1] px-4 py-2 sm:px-6">
-            <div className="inline-flex items-center gap-1 rounded-xl bg-[#EFE7D8] p-1">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-4 py-2 sm:px-6">
+            <div className="inline-flex items-center gap-1 rounded-xl bg-[var(--culina-bg-surface)] p-1">
               {(['principiante', 'intermedio', 'experto'] as GameDifficulty[]).map(
                 (diff) => (
                   <button
@@ -263,8 +263,8 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({
                     onClick={() => handleSwitchDifficulty(diff)}
                     className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                       difficulty === diff
-                        ? 'bg-[#3F5234] text-white'
-                        : 'text-[#5E574D] hover:text-[#1F1D1A]'
+                        ? 'bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)]'
+                        : 'text-[var(--culina-text-secondary)] hover:text-[var(--culina-text-primary)]'
                     }`}
                   >
                     {DIFFICULTY_LABELS[diff]}
@@ -273,7 +273,7 @@ export const GameSessionModal: React.FC<GameSessionModalProps> = ({
               )}
             </div>
 
-            <span className="text-xs font-medium text-[#5E574D] tabular-nums">
+            <span className="text-xs font-medium text-[var(--culina-text-secondary)] tabular-nums">
               {recommendedDiff === difficulty
                 ? 'Nivel sugerido'
                 : `Hasta ${potentialXp} XP`}

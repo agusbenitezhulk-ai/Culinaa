@@ -119,7 +119,7 @@ let a;
 
 await scenario('1. Invitado: guardar, cerrar y volver a abrir', async () => {
   await enter(main.page);
-  await button(main.page, 'Continuar sin cuenta por ahora').click();
+  await button(main.page, 'Continuar como invitado').click();
   await rename(main.page, 'Invitada Ana');
   await main.page.close();
   main.page = await main.context.newPage();

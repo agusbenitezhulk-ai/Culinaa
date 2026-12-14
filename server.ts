@@ -271,6 +271,28 @@ function createRateLimiter(maxRequests: number, windowMs: number) {
   };
 }
 
+/**
+ * Entrega al navegador la configuración pública de Supabase definida en el entorno
+ * (por ejemplo, los secretos de AI Studio). Nunca se publica una clave secreta.
+ */
+function injectPublicConfig(html: string): string {
+  const supabaseUrl = process.env.VITE_SUPABASE_URL?.trim();
+  const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY?.trim();
+  if (!supabaseUrl || !supabaseAnonKey || !isPublicKey(supabaseAnonKey)) return html;
+  const json = JSON.stringify({ supabaseUrl, supabaseAnonKey }).replace(/</g, '\\u003c');
+  return html.replace('<head>', () => `<head><script>window.__CULINA_CONFIG__=${json}</script>`);
+}
+
+/** Solo se aceptan claves publicables o anon; cualquier otra cosa no sale del servidor. */
+function isPublicKey(key: string): boolean {
+  if (key.startsWith('sb_publishable_')) return true;
+  try {
+    return JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString()).role === 'anon';
+  } catch {
+    return false;
+  }
+}
+
 async function createApp() {
   const app = express();
   // Cloud Run pone un proxy delante: así req.ip es la IP del visitante
@@ -955,9 +977,10 @@ Devolvé exactamente 3 opciones claras (una sola correcta con isCorrect: true, y
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+    app.use(express.static(distDir, { index: false }));
     app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+      const html = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+      res.set('Cache-Control', 'no-cache').type('html').send(injectPublicConfig(html));
     });
   }
 

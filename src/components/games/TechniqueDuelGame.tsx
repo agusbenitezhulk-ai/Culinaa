@@ -160,12 +160,12 @@ export const TechniqueDuelGame: React.FC<TechniqueDuelGameProps> = ({
   };
 
   const renderVesselPreview = () => (
-    <div className="flex items-center gap-4 rounded-3xl border border-[#BDD5E0] bg-[#EDF5F8] p-4">
+    <div className="flex items-center gap-4 rounded-3xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-info-soft)] p-4">
       <svg viewBox="0 0 84 54" className="h-14 w-24 shrink-0" aria-hidden="true">
         {medium === 'vapor' && (
           <path
             d="M24 14 Q28 8 24 4 M42 14 Q46 8 42 4 M60 14 Q64 8 60 4"
-            stroke="#2B576E"
+            stroke="var(--culina-accent-info-text)"
             strokeWidth="1.8"
             fill="none"
             strokeLinecap="round"
@@ -179,12 +179,12 @@ export const TechniqueDuelGame: React.FC<TechniqueDuelGameProps> = ({
           rx="5"
           fill={
             medium === 'liquido'
-              ? '#DCE3D3'
+              ? 'var(--culina-bg-accent-soft)'
               : medium === 'aceite'
-              ? '#F7E5AE'
-              : '#FAF7F1'
+              ? 'var(--culina-bg-gold-soft)'
+              : 'var(--culina-bg-elevated)'
           }
-          stroke="#1F1D1A"
+          stroke="var(--culina-text-primary)"
           strokeWidth="1.8"
         />
         {heat === 'suave' && (
@@ -205,10 +205,10 @@ export const TechniqueDuelGame: React.FC<TechniqueDuelGameProps> = ({
         )}
       </svg>
       <div className="min-w-0">
-        <p className="truncate text-sm font-bold text-[#1F1D1A]">
+        <p className="truncate text-sm font-bold text-[var(--culina-text-primary)]">
           {chosenOutcome ? chosenOutcome.label : 'Configuración actual'}
         </p>
-        <p className="mt-0.5 text-sm text-[#355568]">
+        <p className="mt-0.5 text-sm text-[var(--culina-accent-info-text)]">
           Fuego {heat} · {MEDIUM_OPTIONS.find((m) => m.id === medium)?.label}
         </p>
       </div>
@@ -235,7 +235,7 @@ export const TechniqueDuelGame: React.FC<TechniqueDuelGameProps> = ({
           onClick: () => goToStage(1, 'next'),
         }}
       >
-        <div className="overflow-hidden rounded-3xl border border-[#E4DBC9] bg-white">
+        <div className="overflow-hidden rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]">
           <DishMedia
             image={scenario.image}
             illustrationKey={scenario.illustrationKey}
@@ -281,14 +281,14 @@ export const TechniqueDuelGame: React.FC<TechniqueDuelGameProps> = ({
                 }}
                 className={`flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border p-4 text-left transition-colors ${
                   active
-                    ? 'animate-culina-pop border-[#2B576E] bg-[#EDF5F8]'
-                    : 'border-[#E4DBC9] bg-white hover:bg-[#FAF7F1]'
+                    ? 'animate-culina-pop border-[var(--culina-accent-info-text)] bg-[var(--culina-bg-info-soft)]'
+                    : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] hover:bg-[var(--culina-bg-canvas)]'
                 }`}
               >
-                <p className="text-[15px] font-semibold text-[#1F1D1A]">{opt.label}</p>
+                <p className="text-[15px] font-semibold text-[var(--culina-text-primary)]">{opt.label}</p>
                 <span
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
-                    active ? 'border-[#2B576E] bg-[#2B576E] text-white' : 'border-[#C9BFA9]'
+                    active ? 'border-[var(--culina-accent-info-text)] bg-[var(--culina-accent-info-text)] text-[var(--culina-bg-canvas)]' : 'border-[var(--culina-border)]'
                   }`}
                 >
                   {active && <CheckCircle2 className="h-4 w-4" />}
@@ -329,9 +329,9 @@ export const TechniqueDuelGame: React.FC<TechniqueDuelGameProps> = ({
       >
         {renderVesselPreview()}
 
-        <div className="space-y-2.5 rounded-3xl border border-[#E4DBC9] bg-white p-4">
-          <p className="flex items-center gap-2 text-sm font-bold text-[#1F1D1A]">
-            <Flame className="h-4 w-4 text-[#C85A32]" />
+        <div className="space-y-2.5 rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-4">
+          <p className="flex items-center gap-2 text-sm font-bold text-[var(--culina-text-primary)]">
+            <Flame className="h-4 w-4 text-[var(--culina-accent-danger)]" />
             <span>Intensidad del fuego</span>
           </p>
           <div className="grid grid-cols-3 gap-2.5">
@@ -345,8 +345,8 @@ export const TechniqueDuelGame: React.FC<TechniqueDuelGameProps> = ({
                 }}
                 className={`min-h-[48px] rounded-2xl px-3 py-2 text-sm font-bold transition-colors ${
                   heat === opt.id
-                    ? 'animate-culina-pop bg-[#2B576E] text-white'
-                    : 'bg-[#F3EFE6] text-[#4F4940] hover:text-[#1F1D1A]'
+                    ? 'animate-culina-pop bg-[var(--culina-accent-info-text)] text-[var(--culina-bg-canvas)]'
+                    : 'bg-[var(--culina-bg-surface)] text-[var(--culina-text-secondary)] hover:text-[var(--culina-text-primary)]'
                 }`}
               >
                 {opt.label}
@@ -355,8 +355,8 @@ export const TechniqueDuelGame: React.FC<TechniqueDuelGameProps> = ({
           </div>
         </div>
 
-        <div className="space-y-2.5 rounded-3xl border border-[#E4DBC9] bg-white p-4">
-          <p className="text-sm font-bold text-[#1F1D1A]">Medio de transferencia térmica</p>
+        <div className="space-y-2.5 rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-4">
+          <p className="text-sm font-bold text-[var(--culina-text-primary)]">Medio de transferencia térmica</p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {MEDIUM_OPTIONS.map((opt) => (
               <button
@@ -368,8 +368,8 @@ export const TechniqueDuelGame: React.FC<TechniqueDuelGameProps> = ({
                 }}
                 className={`min-h-[48px] rounded-2xl px-4 py-2.5 text-left text-sm font-semibold transition-colors ${
                   medium === opt.id
-                    ? 'animate-culina-pop bg-[#2B576E] text-white'
-                    : 'bg-[#F3EFE6] text-[#4F4940] hover:text-[#1F1D1A]'
+                    ? 'animate-culina-pop bg-[var(--culina-accent-info-text)] text-[var(--culina-bg-canvas)]'
+                    : 'bg-[var(--culina-bg-surface)] text-[var(--culina-text-secondary)] hover:text-[var(--culina-text-primary)]'
                 }`}
               >
                 {opt.label}
@@ -452,36 +452,36 @@ export const TechniqueDuelGame: React.FC<TechniqueDuelGameProps> = ({
         <div
           className={`rounded-3xl border p-5 ${
             chosenOutcome.isIdeal
-              ? 'border-[#3F5234] bg-[#EAF1E4]'
-              : 'border-[#C85A32] bg-[#FDF0EA]'
+              ? 'border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)]'
+              : 'border-[var(--culina-accent-danger)] bg-[var(--culina-bg-danger-soft)]'
           }`}
         >
-          <p className="text-sm font-bold text-[#1F1D1A]">
+          <p className="text-sm font-bold text-[var(--culina-text-primary)]">
             {chosenOutcome.isIdeal ? 'Resultado logrado' : 'Qué ocurrió con tu técnica'}
           </p>
-          <p className="mt-1.5 text-[15px] leading-relaxed text-[#2F2A24]">
+          <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--culina-text-primary)]">
             {chosenOutcome.consequence}
           </p>
         </div>
       )}
 
       {!chosenOutcome?.isIdeal && idealOutcome && (
-        <div className="rounded-3xl border border-[#CED9C4] bg-white p-5">
-          <p className="text-sm font-bold text-[#3F5234]">
+        <div className="rounded-3xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-elevated)] p-5">
+          <p className="text-sm font-bold text-[var(--culina-accent-primary)]">
             Método óptimo: {idealOutcome.label}
           </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#4F4940]">
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--culina-text-secondary)]">
             {idealOutcome.consequence}
           </p>
         </div>
       )}
 
-      <div className="space-y-3 rounded-3xl border border-[#E8D28F] bg-[#FDF7DE] p-5 text-sm leading-relaxed text-[#1F1D1A]">
-        <p className="font-bold text-[#734B07]">Calor y medio ideales</p>
-        <p className="text-[#3F3A34]">{scenario.heatAndMediumNote}</p>
+      <div className="space-y-3 rounded-3xl border border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] p-5 text-sm leading-relaxed text-[var(--culina-text-primary)]">
+        <p className="font-bold text-[var(--culina-accent-gold-text)]">Calor y medio ideales</p>
+        <p className="text-[var(--culina-text-secondary)]">{scenario.heatAndMediumNote}</p>
         {scenario.safetyNote && (
-          <p className="flex items-start gap-2 border-t border-[#E8D28F]/70 pt-3 text-[#4F4940]">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#3F5234]" />
+          <p className="flex items-start gap-2 border-t border-[var(--culina-border-gold)]/70 pt-3 text-[var(--culina-text-secondary)]">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--culina-accent-primary)]" />
             <span>{scenario.safetyNote}</span>
           </p>
         )}

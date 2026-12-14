@@ -195,12 +195,12 @@ export const FlavorLabGame: React.FC<FlavorLabGameProps> = ({
   };
 
   const renderFlavorMeters = (compact = false) => (
-    <div className="rounded-3xl border border-[#DEC5E0] bg-white p-4 sm:p-5">
+    <div className="rounded-3xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-bold uppercase tracking-wide text-[#5C315E]">
+        <span className="text-xs font-bold uppercase tracking-wide text-[var(--culina-accent-purple-text)]">
           Equilibrio de 5 ejes
         </span>
-        <span className="text-sm font-bold text-[#1F1D1A] tabular-nums">
+        <span className="text-sm font-bold text-[var(--culina-text-primary)] tabular-nums">
           {inRangeCount}/5 en zona ideal
         </span>
       </div>
@@ -214,19 +214,19 @@ export const FlavorLabGame: React.FC<FlavorLabGameProps> = ({
           return (
             <div key={axis} className="space-y-1">
               <div className="flex items-center justify-between text-xs tabular-nums">
-                <span className="font-semibold text-[#1F1D1A]">{AXIS_LABELS[axis]}</span>
-                <span className={`font-bold ${inRange ? 'text-[#3F5234]' : 'text-[#9A5114]'}`}>
+                <span className="font-semibold text-[var(--culina-text-primary)]">{AXIS_LABELS[axis]}</span>
+                <span className={`font-bold ${inRange ? 'text-[var(--culina-accent-primary)]' : 'text-[var(--culina-accent-gold-text)]'}`}>
                   {val}% ({min}–{max}%)
                 </span>
               </div>
-              <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[#F3EFE6]">
+              <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[var(--culina-bg-surface)]">
                 <div
-                  className="absolute top-0 bottom-0 bg-[#E6D3E8]"
+                  className="absolute top-0 bottom-0 bg-[var(--culina-bg-purple-soft)]"
                   style={{ left: `${min}%`, width: `${max - min}%` }}
                 />
                 <div
                   className={`relative h-full rounded-full transition-all duration-300 ${
-                    inRange ? 'bg-[#3F5234]' : 'bg-[#C85A32]'
+                    inRange ? 'bg-[var(--culina-accent-primary)]' : 'bg-[var(--culina-accent-danger)]'
                   }`}
                   style={{ width: `${val}%` }}
                 />
@@ -276,7 +276,7 @@ export const FlavorLabGame: React.FC<FlavorLabGameProps> = ({
         subtitle={`Sumá entre ${scenario.minAdditions} y ${scenario.maxAdditions} toques en el bol.`}
         titleIcon={<FlaskConical className="h-5 w-5" />}
         statusRight={
-          <span className="text-xs font-bold text-[#1F1D1A] tabular-nums">
+          <span className="text-xs font-bold text-[var(--culina-text-primary)] tabular-nums">
             {totalAdditions}/{scenario.maxAdditions} toques
           </span>
         }
@@ -308,14 +308,14 @@ export const FlavorLabGame: React.FC<FlavorLabGameProps> = ({
                   popId === ing.id ? 'animate-culina-pop' : ''
                 } ${
                   qty > 0
-                    ? 'border-[#6E3E70] bg-[#F7EFF8]'
-                    : 'border-[#E4DBC9] bg-white'
+                    ? 'border-[var(--culina-accent-purple-text)] bg-[var(--culina-bg-purple-soft)]'
+                    : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]'
                 }`}
               >
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-[#1F1D1A]">{ing.name}</p>
-                  <p className="text-xs font-semibold text-[#5C315E]">{ing.roleLabel}</p>
-                  <p className="mt-1 text-sm leading-snug text-[#5E574D]">{ing.scienceNote}</p>
+                  <p className="text-[15px] font-semibold text-[var(--culina-text-primary)]">{ing.name}</p>
+                  <p className="text-xs font-semibold text-[var(--culina-accent-purple-text)]">{ing.roleLabel}</p>
+                  <p className="mt-1 text-sm leading-snug text-[var(--culina-text-secondary)]">{ing.scienceNote}</p>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">
@@ -324,7 +324,7 @@ export const FlavorLabGame: React.FC<FlavorLabGameProps> = ({
                     disabled={qty === 0}
                     onClick={() => adjustIngredient(ing.id, -1)}
                     aria-label={`Quitar ${ing.name}`}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E4DBC9] bg-white text-[#1F1D1A] disabled:opacity-30"
+                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] text-[var(--culina-text-primary)] disabled:opacity-30"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
@@ -336,7 +336,7 @@ export const FlavorLabGame: React.FC<FlavorLabGameProps> = ({
                     disabled={totalAdditions >= scenario.maxAdditions || qty >= 2}
                     onClick={() => adjustIngredient(ing.id, 1)}
                     aria-label={`Agregar ${ing.name}`}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#6E3E70] text-white disabled:opacity-30"
+                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--culina-accent-purple-text)] text-[var(--culina-bg-canvas)] disabled:opacity-30"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -407,9 +407,9 @@ export const FlavorLabGame: React.FC<FlavorLabGameProps> = ({
     >
       {renderFlavorMeters(false)}
 
-      <div className="rounded-2xl border border-[#E8D28F] bg-[#FDF7DE] p-4 text-sm leading-relaxed text-[#1F1D1A]">
-        <p className="font-bold text-[#734B07]">Criterio gastronómico flexible</p>
-        <p className="mt-1 text-[#3F3A34]">{scenario.multipleValidNote}</p>
+      <div className="rounded-2xl border border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] p-4 text-sm leading-relaxed text-[var(--culina-text-primary)]">
+        <p className="font-bold text-[var(--culina-accent-gold-text)]">Criterio gastronómico flexible</p>
+        <p className="mt-1 text-[var(--culina-text-secondary)]">{scenario.multipleValidNote}</p>
       </div>
     </GameStageShell>
   );

@@ -11,10 +11,10 @@ export const CulinaCoachBanner: React.FC<{
 
   const toneClass =
     message.tone === 'positive'
-      ? 'border-[#B8CEAA] bg-[#EAF1E4] text-[#25361C]'
+      ? 'border-[var(--culina-border-accent)] bg-[var(--culina-bg-accent-soft)] text-[var(--culina-accent-primary-dark)]'
       : message.tone === 'surprise'
-      ? 'border-[#E8D28F] bg-[#FDF7DE] text-[#734B07]'
-      : 'border-[#DFD5C3] bg-[#F4EDE0] text-[#35302A]';
+      ? 'border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] text-[var(--culina-accent-gold-text)]'
+      : 'border-[var(--culina-border)] bg-[var(--culina-bg-surface)] text-[var(--culina-text-primary)]';
 
   return (
     <div
@@ -45,19 +45,19 @@ export const SurpriseEventCard: React.FC<SurpriseEventCardProps> = ({
   const chosen = event.choices.find((c) => c.id === selectedChoiceId);
 
   return (
-    <div className="animate-culina-enter space-y-4 rounded-3xl border border-[#E8C589] bg-[#FEF7E4] p-5 shadow-[0_2px_8px_rgba(115,75,7,0.06)]">
+    <div className="animate-culina-enter space-y-4 rounded-3xl border border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] p-5 shadow-[0_2px_8px_rgba(115,75,7,0.06)]">
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F7E5AE] text-[#734B07]">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--culina-bg-gold-soft)] text-[var(--culina-accent-gold-text)]">
           <Sparkles className="h-5 w-5" />
         </span>
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-[#8C5609]">
+          <p className="text-xs font-bold uppercase tracking-wide text-[var(--culina-accent-gold-text)]">
             Imprevisto en cocina
           </p>
-          <h4 className="mt-0.5 font-display text-lg font-semibold text-[#1F1D1A] sm:text-xl">
+          <h4 className="mt-0.5 font-display text-lg font-semibold text-[var(--culina-text-primary)] sm:text-xl">
             {event.title}
           </h4>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#4E473E]">
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--culina-text-secondary)]">
             {event.situation}
           </p>
         </div>
@@ -79,21 +79,21 @@ export const SurpriseEventCard: React.FC<SurpriseEventCardProps> = ({
               className={`flex min-h-[54px] items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm font-semibold transition-colors sm:text-[15px] ${
                 isResolved
                   ? isPicked && choice.isOptimal
-                    ? 'animate-culina-pop border-[#3F5234] bg-[#EAF1E4] text-[#25361C]'
+                    ? 'animate-culina-pop border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)] text-[var(--culina-accent-primary-dark)]'
                     : isPicked && !choice.isOptimal
-                    ? 'animate-culina-shake border-[#C85A32] bg-[#FDF0EA] text-[#8E3618]'
+                    ? 'animate-culina-shake border-[var(--culina-accent-danger)] bg-[var(--culina-bg-danger-soft)] text-[var(--culina-accent-danger-text)]'
                     : choice.isOptimal
-                    ? 'border-[#3F5234]/50 bg-white text-[#25361C]'
-                    : 'border-[#E4DBC9] bg-white/70 text-[#7A7267]'
-                  : 'border-[#E4DBC9] bg-white text-[#1F1D1A] hover:border-[#B88B32] hover:bg-[#FFFDF7]'
+                    ? 'border-[var(--culina-accent-primary)]/50 bg-[var(--culina-bg-elevated)] text-[var(--culina-accent-primary-dark)]'
+                    : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]/70 text-[var(--culina-text-muted)]'
+                  : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] text-[var(--culina-text-primary)] hover:border-[var(--culina-accent-gold)] hover:bg-[var(--culina-bg-canvas)]'
               }`}
             >
               <span>{choice.label}</span>
               {isResolved && choice.isOptimal && (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#3F5234]" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[var(--culina-accent-primary)]" />
               )}
               {isResolved && isPicked && !choice.isOptimal && (
-                <XCircle className="h-5 w-5 shrink-0 text-[#C85A32]" />
+                <XCircle className="h-5 w-5 shrink-0 text-[var(--culina-accent-danger)]" />
               )}
             </button>
           );
@@ -101,7 +101,7 @@ export const SurpriseEventCard: React.FC<SurpriseEventCardProps> = ({
       </div>
 
       {chosen && (
-        <div className="animate-culina-enter rounded-2xl bg-white/90 px-4 py-3 text-sm leading-relaxed text-[#2F2A24]">
+        <div className="animate-culina-enter rounded-2xl bg-[var(--culina-bg-elevated)]/90 px-4 py-3 text-sm leading-relaxed text-[var(--culina-text-primary)]">
           {chosen.feedback}
         </div>
       )}
