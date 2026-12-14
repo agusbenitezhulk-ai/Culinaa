@@ -2,7 +2,7 @@ name: Verificación (lint, pruebas y build)
 
 on:
   push:
-    branches: [feat/stable-persistence]
+    branches: [main, feat/stable-persistence]
   pull_request:
     branches: [main, feat/stable-persistence]
 
