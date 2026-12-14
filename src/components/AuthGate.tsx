@@ -414,6 +414,23 @@ export function AuthGate() {
     }
   }
 
+  async function handleGoogleSignIn() {
+    if (!supabase || busy) return;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      const { error: authError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/` },
+      });
+      if (authError) throw authError;
+    } catch (caught) {
+      setError(authErrorText(caught));
+      setBusy(false);
+    }
+  }
+
   function completeProfileSetup() {
     saveKitchenState(changeKitchenProfilePreference(loadKitchenState(), selectedProfile));
     setNeedsProfileSetup(false);
@@ -470,14 +487,35 @@ export function AuthGate() {
     const newPassword = recovering && Boolean(authUser);
     return (
       <main className={screen}>
-        <section className={card}>
+        <section className={`${card} relative overflow-hidden`}>
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[var(--culina-accent-primary)] via-[var(--culina-accent-gold)] to-[var(--culina-accent-primary)]" />
           <div className="mb-6 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--culina-accent-gold)]">Academia culinaria</p>
-            <h1 className="mt-2 text-3xl font-bold">Culina</h1>
-            <p className="mt-2 text-sm text-[var(--culina-text-secondary)]">
-              {newPassword ? 'Elegí tu nueva contraseña.' : mode === 'signup' ? 'Creá tu cuenta y prepará tu espacio personal.' : mode === 'reset' ? 'Recuperá el acceso a tu cuenta.' : 'Ingresá para acceder a tu cuenta.'}
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--culina-accent-gold)]">Academia culinaria</p>
+            <div className="mx-auto mt-3 grid h-14 w-14 place-items-center rounded-2xl border border-[var(--culina-accent-gold)]/40 bg-[var(--culina-accent-gold)]/10 text-2xl font-bold text-[var(--culina-accent-gold)]">C</div>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight">Culina</h1>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--culina-text-secondary)]">
+              {newPassword ? 'Elegí tu nueva contraseña.' : mode === 'signup' ? 'Creá tu cuenta y empezá tu camino en la cocina.' : mode === 'reset' ? 'Recuperá el acceso a tu cuenta.' : 'Tu próxima etapa como cocinero empieza acá.'}
             </p>
           </div>
+
+          {!newPassword && mode !== 'reset' && (
+            <>
+              <button type="button" onClick={handleGoogleSignIn} disabled={busy} className="flex w-full items-center justify-center gap-3 rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-surface)] px-4 py-3 font-semibold text-[var(--culina-text-primary)] transition hover:border-[var(--culina-accent-gold)] hover:bg-[var(--culina-bg-canvas)] disabled:cursor-not-allowed disabled:opacity-60">
+                <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5">
+                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" />
+                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.98 46.98 31.84 46.98 24.55Z" />
+                  <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19Z" />
+                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" />
+                </svg>
+                {busy ? 'Conectando…' : 'Continuar con Google'}
+              </button>
+              <div className="my-5 flex items-center gap-3 text-xs text-[var(--culina-text-muted)]">
+                <span className="h-px flex-1 bg-[var(--culina-border)]" />
+                <span>o con tu correo</span>
+                <span className="h-px flex-1 bg-[var(--culina-border)]" />
+              </div>
+            </>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {!newPassword && mode === 'signup' && (
@@ -516,8 +554,8 @@ export function AuthGate() {
                 </>
               )}
               {mode !== 'login' && <button type="button" onClick={() => { setMode('login'); setError(''); setMessage(''); }} className="font-semibold text-[var(--culina-accent-primary)]">Volver a iniciar sesión</button>}
-              <button type="button" disabled={busy} onClick={chooseGuest} className={secondary}>Continuar sin cuenta por ahora</button>
-              <p className="text-xs text-[var(--culina-text-muted)]">Podés continuar como invitado. Tus datos locales no se borran.</p>
+              <button type="button" disabled={busy} onClick={chooseGuest} className={secondary}>Continuar como invitado</button>
+              <p className="text-xs leading-relaxed text-[var(--culina-text-muted)]">Podés empezar sin registrarte. Si después creás una cuenta, te ofreceremos conservar tu progreso.</p>
             </div>
           )}
         </section>

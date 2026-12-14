@@ -5,19 +5,23 @@
   --font-display: var(--culina-font-display, "Fraunces", Georgia, serif);
   --font-sans: var(--culina-font-sans, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif);
   --font-mono: var(--culina-font-mono, "JetBrains Mono", ui-monospace, monospace);
-  --color-ivory: #FAF5E8;
-  --color-cream: #F2E9D6;
-  --color-linen: #EFE5D1;
-  --color-olive: #3F5234;
-  --color-olive-dark: #23331B;
-  --color-olive-soft: #EBF1E4;
-  --color-butter: #F7E3A1;
-  --color-butter-soft: #FDF6DD;
-  --color-terracotta: #C85A32;
-  --color-terracotta-soft: #FDF0EA;
-  --color-ink: #211A12;
-  --color-muted: #685B4A;
-  --color-hairline: #DFD0B5;
+  /* Theme-aware aliases: utilities follow the active Culina appearance. */
+  --color-ivory: var(--culina-bg-canvas);
+  --color-cream: var(--culina-bg-surface);
+  --color-linen: var(--culina-bg-surface);
+  --color-olive: var(--culina-accent-primary);
+  --color-olive-dark: var(--culina-accent-primary-dark);
+  --color-olive-soft: var(--culina-bg-accent-soft);
+  --color-butter: var(--culina-accent-gold);
+  --color-butter-soft: var(--culina-bg-gold-soft);
+  --color-gold: var(--culina-accent-gold);
+  --color-gold-soft: var(--culina-bg-gold-soft);
+  --color-gold-text: var(--culina-accent-gold-text);
+  --color-terracotta: var(--culina-accent-danger);
+  --color-terracotta-soft: var(--culina-bg-danger-soft);
+  --color-ink: var(--culina-text-primary);
+  --color-muted: var(--culina-text-muted);
+  --color-hairline: var(--culina-border);
 }
 
 :root {
