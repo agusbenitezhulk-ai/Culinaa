@@ -523,20 +523,20 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
       {firstVisitPrompt && !isOpen && (
         <div
           role="status"
-          className={`fixed z-[60] right-3 max-w-[290px] rounded-2xl border border-[#CED9C4] bg-white p-3.5 shadow-[0_8px_24px_rgba(31,29,26,0.14)] md:right-5 ${
+          className={`fixed z-[60] right-3 max-w-[290px] rounded-2xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-elevated)] p-3.5 shadow-[0_8px_24px_rgba(31,29,26,0.14)] md:right-5 ${
             isKitchenOpen ? 'bottom-16 md:bottom-20' : 'bottom-[128px] md:bottom-20'
           }`}
         >
           <div className="flex items-start gap-2.5">
             <ProfessorAvatar size="xs" />
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-[#3F5234]">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--culina-accent-primary)]">
                 Acompañamiento · {SECTION_LABELS[snapshot.currentSection]}
               </p>
-              <p className="mt-0.5 text-xs font-semibold text-[#1F1D1A]">
+              <p className="mt-0.5 text-xs font-semibold text-[var(--culina-text-primary)]">
                 {firstVisitPrompt.title}
               </p>
-              <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#4F4940]">
+              <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[var(--culina-text-secondary)]">
                 {firstVisitPrompt.message}
               </p>
               <div className="mt-2.5 flex items-center gap-2">
@@ -544,7 +544,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                   <button
                     type="button"
                     onClick={() => handleBeginTutorial(firstVisitPrompt.tutorialId!)}
-                    className="rounded-xl bg-[#3F5234] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#25361C]"
+                    className="rounded-xl bg-[var(--culina-accent-primary)] px-2.5 py-1 text-[11px] font-semibold text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]"
                   >
                     Ver guía
                   </button>
@@ -555,7 +555,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                     setDismissedBannerSection(snapshot.currentSection);
                     onDismissSectionTip();
                   }}
-                  className="rounded-xl px-2 py-1 text-[11px] font-semibold text-[#5E574D] hover:text-[#1F1D1A]"
+                  className="rounded-xl px-2 py-1 text-[11px] font-semibold text-[var(--culina-text-secondary)] hover:text-[var(--culina-text-primary)]"
                 >
                   Ahora no
                 </button>
@@ -574,8 +574,8 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
           data-guide-target="guide-launcher"
           className={`fixed z-[60] ${launcherBottomClass} inline-flex min-h-[46px] items-center gap-2 rounded-full border ${
             isLocked
-              ? 'border-[#E4DBC9] bg-[#FAF7F1] text-[#5E574D]'
-              : 'border-[#25361C] bg-[#25361C] text-[#FAF7F1] hover:bg-[#1B2814]'
+              ? 'border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] text-[var(--culina-text-secondary)]'
+              : 'border-[var(--culina-accent-primary)] bg-[var(--culina-accent-primary-dark)] text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]'
           } px-3.5 py-2 shadow-[0_8px_22px_rgba(31,29,26,0.2)] transition-transform active:scale-[0.97]`}
         >
           <ProfessorAvatar size="xs" className="!h-7 !w-7 !rounded-full" />
@@ -584,7 +584,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
               {isLocked ? 'Guía en pausa' : 'Profesor Guía'}
             </span>
             {!isLocked && (
-              <span className="block text-[10px] text-[#DCE7D4]">
+              <span className="block text-[10px] text-[var(--culina-accent-on-primary)]">
                 {SECTION_LABELS[snapshot.currentSection]}
               </span>
             )}
@@ -595,10 +595,10 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
             !memory.preferences.muted && (
               <span
                 aria-hidden="true"
-                className="h-2.5 w-2.5 rounded-full bg-[#F9E8A2] ring-2 ring-[#25361C]"
+                className="h-2.5 w-2.5 rounded-full bg-[var(--culina-bg-gold-soft)] ring-2 ring-[var(--culina-accent-primary)]"
               />
             )}
-          {isLocked && <Lock className="h-3.5 w-3.5 text-[#734B07]" />}
+          {isLocked && <Lock className="h-3.5 w-3.5 text-[var(--culina-accent-gold-text)]" />}
         </button>
       )}
 
@@ -607,22 +607,22 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
         <aside
           role="dialog"
           aria-label="Profesor Guía Interactivo de Culina"
-          className={`fixed z-[65] ${launcherBottomClass} flex max-h-[76vh] w-[calc(100vw-24px)] max-w-[410px] flex-col overflow-hidden rounded-3xl border border-[#CED9C4] bg-white shadow-[0_18px_46px_rgba(31,29,26,0.24)]`}
+          className={`fixed z-[65] ${launcherBottomClass} flex max-h-[76vh] w-[calc(100vw-24px)] max-w-[410px] flex-col overflow-hidden rounded-3xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-elevated)] shadow-[0_18px_46px_rgba(31,29,26,0.24)]`}
         >
           {/* Compact Professor Header */}
-          <header className="flex items-center justify-between gap-2 border-b border-[#E4DBC9] bg-[#25361C] px-4 py-3 text-[#FAF7F1]">
+          <header className="flex items-center justify-between gap-2 border-b border-[var(--culina-border)] bg-[var(--culina-accent-primary-dark)] px-4 py-3 text-[var(--culina-accent-on-primary)]">
             <div className="flex min-w-0 items-center gap-2.5">
               <ProfessorAvatar size="sm" className="!h-10 !w-10 !rounded-2xl" />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <p className="truncate font-display text-base font-semibold text-[#FAF7F1]">
+                  <p className="truncate font-display text-base font-semibold text-[var(--culina-accent-on-primary)]">
                     Profesor Guía
                   </p>
-                  <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-bold text-[#F9E8A2] tabular-nums">
+                  <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-[10px] font-bold text-[var(--culina-accent-on-primary)] tabular-nums">
                     {memory.familiarityScore}%
                   </span>
                 </div>
-                <p className="truncate text-[11px] text-[#DCE7D4]">
+                <p className="truncate text-[11px] text-[var(--culina-accent-on-primary)]">
                   {SECTION_LABELS[snapshot.currentSection]} · {adaptiveProfile.label}
                 </p>
               </div>
@@ -644,10 +644,10 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                     ? 'Guía silenciado (tocar para activar)'
                     : 'Silenciar profesor guía'
                 }
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-[#DCE7D4] hover:bg-white/15 hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-[var(--culina-accent-on-primary)] hover:bg-white/15 hover:text-[var(--culina-accent-on-primary)]"
               >
                 {memory.preferences.muted ? (
-                  <VolumeX className="h-4 w-4 text-[#F6B89E]" />
+                  <VolumeX className="h-4 w-4 text-[var(--culina-accent-on-primary)]" />
                 ) : (
                   <Volume2 className="h-4 w-4" />
                 )}
@@ -658,7 +658,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                 onClick={handleMinimize}
                 aria-label="Minimizar Profesor Guía"
                 title="Minimizar"
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-[#DCE7D4] hover:bg-white/15 hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-[var(--culina-accent-on-primary)] hover:bg-white/15 hover:text-[var(--culina-accent-on-primary)]"
               >
                 <Minimize2 className="h-4 w-4" />
               </button>
@@ -667,7 +667,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                 type="button"
                 onClick={handleMinimize}
                 aria-label="Cerrar ventana del guía"
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-[#DCE7D4] hover:bg-white/15 hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-xl text-[var(--culina-accent-on-primary)] hover:bg-white/15 hover:text-[var(--culina-accent-on-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -677,15 +677,15 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
           {/* Locked Evaluation / Timed Game Notice */}
           {isLocked ? (
             <div className="space-y-4 p-5 text-sm">
-              <div className="flex items-start gap-3 rounded-2xl border border-[#E8D28F] bg-[#FDF7DE] p-4">
-                <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[#734B07]" />
+              <div className="flex items-start gap-3 rounded-2xl border border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] p-4">
+                <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[var(--culina-accent-gold-text)]" />
                 <div>
-                  <p className="font-semibold text-[#1F1D1A]">
+                  <p className="font-semibold text-[var(--culina-text-primary)]">
                     {snapshot.isEvaluationLocked
                       ? 'Evaluación formal en curso'
                       : 'Partida cronometrada en curso'}
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#4F4940]">
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--culina-text-secondary)]">
                     {snapshot.isEvaluationLocked
                       ? 'Por rigor académico, el Profesor Guía no brinda respuestas, pistas ni asistencia mientras estés rindiendo un examen o certificación.'
                       : 'El Profesor Guía permanece en pausa durante el juego para no tapar tus decisiones ni interrumpir el tiempo.'}
@@ -695,7 +695,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
               <button
                 type="button"
                 onClick={handleMinimize}
-                className="w-full min-h-[42px] rounded-xl bg-[#3F5234] px-4 py-2 text-xs font-semibold text-white hover:bg-[#25361C]"
+                className="w-full min-h-[42px] rounded-xl bg-[var(--culina-accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]"
               >
                 Volver a mi actividad
               </button>
@@ -705,7 +705,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
               {/* 3 Assistance Mode Tabs */}
               <nav
                 aria-label="Modalidades del Profesor Guía"
-                className="grid grid-cols-3 gap-1 border-b border-[#EFE8DA] bg-[#FAF7F1] p-1.5"
+                className="grid grid-cols-3 gap-1 border-b border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] p-1.5"
               >
                 {(
                   [
@@ -727,8 +727,8 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                       onClick={() => setActiveMode(tab.id)}
                       className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-semibold transition-colors ${
                         active
-                          ? 'bg-[#3F5234] text-white shadow-xs'
-                          : 'text-[#4F4940] hover:bg-white hover:text-[#1F1D1A]'
+                          ? 'bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)] shadow-xs'
+                          : 'text-[var(--culina-text-secondary)] hover:bg-[var(--culina-bg-elevated)] hover:text-[var(--culina-text-primary)]'
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -740,11 +740,11 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
 
               {/* Explicit Confirmation Banner before any state-changing/navigation action */}
               {pendingConfirmation && (
-                <div className="border-b border-[#E8D28F] bg-[#FDF7DE] px-4 py-3 text-xs">
-                  <p className="font-bold text-[#734B07]">
+                <div className="border-b border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] px-4 py-3 text-xs">
+                  <p className="font-bold text-[var(--culina-accent-gold-text)]">
                     Confirmar acción sugerida
                   </p>
-                  <p className="mt-0.5 text-[#4F4940]">
+                  <p className="mt-0.5 text-[var(--culina-text-secondary)]">
                     ¿Querés que te lleve a &ldquo;{pendingConfirmation.label}&rdquo;? No se realizarán compras ni cambios en tu perfil.
                   </p>
                   <div className="mt-2 flex items-center gap-2">
@@ -755,14 +755,14 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                         setPendingConfirmation(null);
                         onExecuteAuthorizedAction(action);
                       }}
-                      className="rounded-xl bg-[#3F5234] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#25361C]"
+                      className="rounded-xl bg-[var(--culina-accent-primary)] px-3 py-1.5 text-[11px] font-semibold text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]"
                     >
                       Confirmar: {pendingConfirmation.label}
                     </button>
                     <button
                       type="button"
                       onClick={() => setPendingConfirmation(null)}
-                      className="rounded-xl border border-[#D9CEB8] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#4F4940]"
+                      className="rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--culina-text-secondary)]"
                     >
                       Cancelar
                     </button>
@@ -784,20 +784,20 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                               setActiveTutorialId(null);
                               setActiveStepIdx(0);
                             }}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#4F4940] hover:text-[#1F1D1A]"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--culina-text-secondary)] hover:text-[var(--culina-text-primary)]"
                           >
                             <ArrowLeft className="h-3.5 w-3.5" />
                             <span>Todos los tutoriales</span>
                           </button>
 
-                          <span className="text-[11px] font-bold text-[#3F5234] tabular-nums">
+                          <span className="text-[11px] font-bold text-[var(--culina-accent-primary)] tabular-nums">
                             Paso {activeStepIdx + 1} / {activeTutorial.steps.length}
                           </span>
                         </div>
 
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFE8DA]">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--culina-bg-surface)]">
                           <div
-                            className="h-full rounded-full bg-[#3F5234] transition-all"
+                            className="h-full rounded-full bg-[var(--culina-accent-primary)] transition-all"
                             style={{
                               width: `${Math.round(
                                 ((activeStepIdx + 1) / activeTutorial.steps.length) * 100
@@ -806,19 +806,19 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                           />
                         </div>
 
-                        <div className="rounded-2xl border border-[#CED9C4] bg-[#FAF7F1] p-4 space-y-2.5">
-                          <p className="text-[10px] font-bold uppercase tracking-wide text-[#3F5234]">
+                        <div className="rounded-2xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-canvas)] p-4 space-y-2.5">
+                          <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--culina-accent-primary)]">
                             {activeTutorial.title}
                           </p>
-                          <h3 className="font-display text-lg font-semibold leading-snug text-[#1F1D1A]">
+                          <h3 className="font-display text-lg font-semibold leading-snug text-[var(--culina-text-primary)]">
                             {activeStep.title}
                           </h3>
-                          <p className="text-xs leading-relaxed text-[#4F4940]">
+                          <p className="text-xs leading-relaxed text-[var(--culina-text-secondary)]">
                             {activeStep.explanation}
                           </p>
 
                           {activeStep.actionTrigger && (
-                            <div className="rounded-xl border border-[#E8D28F] bg-[#FDF7DE] px-3 py-2 text-[11px] font-semibold text-[#734B07]">
+                            <div className="rounded-xl border border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] px-3 py-2 text-[11px] font-semibold text-[var(--culina-accent-gold-text)]">
                               {actionDetectedNotice || activeStep.actionTrigger.instructionLabel}
                             </div>
                           )}
@@ -826,15 +826,15 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                           {activeStep.detailNote &&
                             (adaptiveProfile.level === 'principiante' ||
                               memory.preferences.assistanceLevel === 'detallado') && (
-                              <p className="rounded-xl border border-[#E4DBC9] bg-white p-2.5 text-[11px] leading-relaxed text-[#4F4940]">
-                                <strong className="text-[#1F1D1A]">Paso a paso detallado: </strong>
+                              <p className="rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-2.5 text-[11px] leading-relaxed text-[var(--culina-text-secondary)]">
+                                <strong className="text-[var(--culina-text-primary)]">Paso a paso detallado: </strong>
                                 {activeStep.detailNote}
                               </p>
                             )}
 
                           {activeStep.advancedTip &&
                             adaptiveProfile.level === 'avanzado' && (
-                              <p className="rounded-xl border border-[#CED9C4] bg-white p-2.5 text-[11px] leading-relaxed text-[#25361C]">
+                              <p className="rounded-xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-elevated)] p-2.5 text-[11px] leading-relaxed text-[var(--culina-accent-primary-dark)]">
                                 <strong>Consejo avanzado: </strong>
                                 {activeStep.advancedTip}
                               </p>
@@ -842,7 +842,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
 
                           {memory.preferences.assistanceLevel !== 'esencial' &&
                             adaptiveProfile.level !== 'recurrente' && (
-                              <div className="rounded-xl border border-[#CED9C4] bg-[#EAF1E4]/65 p-2.5 text-[11px] leading-relaxed text-[#25361C]">
+                              <div className="rounded-xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-accent-soft)]/65 p-2.5 text-[11px] leading-relaxed text-[var(--culina-accent-primary-dark)]">
                                 <strong>Ejemplo práctico: </strong>
                                 {activeStep.practicalExample}
                               </div>
@@ -854,7 +854,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                               onClick={() =>
                                 requestActionWithConfirmation(activeStep.authorizedAction!)
                               }
-                              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#3F5234] bg-white px-3 py-2 text-xs font-semibold text-[#25361C] hover:bg-[#EAF1E4]"
+                              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--culina-accent-primary)] bg-[var(--culina-bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--culina-accent-primary-dark)] hover:bg-[var(--culina-bg-accent-soft)]"
                             >
                               <ExternalLink className="h-3.5 w-3.5" />
                               <span>{activeStep.authorizedAction.label}</span>
@@ -862,7 +862,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                           )}
 
                           {activeTutorial.reward && (
-                            <div className="flex items-center justify-between gap-2 border-t border-[#E4DBC9] pt-2 text-[10px] font-semibold text-[#734B07]">
+                            <div className="flex items-center justify-between gap-2 border-t border-[var(--culina-border)] pt-2 text-[10px] font-semibold text-[var(--culina-accent-gold-text)]">
                               <span className="inline-flex items-center gap-1">
                                 <Trophy className="h-3 w-3" />
                                 Recompensa: {activeTutorial.reward.summaryLabel}
@@ -877,7 +877,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                             type="button"
                             disabled={activeStepIdx === 0}
                             onClick={handlePrevStep}
-                            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-[#D9CEB8] bg-white px-3 py-1.5 text-xs font-semibold text-[#4F4940] disabled:opacity-45"
+                            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--culina-text-secondary)] disabled:opacity-45"
                           >
                             <ArrowLeft className="h-3.5 w-3.5" />
                             <span>Anterior</span>
@@ -887,7 +887,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                             <button
                               type="button"
                               onClick={handlePauseTutorial}
-                              className="inline-flex items-center gap-1 px-2 py-1.5 text-[11px] font-semibold text-[#4F4940] hover:text-[#1F1D1A]"
+                              className="inline-flex items-center gap-1 px-2 py-1.5 text-[11px] font-semibold text-[var(--culina-text-secondary)] hover:text-[var(--culina-text-primary)]"
                             >
                               <PauseCircle className="h-3.5 w-3.5" />
                               <span>Pausar</span>
@@ -895,7 +895,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                             <button
                               type="button"
                               onClick={handleSkipCurrentTutorial}
-                              className="px-2 py-1.5 text-[11px] font-semibold text-[#6E675C] hover:text-[#1F1D1A]"
+                              className="px-2 py-1.5 text-[11px] font-semibold text-[var(--culina-text-muted)] hover:text-[var(--culina-text-primary)]"
                             >
                               Omitir
                             </button>
@@ -904,7 +904,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                           <button
                             type="button"
                             onClick={handleNextStep}
-                            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-[#3F5234] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#25361C]"
+                            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-[var(--culina-accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]"
                           >
                             <span>
                               {activeStepIdx === activeTutorial.steps.length - 1
@@ -918,12 +918,12 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                     ) : (
                       <>
                         {pausedTutorial && (
-                          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E8D28F] bg-[#FDF7DE] p-3 text-xs">
+                          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] p-3 text-xs">
                             <div className="min-w-0">
-                              <p className="font-bold text-[#734B07]">
+                              <p className="font-bold text-[var(--culina-accent-gold-text)]">
                                 Recorrido pausado · Paso {(memory.lastActiveStepIndex || 0) + 1}/{pausedTutorial.steps.length}
                               </p>
-                              <p className="truncate font-semibold text-[#1F1D1A]">
+                              <p className="truncate font-semibold text-[var(--culina-text-primary)]">
                                 {pausedTutorial.title}
                               </p>
                             </div>
@@ -935,7 +935,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                                   memory.lastActiveStepIndex || 0
                                 )
                               }
-                              className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#3F5234] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#25361C]"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[var(--culina-accent-primary)] px-3 py-1.5 text-[11px] font-semibold text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]"
                             >
                               <PlayCircle className="h-3.5 w-3.5" />
                               <span>Retomar</span>
@@ -945,11 +945,11 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
 
                         <div className="flex items-center justify-between gap-2">
                           <div>
-                            <h3 className="font-display text-base font-semibold text-[#1F1D1A]">
+                            <h3 className="font-display text-base font-semibold text-[var(--culina-text-primary)]">
                               Tutoriales interactivos ({memory.completedTutorialIds.length}/
                               {CULINA_TUTORIALS.length})
                             </h3>
-                            <p className="text-[11px] text-[#5E574D]">
+                            <p className="text-[11px] text-[var(--culina-text-secondary)]">
                               {adaptiveProfile.label}: {adaptiveProfile.guidanceHint}
                             </p>
                           </div>
@@ -968,31 +968,31 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                                 onClick={() => handleBeginTutorial(tut.id)}
                                 className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-colors ${
                                   tut.isInteractiveOnboarding && !isDone
-                                    ? 'border-[#C6953B] bg-[#FDF6DD]/70 hover:border-[#3F5234]'
+                                    ? 'border-[var(--culina-accent-gold)] bg-[var(--culina-bg-gold-soft)]/70 hover:border-[var(--culina-accent-primary)]'
                                     : isHere
-                                    ? 'border-[#CED9C4] bg-[#EAF1E4]/45 hover:border-[#3F5234]'
-                                    : 'border-[#E4DBC9] bg-white hover:border-[#3F5234]'
+                                    ? 'border-[var(--culina-border-accent)] bg-[var(--culina-bg-accent-soft)]/45 hover:border-[var(--culina-accent-primary)]'
+                                    : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] hover:border-[var(--culina-accent-primary)]'
                                 }`}
                               >
                                 <div className="min-w-0 flex-1">
                                   <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="text-[10px] font-bold uppercase tracking-wide text-[#5E574D]">
+                                    <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--culina-text-secondary)]">
                                       {tut.categoryLabel} · {tut.steps.length} pasos
                                     </span>
                                     {isHere && (
-                                      <span className="rounded-md bg-[#3F5234] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                                      <span className="rounded-md bg-[var(--culina-accent-primary)] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[var(--culina-accent-on-primary)]">
                                         En esta pantalla
                                       </span>
                                     )}
                                   </div>
-                                  <p className="mt-0.5 text-xs font-bold text-[#1F1D1A]">
+                                  <p className="mt-0.5 text-xs font-bold text-[var(--culina-text-primary)]">
                                     {tut.title}
                                   </p>
-                                  <p className="mt-0.5 line-clamp-2 text-[11px] text-[#5E574D]">
+                                  <p className="mt-0.5 line-clamp-2 text-[11px] text-[var(--culina-text-secondary)]">
                                     {tut.summary}
                                   </p>
                                   {!isRewarded && (
-                                    <p className="mt-1 text-[10px] font-semibold text-[#78500B]">
+                                    <p className="mt-1 text-[10px] font-semibold text-[var(--culina-accent-gold-text)]">
                                       Recompensa: {reward.summaryLabel}
                                     </p>
                                   )}
@@ -1000,12 +1000,12 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
 
                                 <div className="shrink-0 text-right">
                                   {isDone ? (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#3F5234]">
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--culina-accent-primary)]">
                                       <CheckCircle2 className="h-3.5 w-3.5" />
                                       <span>Repetir</span>
                                     </span>
                                   ) : (
-                                    <ChevronRight className="h-4 w-4 text-[#5E574D]" />
+                                    <ChevronRight className="h-4 w-4 text-[var(--culina-text-secondary)]" />
                                   )}
                                 </div>
                               </button>
@@ -1021,14 +1021,14 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                 {activeMode === 'consultar' && (
                   <div className="flex h-full flex-col gap-3">
                     <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="font-semibold text-[#4F4940]">
+                      <span className="font-semibold text-[var(--culina-text-secondary)]">
                         Detección automática de contexto:
                       </span>
                       <span
                         className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
                           lastOperationMode === 'docente'
-                            ? 'bg-[#FDF7DE] text-[#734B07] border border-[#E8D28F]'
-                            : 'bg-[#EAF1E4] text-[#25361C] border border-[#CED9C4]'
+                            ? 'bg-[var(--culina-bg-gold-soft)] text-[var(--culina-accent-gold-text)] border border-[var(--culina-border-gold)]'
+                            : 'bg-[var(--culina-bg-accent-soft)] text-[var(--culina-accent-primary-dark)] border border-[var(--culina-border-accent)]'
                         }`}
                       >
                         {lastOperationMode === 'docente'
@@ -1043,17 +1043,17 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                           key={item.label}
                           type="button"
                           onClick={() => void handleSendQuery(item.query)}
-                          className="rounded-xl border border-[#D9CEB8] bg-[#FAF7F1] px-2.5 py-1 text-[11px] font-semibold text-[#1F1D1A] hover:border-[#3F5234]"
+                          className="rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-2.5 py-1 text-[11px] font-semibold text-[var(--culina-text-primary)] hover:border-[var(--culina-accent-primary)]"
                         >
                           {item.label}
                         </button>
                       ))}
                     </div>
 
-                    <div className="min-h-[160px] max-h-[260px] flex-1 space-y-2.5 overflow-y-auto rounded-2xl border border-[#EFE8DA] bg-[#FAF7F1] p-3">
+                    <div className="min-h-[160px] max-h-[260px] flex-1 space-y-2.5 overflow-y-auto rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] p-3">
                       {memory.guideChatHistory.length === 0 ? (
-                        <div className="space-y-2 text-xs leading-relaxed text-[#4F4940]">
-                          <p className="font-semibold text-[#1F1D1A]">
+                        <div className="space-y-2 text-xs leading-relaxed text-[var(--culina-text-secondary)]">
+                          <p className="font-semibold text-[var(--culina-text-primary)]">
                             Preguntame sobre Culina o sobre gastronomía:
                           </p>
                           <p>
@@ -1066,12 +1066,12 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                             key={msg.id}
                             className={`rounded-2xl p-3 text-xs leading-relaxed ${
                               msg.role === 'user'
-                                ? 'ml-6 bg-[#3F5234] text-white'
-                                : 'mr-4 border border-[#E4DBC9] bg-white text-[#1F1D1A]'
+                                ? 'ml-6 bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)]'
+                                : 'mr-4 border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] text-[var(--culina-text-primary)]'
                             }`}
                           >
                             {msg.role === 'professor' && msg.operationMode && (
-                              <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#685B4A]">
+                              <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[var(--culina-text-muted)]">
                                 {msg.operationMode === 'docente'
                                   ? 'Modo Docente · Gastronomía'
                                   : 'Modo Guía · Culina'}
@@ -1084,7 +1084,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => handleSpeakMessage(msg.id, msg.text)}
-                                    className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#3F5234] hover:underline"
+                                    className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--culina-accent-primary)] hover:underline"
                                   >
                                     <Volume2 className="h-3 w-3" />
                                     <span>Escuchar</span>
@@ -1096,7 +1096,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                                     onClick={() =>
                                       handleBeginTutorial(msg.suggestedTutorialId!)
                                     }
-                                    className="inline-flex items-center gap-1 rounded-lg bg-[#EAF1E4] px-2 py-0.5 text-[10px] font-bold text-[#25361C]"
+                                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--culina-bg-accent-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--culina-accent-primary-dark)]"
                                   >
                                     <BookOpen className="h-3 w-3" />
                                     <span>Ver tutorial</span>
@@ -1108,7 +1108,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                                     onClick={() =>
                                       requestActionWithConfirmation(msg.suggestedAction!)
                                     }
-                                    className="inline-flex items-center gap-1 rounded-lg border border-[#CED9C4] bg-[#FAF7F1] px-2 py-0.5 text-[10px] font-bold text-[#25361C]"
+                                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--culina-border-accent)] bg-[var(--culina-bg-canvas)] px-2 py-0.5 text-[10px] font-bold text-[var(--culina-accent-primary-dark)]"
                                   >
                                     <ExternalLink className="h-3 w-3" />
                                     <span>{msg.suggestedAction.label}</span>
@@ -1120,8 +1120,8 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                         ))
                       )}
                       {isSendingChat && (
-                        <div className="inline-flex items-center gap-2 rounded-xl border border-[#E4DBC9] bg-white px-3 py-2 text-xs text-[#4F4940]">
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#3F5234]" />
+                        <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] px-3 py-2 text-xs text-[var(--culina-text-secondary)]">
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--culina-accent-primary)]" />
                           <span>El Profesor está consultando el estado de Culina...</span>
                         </div>
                       )}
@@ -1129,7 +1129,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                     </div>
 
                     {chatError && (
-                      <p className="rounded-xl bg-[#FDF1EB] px-3 py-2 text-[11px] font-semibold text-[#A84320]">
+                      <p className="rounded-xl bg-[var(--culina-bg-danger-soft)] px-3 py-2 text-[11px] font-semibold text-[var(--culina-accent-danger-text)]">
                         {chatError}
                       </p>
                     )}
@@ -1147,19 +1147,19 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                         onChange={(e) => setChatInput(e.target.value)}
                         placeholder="Preguntá cómo funciona Culina..."
                         maxLength={400}
-                        className="h-10 flex-1 rounded-xl border border-[#D9CEB8] bg-[#FAF7F1] px-3 text-xs text-[#1F1D1A] placeholder:text-[#8C8376] focus:border-[#3F5234] focus:outline-none"
+                        className="h-10 flex-1 rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-3 text-xs text-[var(--culina-text-primary)] placeholder:text-[var(--culina-text-muted)] focus:border-[var(--culina-accent-primary)] focus:outline-none"
                       />
                       <button
                         type="submit"
                         disabled={!chatInput.trim() || isSendingChat}
                         aria-label="Enviar consulta"
-                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3F5234] text-white hover:bg-[#25361C] disabled:opacity-45"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)] disabled:opacity-45"
                       >
                         <Send className="h-4 w-4" />
                       </button>
                     </form>
 
-                    <div className="flex items-center justify-between border-t border-[#EFE8DA] pt-2 text-[11px]">
+                    <div className="flex items-center justify-between border-t border-[var(--culina-border)] pt-2 text-[11px]">
                       <button
                         type="button"
                         onClick={() =>
@@ -1169,7 +1169,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                             requiresConfirmation: true,
                           })
                         }
-                        className="inline-flex items-center gap-1 font-semibold text-[#3F5234] hover:underline"
+                        className="inline-flex items-center gap-1 font-semibold text-[var(--culina-accent-primary)] hover:underline"
                       >
                         <MessageCircle className="h-3.5 w-3.5" />
                         <span>¿Duda de cocina o ciencia? Ir al Estudio</span>
@@ -1179,7 +1179,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                         <button
                           type="button"
                           onClick={onClearChatHistory}
-                          className="text-[#6E675C] hover:text-[#1F1D1A]"
+                          className="text-[var(--culina-text-muted)] hover:text-[var(--culina-text-primary)]"
                         >
                           Limpiar
                         </button>
@@ -1192,49 +1192,49 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                 {activeMode === 'acompanar' && (
                   <div className="space-y-4">
                     {/* Familiarity Card */}
-                    <section className="rounded-2xl border border-[#CED9C4] bg-[#EAF1E4]/55 p-3.5">
+                    <section className="rounded-2xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-accent-soft)]/55 p-3.5">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-bold text-[#25361C]">
+                        <p className="text-xs font-bold text-[var(--culina-accent-primary-dark)]">
                           Dominio de la plataforma · {familiarityLabel}
                         </p>
-                        <span className="text-xs font-bold text-[#3F5234] tabular-nums">
+                        <span className="text-xs font-bold text-[var(--culina-accent-primary)] tabular-nums">
                           {memory.familiarityScore}%
                         </span>
                       </div>
-                      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white">
+                      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--culina-bg-elevated)]">
                         <div
-                          className="h-full rounded-full bg-[#3F5234] transition-all"
+                          className="h-full rounded-full bg-[var(--culina-accent-primary)] transition-all"
                           style={{ width: `${Math.max(5, memory.familiarityScore)}%` }}
                         />
                       </div>
-                      <p className="mt-2 text-[11px] text-[#4F4940] tabular-nums">
+                      <p className="mt-2 text-[11px] text-[var(--culina-text-secondary)] tabular-nums">
                         {memory.completedTutorialIds.length}/{CULINA_TUTORIALS.length} tutoriales completados · {memory.visitedSections.length} secciones exploradas
                       </p>
                     </section>
 
                     {/* Companion Suggestions */}
                     <section className="space-y-2">
-                      <h3 className="font-display text-sm font-semibold text-[#1F1D1A]">
+                      <h3 className="font-display text-sm font-semibold text-[var(--culina-text-primary)]">
                         Sugerencias para vos ahora
                       </h3>
 
                       {companionSuggestions.length === 0 ? (
-                        <div className="rounded-2xl border border-[#E4DBC9] bg-[#FAF7F1] p-3.5 text-xs text-[#4F4940]">
+                        <div className="rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] p-3.5 text-xs text-[var(--culina-text-secondary)]">
                           Ya conocés lo esencial de esta sección. Podés repetir cualquier tutorial desde la pestaña Aprender cuando quieras.
                         </div>
                       ) : (
                         companionSuggestions.map((sug) => (
                           <div
                             key={sug.id}
-                            className="rounded-2xl border border-[#E4DBC9] bg-white p-3.5 space-y-2"
+                            className="rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-3.5 space-y-2"
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <p className="text-xs font-bold text-[#1F1D1A]">
+                              <p className="text-xs font-bold text-[var(--culina-text-primary)]">
                                 {sug.title}
                               </p>
-                              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#B47B14]" />
+                              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--culina-accent-gold-text)]" />
                             </div>
-                            <p className="text-[11px] leading-relaxed text-[#4F4940]">
+                            <p className="text-[11px] leading-relaxed text-[var(--culina-text-secondary)]">
                               {sug.message}
                             </p>
                             <div className="flex flex-wrap items-center gap-2">
@@ -1242,7 +1242,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleBeginTutorial(sug.tutorialId!)}
-                                  className="rounded-xl bg-[#3F5234] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#25361C]"
+                                  className="rounded-xl bg-[var(--culina-accent-primary)] px-3 py-1.5 text-[11px] font-semibold text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]"
                                 >
                                   Ver tutorial
                                 </button>
@@ -1253,7 +1253,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                                   onClick={() =>
                                     requestActionWithConfirmation(sug.action!)
                                   }
-                                  className="rounded-xl border border-[#D9CEB8] bg-[#FAF7F1] px-2.5 py-1.5 text-[11px] font-semibold text-[#1F1D1A]"
+                                  className="rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--culina-text-primary)]"
                                 >
                                   {sug.action.label}
                                 </button>
@@ -1265,8 +1265,8 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                     </section>
 
                     {/* User Controls & Preferences */}
-                    <section className="space-y-2.5 rounded-2xl border border-[#E4DBC9] bg-[#FAF7F1] p-3.5">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-[#5E574D]">
+                    <section className="space-y-2.5 rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] p-3.5">
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--culina-text-secondary)]">
                         Preferencias del guía
                       </p>
 
@@ -1278,21 +1278,21 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                               !memory.preferences.autoSuggestionsEnabled,
                           })
                         }
-                        className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#E4DBC9] bg-white px-3 py-2 text-xs font-semibold text-[#1F1D1A]"
+                        className="flex w-full items-center justify-between gap-2 rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--culina-text-primary)]"
                       >
                         <span className="inline-flex items-center gap-2">
                           {memory.preferences.autoSuggestionsEnabled ? (
-                            <Bell className="h-3.5 w-3.5 text-[#3F5234]" />
+                            <Bell className="h-3.5 w-3.5 text-[var(--culina-accent-primary)]" />
                           ) : (
-                            <BellOff className="h-3.5 w-3.5 text-[#6E675C]" />
+                            <BellOff className="h-3.5 w-3.5 text-[var(--culina-text-muted)]" />
                           )}
                           <span>Sugerencias automáticas</span>
                         </span>
                         <span
                           className={
                             memory.preferences.autoSuggestionsEnabled
-                              ? 'text-[#3F5234]'
-                              : 'text-[#6E675C]'
+                              ? 'text-[var(--culina-accent-primary)]'
+                              : 'text-[var(--culina-text-muted)]'
                           }
                         >
                           {memory.preferences.autoSuggestionsEnabled
@@ -1306,21 +1306,21 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                         onClick={() =>
                           onUpdatePreferences({ muted: !memory.preferences.muted })
                         }
-                        className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#E4DBC9] bg-white px-3 py-2 text-xs font-semibold text-[#1F1D1A]"
+                        className="flex w-full items-center justify-between gap-2 rounded-xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--culina-text-primary)]"
                       >
                         <span className="inline-flex items-center gap-2">
                           {memory.preferences.muted ? (
-                            <VolumeX className="h-3.5 w-3.5 text-[#A84320]" />
+                            <VolumeX className="h-3.5 w-3.5 text-[var(--culina-accent-danger-text)]" />
                           ) : (
-                            <Volume2 className="h-3.5 w-3.5 text-[#3F5234]" />
+                            <Volume2 className="h-3.5 w-3.5 text-[var(--culina-accent-primary)]" />
                           )}
                           <span>Silenciar profesor guía</span>
                         </span>
                         <span
                           className={
                             memory.preferences.muted
-                              ? 'text-[#A84320]'
-                              : 'text-[#3F5234]'
+                              ? 'text-[var(--culina-accent-danger-text)]'
+                              : 'text-[var(--culina-accent-primary)]'
                           }
                         >
                           {memory.preferences.muted ? 'Silenciado' : 'Activo'}
@@ -1328,7 +1328,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                       </button>
 
                       <div className="space-y-1.5 pt-1">
-                        <p className="text-[11px] font-semibold text-[#4F4940]">
+                        <p className="text-[11px] font-semibold text-[var(--culina-text-secondary)]">
                           Nivel de detalle de explicaciones:
                         </p>
                         <div className="grid grid-cols-3 gap-1.5">
@@ -1347,8 +1347,8 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                               }
                               className={`rounded-xl border px-2 py-1.5 text-[11px] font-semibold transition-colors ${
                                 memory.preferences.assistanceLevel === lvl.id
-                                  ? 'border-[#3F5234] bg-[#3F5234] text-white'
-                                  : 'border-[#E4DBC9] bg-white text-[#4F4940]'
+                                  ? 'border-[var(--culina-accent-primary)] bg-[var(--culina-accent-primary)] text-[var(--culina-accent-on-primary)]'
+                                  : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] text-[var(--culina-text-secondary)]'
                               }`}
                             >
                               {lvl.label}
@@ -1357,11 +1357,11 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 border-t border-[#E4DBC9] pt-2.5">
+                      <div className="flex items-center justify-between gap-2 border-t border-[var(--culina-border)] pt-2.5">
                         <button
                           type="button"
                           onClick={() => setActiveMode('aprender')}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3F5234] hover:underline"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--culina-accent-primary)] hover:underline"
                         >
                           <RotateCcw className="h-3 w-3" />
                           <span>Repetir tutoriales</span>
@@ -1369,7 +1369,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                         <button
                           type="button"
                           onClick={onOpenProfessorStudio}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5E574D] hover:text-[#1F1D1A]"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--culina-text-secondary)] hover:text-[var(--culina-text-primary)]"
                         >
                           <span>Estudio culinario</span>
                           <ChevronDown className="h-3 w-3 -rotate-90" />
@@ -1378,8 +1378,8 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                     </section>
 
                     {/* Permissions & Safety Guarantee */}
-                    <div className="flex items-start gap-2 rounded-2xl border border-[#E4DBC9] bg-white p-3 text-[11px] leading-relaxed text-[#5E574D]">
-                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#3F5234]" />
+                    <div className="flex items-start gap-2 rounded-2xl border border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] p-3 text-[11px] leading-relaxed text-[var(--culina-text-secondary)]">
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--culina-accent-primary)]" />
                       <span>
                         El guía nunca gasta Culicoins, no cambia tu perfil ni altera exámenes. Cualquier acción fuera de esta ventana requiere tu confirmación.
                       </span>

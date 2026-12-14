@@ -110,7 +110,7 @@ export const GuideSpotlightOverlay: React.FC<GuideSpotlightOverlayProps> = ({
     >
       {/* Crisp highlight ring directly around the real UI element */}
       <div
-        className="absolute rounded-2xl border-2 border-[#D49B27] bg-[#F9E8A2]/10 shadow-[0_0_0_4px_rgba(212,155,39,0.22)] transition-all duration-200"
+        className="absolute rounded-2xl border-2 border-[var(--culina-accent-gold)] bg-[var(--culina-bg-gold-soft)]/10 shadow-[0_0_0_4px_rgba(212,155,39,0.22)] transition-all duration-200"
         style={{
           top: rect.top,
           left: rect.left,
@@ -121,7 +121,7 @@ export const GuideSpotlightOverlay: React.FC<GuideSpotlightOverlayProps> = ({
 
       {/* Directional arrow label */}
       <div
-        className="absolute inline-flex max-w-[240px] items-center gap-1.5 rounded-xl border border-[#25361C] bg-[#25361C] px-2.5 py-1 text-[11px] font-semibold text-[#F9E8A2] shadow-md transition-all duration-200"
+        className="absolute inline-flex max-w-[240px] items-center gap-1.5 rounded-xl border border-[var(--culina-accent-primary)] bg-[var(--culina-accent-primary-dark)] px-2.5 py-1 text-[11px] font-semibold text-[var(--culina-accent-on-primary)] shadow-md transition-all duration-200"
         style={{
           top: badgeTop,
           left: badgeLeft,

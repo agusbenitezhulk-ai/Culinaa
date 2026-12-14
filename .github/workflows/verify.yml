@@ -4,7 +4,7 @@ on:
   push:
     branches: [feat/stable-persistence]
   pull_request:
-    branches: [main]
+    branches: [main, feat/stable-persistence]
 
 permissions:
   contents: read
@@ -42,7 +42,8 @@ jobs:
       - run: bun install
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Versión fija: "latest" consulta la API de GitHub y puede fallar por límite de uso.
+          version: 2.121.0
       - name: Supabase local con las migraciones del repo
         run: |
           cat > supabase/config.toml <<'TOML'
