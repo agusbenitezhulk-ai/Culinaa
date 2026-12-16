@@ -67,6 +67,13 @@ export interface GuideTutorialReward {
   summaryLabel: string;
 }
 
+export interface GuideKnowledgeCheck {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
 export interface GuideTutorialStep {
   id: string;
   title: string;
@@ -74,6 +81,7 @@ export interface GuideTutorialStep {
   detailNote?: string;
   advancedTip?: string;
   practicalExample: string;
+  knowledgeCheck?: GuideKnowledgeCheck;
   targetKey?: string;
   arrowDirection?: 'up' | 'down' | 'left' | 'right';
   requiredSection?: GuideSectionId;
