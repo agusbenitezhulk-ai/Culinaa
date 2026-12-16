@@ -238,6 +238,16 @@ export const CULINA_TUTORIALS: GuideTutorialDefinition[] = [
           'Tu rango académico sube únicamente por mérito real: exámenes de recetas, finales de libro y certificaciones.',
         practicalExample:
           'Por ejemplo, para dominar Risotto al Limone primero completás su lección sobre almidón y temperatura, y luego aprobás el examen.',
+        knowledgeCheck: {
+          question: '¿Qué tenés que hacer antes de que una receta figure como dominada?',
+          options: [
+            'Leer la receta una sola vez',
+            'Completar sus lecciones y aprobar la evaluación',
+            'Conseguir Culicoins en la tienda',
+          ],
+          correctIndex: 1,
+          explanation: '¡Exacto! Culina reconoce el dominio cuando estudiás la lección y aprobás la evaluación correspondiente.',
+        },
         targetKey: 'home-user-card',
         arrowDirection: 'down',
         requiredSection: 'inicio',
