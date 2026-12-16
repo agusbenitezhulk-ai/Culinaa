@@ -508,7 +508,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
   // Safe offset above mobile BottomNav (60px) and Kitchen Studio bottom bar
   const launcherBottomClass = isKitchenOpen
     ? 'bottom-4 right-3 md:bottom-5 md:right-5'
-    : 'bottom-[74px] right-3 md:bottom-5 md:right-5';
+    : 'bottom-[82px] right-3 md:bottom-5 md:right-5';
 
   return (
     <>
@@ -572,20 +572,26 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
           onClick={() => handleOpenGuide()}
           aria-label="Abrir Profesor Guía Interactivo"
           data-guide-target="guide-launcher"
-          className={`fixed z-[60] ${launcherBottomClass} inline-flex min-h-[46px] items-center gap-2 rounded-full border ${
+          className={`fixed z-[60] ${launcherBottomClass} flex min-h-[66px] w-[174px] items-center gap-2.5 rounded-2xl border p-3 backdrop-blur-md ${
             isLocked
               ? 'border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] text-[var(--culina-text-secondary)]'
               : 'border-[var(--culina-accent-primary)] bg-[var(--culina-accent-primary-dark)] text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]'
-          } px-3.5 py-2 shadow-[0_8px_22px_rgba(31,29,26,0.2)] transition-transform active:scale-[0.97]`}
+          } shadow-[0_12px_30px_rgba(20,25,22,0.24)] ring-1 ring-white/10 transition-all duration-200 hover:-translate-y-1 active:scale-[0.97]`}
         >
-          <ProfessorAvatar size="xs" className="!h-7 !w-7 !rounded-full" />
-          <div className="text-left leading-tight">
-            <span className="block text-xs font-bold">
-              {isLocked ? 'Guía en pausa' : 'Profesor Guía'}
+          <span className="relative shrink-0">
+            <ProfessorAvatar size="xs" className="!h-10 !w-10 !rounded-xl" />
+            <span className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-[var(--culina-accent-primary-dark)] bg-emerald-400" />
+          </span>
+          <div className="min-w-0 flex-1 text-left leading-tight">
+            <span className="block text-[9px] font-bold uppercase tracking-[0.12em] opacity-75">
+              Tu asistente
+            </span>
+            <span className="mt-0.5 block truncate text-xs font-extrabold">
+              {isLocked ? 'Guía en pausa' : 'Profesor IA'}
             </span>
             {!isLocked && (
-              <span className="block text-[10px] text-[var(--culina-accent-on-primary)]">
-                {SECTION_LABELS[snapshot.currentSection]}
+              <span className="mt-0.5 block truncate text-[10px] opacity-80">
+                {SECTION_LABELS[snapshot.currentSection]} · Estoy acá
               </span>
             )}
           </div>
@@ -795,21 +801,28 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                           </span>
                         </div>
 
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--culina-bg-surface)]">
-                          <div
-                            className="h-full rounded-full bg-[var(--culina-accent-primary)] transition-all"
-                            style={{
-                              width: `${Math.round(
-                                ((activeStepIdx + 1) / activeTutorial.steps.length) * 100
-                              )}%`,
-                            }}
-                          />
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wide text-[var(--culina-text-muted)]">
+                            <span>Tu recorrido</span>
+                            <span>{Math.round(((activeStepIdx + 1) / activeTutorial.steps.length) * 100)}% completado</span>
+                          </div>
+                          <div className="flex gap-1.5" aria-label={`Progreso: paso ${activeStepIdx + 1} de ${activeTutorial.steps.length}`}>
+                            {activeTutorial.steps.map((step, index) => (
+                              <div key={step.id} className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--culina-bg-surface)]">
+                                <div className={`h-full rounded-full transition-all duration-300 ${index <= activeStepIdx ? 'w-full bg-[var(--culina-accent-primary)]' : 'w-0'}`} />
+                              </div>
+                            ))}
+                          </div>
                         </div>
 
-                        <div className="rounded-2xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-canvas)] p-4 space-y-2.5">
-                          <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--culina-accent-primary)]">
-                            {activeTutorial.title}
-                          </p>
+                        <div className="relative overflow-hidden rounded-2xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-canvas)] p-4 space-y-3 shadow-sm">
+                          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[var(--culina-accent-primary)] via-[var(--culina-accent-gold-text)] to-transparent" />
+                          <div className="flex items-center justify-between gap-2 pt-1">
+                            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[var(--culina-accent-primary)]">
+                              {activeTutorial.shortTitle || activeTutorial.title}
+                            </p>
+                            <span className="shrink-0 rounded-full bg-[var(--culina-bg-accent-soft)] px-2 py-1 text-[9px] font-bold text-[var(--culina-accent-primary-dark)]">MICROLECCIÓN</span>
+                          </div>
                           <h3 className="font-display text-lg font-semibold leading-snug text-[var(--culina-text-primary)]">
                             {activeStep.title}
                           </h3>
