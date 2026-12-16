@@ -580,7 +580,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
         >
           <span className="relative shrink-0">
             <ProfessorAvatar size="xs" className="!h-10 !w-10 !rounded-xl" />
-            <span className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-[var(--culina-accent-primary-dark)] bg-emerald-400" />
+            <span className={`absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-[var(--culina-accent-primary-dark)] ${isLocked ? "bg-amber-400" : "bg-emerald-400"}`} />
           </span>
           <div className="min-w-0 flex-1 text-left leading-tight">
             <span className="block text-[9px] font-bold uppercase tracking-[0.12em] opacity-75">
