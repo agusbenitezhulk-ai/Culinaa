@@ -1048,9 +1048,6 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                           const completedInGroup = group.tutorials.filter((tutorial) =>
                             memory.completedTutorialIds.includes(tutorial.id)
                           ).length;
-                          const nextTutorial = group.tutorials.find((tutorial) =>
-                            !memory.completedTutorialIds.includes(tutorial.id)
-                          );
                           return (
                             <section key={group.section} className="relative space-y-2.5">
                               <div className="flex items-center justify-between gap-2">
@@ -1078,7 +1075,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                                   const isRewarded = memory.rewardedTutorialIds.includes(tut.id);
                                   const reward = getTutorialReward(tut.id);
                                   const isHere = tut.section === snapshot.currentSection;
-                                  const isNext = nextTutorial?.id === tut.id;
+                                  const isNext = sortedTutorials.find((tutorial) => !memory.completedTutorialIds.includes(tutorial.id))?.id === tut.id;
                                   return (
                                     <button
                                       key={tut.id}
