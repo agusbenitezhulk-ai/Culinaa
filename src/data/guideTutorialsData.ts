@@ -304,6 +304,12 @@ export const CULINA_TUTORIALS: GuideTutorialDefinition[] = [
           'Arriba podés filtrar los libros entre Todos, En curso, Dominados y Pendientes para organizar tu estudio sin abrumarte.',
         practicalExample:
           'Elegí "En curso" cuando quieras cerrar un tomo que ya empezaste antes de abrir uno nuevo.',
+        knowledgeCheck: {
+          question: '¿Qué filtro conviene usar para retomar un libro que ya empezaste?',
+          options: ['Dominados', 'En curso', 'Pendientes'],
+          correctIndex: 1,
+          explanation: 'Correcto. El filtro "En curso" te ayuda a continuar lo que ya empezaste.',
+        },
         targetKey: 'books-filters',
         arrowDirection: 'down',
         requiredSection: 'libros',
