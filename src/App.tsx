@@ -1758,33 +1758,40 @@ export default function App() {
             // Las recompensas especiales se acreditan en los inventarios reales,
             // no quedan solamente anunciadas en el texto del tutorial.
             if (reward.badgeId) {
-              setAcademyState((prev) => {
-                if (prev.unlockedCollectibleIds.includes(reward.badgeId!)) return prev;
+              if (!academyState.unlockedCollectibleIds.includes(reward.badgeId)) {
                 bonusLabels.push('insignia Primer Recorrido');
-                return {
-                  ...prev,
-                  unlockedCollectibleIds: [...prev.unlockedCollectibleIds, reward.badgeId!],
-                  badgeHistory: [
-                    ...prev.badgeHistory,
-                    { badgeId: reward.badgeId!, unlockedAt: new Date().toISOString() },
-                  ],
-                };
-              });
+                setAcademyState((prev) =>
+                  prev.unlockedCollectibleIds.includes(reward.badgeId!)
+                    ? prev
+                    : {
+                        ...prev,
+                        unlockedCollectibleIds: [...prev.unlockedCollectibleIds, reward.badgeId!],
+                        badgeHistory: [
+                          ...prev.badgeHistory,
+                          { badgeId: reward.badgeId!, unlockedAt: new Date().toISOString() },
+                        ],
+                      }
+                );
+              }
             }
 
             if (reward.kitchenItemId) {
-              setKitchenState((prev) => {
-                if (
+              const alreadyOwnsKitchenReward =
+                kitchenState.unlockedItemIds.includes(reward.kitchenItemId) ||
+                kitchenState.purchasedItemIds.includes(reward.kitchenItemId);
+              if (!alreadyOwnsKitchenReward) {
+                bonusLabels.push('Compendio Iluminado en Cocina 3D');
+                setKitchenState((prev) =>
                   prev.unlockedItemIds.includes(reward.kitchenItemId!) ||
                   prev.purchasedItemIds.includes(reward.kitchenItemId!)
-                ) return prev;
-                bonusLabels.push('Compendio Iluminado en Cocina 3D');
-                return {
-                  ...prev,
-                  updatedAt: new Date().toISOString(),
-                  unlockedItemIds: [...prev.unlockedItemIds, reward.kitchenItemId!],
-                };
-              });
+                    ? prev
+                    : {
+                        ...prev,
+                        updatedAt: new Date().toISOString(),
+                        unlockedItemIds: [...prev.unlockedItemIds, reward.kitchenItemId!],
+                      }
+                );
+              }
             }
 
             setBadgeToast(
