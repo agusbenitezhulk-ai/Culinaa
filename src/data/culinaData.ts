@@ -85,8 +85,8 @@ export const BOOKS: Book[] = [
       'Combina cereales integrales, vegetales asados, proteínas limpias y emulsiones herbales llenas de sabor real.',
     coverImage: '/src/assets/images/dish_bowl_saludable_1796754479530.jpg',
     accentHex: '#0D9488',
-    recipeIds: ['rec-bowl-quinoa', 'rec-salmon', 'rec-crema-calabaza'],
-    lessonIds: ['les-bowl-quinoa', 'les-salmon', 'les-crema-calabaza'],
+    recipeIds: ['rec-bowl-quinoa', 'rec-salmon', 'rec-crema-calabaza', 'rec-ensalada-pepino-pollo', 'rec-ensalada-pepino-atun'],
+    lessonIds: ['les-bowl-quinoa', 'les-salmon', 'les-crema-calabaza', 'les-ensalada-pepino-pollo', 'les-ensalada-pepino-atun'],
   },
 ];
 
@@ -698,6 +698,85 @@ export const RECIPES: Recipe[] = [
       'Asar los vegetales antes de licuar intensifica el sabor dulce natural sin sumar manteca ni crema.',
     lessonId: 'les-crema-calabaza',
   },
+
+  // ENSALADAS FRESCAS
+  {
+    id: 'rec-ensalada-pepino-pollo',
+    bookId: 'book-saludable',
+    category: 'saludable',
+    title: 'Ensalada de Pepino y Pollo',
+    subtitle: 'Pollo dorado, vegetales frescos y aderezo cremoso de yogur y limón',
+    prepTimeMin: 15,
+    cookTimeMin: 12,
+    servings: 2,
+    difficulty: 'Principiante',
+    illustrationKey: 'bowl',
+    description:
+      'Ensalada fresca y saciante con pechuga de pollo, pepino en láminas finas, zanahoria, cebolla morada y un aderezo de yogur, ajo, pimentón, limón y un toque de miel.',
+    ingredients: [
+      { name: 'Pechuga de pollo', amount: 1, unit: 'u' },
+      { name: 'Pepino', amount: 0.5, unit: 'u' },
+      { name: 'Zanahoria rallada', amount: 0.5, unit: 'u' },
+      { name: 'Cebolla morada', amount: 0.25, unit: 'u' },
+      { name: 'Yogur natural', amount: 2, unit: 'cdas' },
+      { name: 'Pimentón', amount: 1, unit: 'a gusto' },
+      { name: 'Ajo (crudo o confitado)', amount: 1, unit: 'poquito' },
+      { name: 'Jugo de limón', amount: 1, unit: 'chorrito' },
+      { name: 'Miel', amount: 1, unit: 'poquito' },
+      { name: 'Aceite de oliva', amount: 1, unit: 'chorrito' },
+      { name: 'Semillas de sésamo blanco y negro', amount: 1, unit: 'cdita' },
+    ],
+    steps: [
+      'Cocina la pechuga en una sartén con un poco de aceite y condimentos hasta que esté completamente cocida. Déjala reposar y córtala en trozos.',
+      'Pela parcialmente el pepino y córtalo en láminas bien finitas.',
+      'En un bowl mezcla el yogur, el ajo picado, un poquito de miel, pimentón, aceite de oliva y jugo de limón hasta formar el aderezo.',
+      'Incorpora al aderezo el pepino, la zanahoria rallada, la cebolla morada cortada fina y el pollo. Mezcla para integrar.',
+      'Sirve en un plato o bowl y termina con semillas de sésamo blanco y negro por encima.',
+    ],
+    culinaryTip:
+      'Corta el pepino bien fino para que se impregne del aderezo. Si usas ajo crudo, agrega poca cantidad y ajusta al gusto.',
+    lessonId: 'les-ensalada-pepino-pollo',
+  },
+  {
+    id: 'rec-ensalada-pepino-atun',
+    bookId: 'book-saludable',
+    category: 'saludable',
+    title: 'Ensalada de Pepino, Atún y Palta',
+    subtitle: 'Vegetales frescos, atún, palta y aderezo cítrico de yogur',
+    prepTimeMin: 15,
+    cookTimeMin: 0,
+    servings: 2,
+    difficulty: 'Principiante',
+    illustrationKey: 'bowl',
+    description:
+      'Ensalada fresca de pepino, tomate, cebolla morada, palta y atún, ligada con yogur, aceite de oliva, limón y perejil. Se puede terminar con quinoa crocante, arroz o cuscús.',
+    ingredients: [
+      { name: 'Pepino', amount: 0.5, unit: 'u' },
+      { name: 'Tomate chico', amount: 1, unit: 'u' },
+      { name: 'Cebolla morada', amount: 0.25, unit: 'u' },
+      { name: 'Palta', amount: 0.5, unit: 'u' },
+      { name: 'Atún', amount: 0.5, unit: 'lata' },
+      { name: 'Perejil fresco', amount: 1, unit: 'a gusto' },
+      { name: 'Jugo y ralladura de limón', amount: 1, unit: 'a gusto' },
+      { name: 'Yogur natural', amount: 2, unit: 'cdas' },
+      { name: 'Aceite de oliva', amount: 1, unit: 'chorrito' },
+      { name: 'Sal', amount: 1, unit: 'a gusto' },
+      { name: 'Quinoa cocida y horneada crocante (opcional)', amount: 1, unit: 'porción' },
+      { name: 'Arroz o cuscús (opcional, alternativa)', amount: 1, unit: 'porción' },
+      { name: 'Nachos para acompañar tipo dip (opcional)', amount: 1, unit: 'porción' },
+    ],
+    steps: [
+      'Pela parcialmente el pepino y córtalo en cuadraditos. Corta también el tomate y la cebolla morada en cubitos, y pica el perejil.',
+      'En un bowl mezcla aceite de oliva, yogur, jugo de limón, un poco de ralladura de limón y sal.',
+      'Agrega el pepino, el tomate, la cebolla morada, la palta en cubos, el perejil y el atún escurrido. Mezcla con cuidado para integrar.',
+      'Pasa la ensalada a un bowl y termina con quinoa cocida y llevada al horno hasta quedar crocante. Como alternativa, acompaña o sirve con arroz o cuscús.',
+      'También puedes servirla con nachos para comerla tipo dip.',
+    ],
+    culinaryTip:
+      'Agrega la palta al final y mezcla con suavidad para mantener los cubos enteros. La quinoa cocida y horneada aporta textura crocante.',
+    lessonId: 'les-ensalada-pepino-atun',
+  },
+
 ];
 
 export const LESSONS: Lesson[] = [
@@ -1525,6 +1604,72 @@ export const LESSONS: Lesson[] = [
       },
     ],
   },
+
+  {
+    id: 'les-ensalada-pepino-pollo',
+    bookId: 'book-saludable',
+    recipeId: 'rec-ensalada-pepino-pollo',
+    title: 'Aderezo Cremoso y Corte Fino',
+    subtitle: 'Equilibrio de acidez, dulzor y textura fresca',
+    category: 'saludable',
+    xpReward: 30,
+    estimatedMinutes: 3,
+    exercises: [
+      {
+        id: 'ex-ens-pollo-1',
+        type: 'multiple_choice',
+        prompt: '¿Qué aporta el yogur al aderezo de esta ensalada?',
+        options: ['Cremosidad y acidez suave', 'Una costra crocante', 'Espesar por gelatinización'],
+        correctIndex: 0,
+        explanation: 'El yogur forma una base cremosa y fresca que se equilibra con limón y un toque de miel.',
+      },
+      {
+        id: 'ex-ens-pollo-2',
+        type: 'order_steps',
+        prompt: 'Ordena la preparación de la ensalada:',
+        correctSteps: [
+          'Cocinar la pechuga y cortarla en trozos',
+          'Cortar el pepino en láminas finas y preparar el resto de los vegetales',
+          'Mezclar yogur, ajo, miel, pimentón, oliva y limón',
+          'Integrar pollo y vegetales, y terminar con semillas',
+        ],
+        explanation: 'Primero se prepara la proteína y los vegetales; el aderezo reúne todo antes de servir.',
+      },
+    ],
+  },
+  {
+    id: 'les-ensalada-pepino-atun',
+    bookId: 'book-saludable',
+    recipeId: 'rec-ensalada-pepino-atun',
+    title: 'Cortes, Aderezo Cítrico y Crocante',
+    subtitle: 'Frescura y contraste de texturas',
+    category: 'saludable',
+    xpReward: 30,
+    estimatedMinutes: 3,
+    exercises: [
+      {
+        id: 'ex-ens-atun-1',
+        type: 'multiple_choice',
+        prompt: '¿Qué ingrediente opcional aporta el toque crocante en la versión del video?',
+        options: ['Quinoa cocida y horneada', 'Yogur batido', 'Palta pisada'],
+        correctIndex: 0,
+        explanation: 'La quinoa cocida se lleva al horno para secarla y dejarla crocante antes de servir.',
+      },
+      {
+        id: 'ex-ens-atun-2',
+        type: 'order_steps',
+        prompt: '¿Cuál es el orden correcto para preparar el aderezo y la ensalada?',
+        correctSteps: [
+          'Cortar pepino, tomate, cebolla y perejil',
+          'Mezclar yogur, aceite de oliva, limón, ralladura y sal',
+          'Incorporar palta, atún y vegetales al aderezo',
+          'Terminar con quinoa crocante o el acompañamiento elegido',
+        ],
+        explanation: 'El aderezo se prepara primero para poder integrar los ingredientes frescos de manera pareja.',
+      },
+    ],
+  },
+
 ];
 
 export const INITIAL_COMMUNITY_CHANNELS: CommunityChannel[] = [
