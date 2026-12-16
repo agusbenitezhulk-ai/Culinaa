@@ -156,6 +156,17 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
     return getTutorialById(memory.lastActiveTutorialId) || null;
   }, [memory.lastActiveTutorialId, activeTutorialId]);
 
+  const tutorialPathSections = useMemo(() => {
+    const sectionOrder = ['inicio', 'libros', 'gimnasio', 'jugar', 'comunidad', 'perfil'] as const;
+    return sectionOrder
+      .map((section) => ({
+        section,
+        title: SECTION_LABELS[section],
+        tutorials: sortedTutorials.filter((tutorial) => tutorial.section === section),
+      }))
+      .filter((group) => group.tutorials.length > 0);
+  }, [sortedTutorials]);
+
   const companionSuggestions: GuideCompanionSuggestion[] = useMemo(
     () => getCompanionRecommendations(memory, snapshot),
     [memory, snapshot]
@@ -1007,75 +1018,119 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                           </div>
                         )}
 
-                        <div className="flex items-center justify-between gap-2">
-                          <div>
-                            <h3 className="font-display text-base font-semibold text-[var(--culina-text-primary)]">
-                              Tutoriales interactivos ({memory.completedTutorialIds.length}/
-                              {CULINA_TUTORIALS.length})
-                            </h3>
-                            <p className="text-[11px] text-[var(--culina-text-secondary)]">
-                              {adaptiveProfile.label}: {adaptiveProfile.guidanceHint}
-                            </p>
+                        <section className="space-y-3">
+                          <div className="flex items-end justify-between gap-2">
+                            <div>
+                              <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--culina-accent-primary)]">Tu aventura en Culina</p>
+                              <h3 className="font-display text-base font-semibold text-[var(--culina-text-primary)]">
+                                Camino de aprendizaje
+                              </h3>
+                              <p className="text-[11px] text-[var(--culina-text-secondary)]">
+                                {memory.completedTutorialIds.length} de {CULINA_TUTORIALS.length} misiones completadas
+                              </p>
+                            </div>
+                            <div className="rounded-xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-accent-soft)] px-2.5 py-1.5 text-right">
+                              <p className="text-lg font-extrabold leading-none text-[var(--culina-accent-primary)] tabular-nums">
+                                {Math.round((memory.completedTutorialIds.length / Math.max(1, CULINA_TUTORIALS.length)) * 100)}%
+                              </p>
+                              <p className="mt-1 text-[9px] font-bold uppercase tracking-wide text-[var(--culina-text-secondary)]">Progreso</p>
+                            </div>
                           </div>
-                        </div>
+                          <div className="h-2 overflow-hidden rounded-full bg-[var(--culina-bg-surface)]">
+                            <div
+                              className="h-full rounded-full bg-[var(--culina-accent-primary)] transition-all duration-500"
+                              style={{ width: `${(memory.completedTutorialIds.length / Math.max(1, CULINA_TUTORIALS.length)) * 100}%` }}
+                            />
+                          </div>
+                        </section>
 
-                        <div className="space-y-2">
-                          {sortedTutorials.map((tut) => {
-                            const isDone = memory.completedTutorialIds.includes(tut.id);
-                            const isRewarded = memory.rewardedTutorialIds.includes(tut.id);
-                            const reward = getTutorialReward(tut.id);
-                            const isHere = tut.section === snapshot.currentSection;
-                            return (
-                              <button
-                                key={tut.id}
-                                type="button"
-                                onClick={() => handleBeginTutorial(tut.id)}
-                                className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-colors ${
-                                  tut.isInteractiveOnboarding && !isDone
-                                    ? 'border-[var(--culina-accent-gold)] bg-[var(--culina-bg-gold-soft)]/70 hover:border-[var(--culina-accent-primary)]'
-                                    : isHere
-                                    ? 'border-[var(--culina-border-accent)] bg-[var(--culina-bg-accent-soft)]/45 hover:border-[var(--culina-accent-primary)]'
-                                    : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)] hover:border-[var(--culina-accent-primary)]'
-                                }`}
-                              >
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--culina-text-secondary)]">
-                                      {tut.categoryLabel} · {tut.steps.length} pasos
-                                    </span>
-                                    {isHere && (
-                                      <span className="rounded-md bg-[var(--culina-accent-primary)] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[var(--culina-accent-on-primary)]">
-                                        En esta pantalla
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p className="mt-0.5 text-xs font-bold text-[var(--culina-text-primary)]">
-                                    {tut.title}
-                                  </p>
-                                  <p className="mt-0.5 line-clamp-2 text-[11px] text-[var(--culina-text-secondary)]">
-                                    {tut.summary}
-                                  </p>
-                                  {!isRewarded && (
-                                    <p className="mt-1 text-[10px] font-semibold text-[var(--culina-accent-gold-text)]">
-                                      Recompensa: {reward.summaryLabel}
+                        {tutorialPathSections.map((group, groupIndex) => {
+                          const completedInGroup = group.tutorials.filter((tutorial) =>
+                            memory.completedTutorialIds.includes(tutorial.id)
+                          ).length;
+                          const nextTutorial = group.tutorials.find((tutorial) =>
+                            !memory.completedTutorialIds.includes(tutorial.id)
+                          );
+                          return (
+                            <section key={group.section} className="relative space-y-2.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-accent-soft)] text-[var(--culina-accent-primary)]">
+                                    {groupIndex === 0 ? <Compass className="h-4 w-4" /> : <BookOpen className="h-4 w-4" />}
+                                  </span>
+                                  <div>
+                                    <h4 className="text-xs font-extrabold text-[var(--culina-text-primary)]">Unidad {groupIndex + 1} · {group.title}</h4>
+                                    <p className="text-[10px] text-[var(--culina-text-secondary)]">
+                                      {completedInGroup}/{group.tutorials.length} misiones
                                     </p>
-                                  )}
+                                  </div>
                                 </div>
+                                {completedInGroup === group.tutorials.length && (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[var(--culina-accent-primary)]">
+                                    <CheckCircle2 className="h-3.5 w-3.5" /> Unidad completa
+                                  </span>
+                                )}
+                              </div>
 
-                                <div className="shrink-0 text-right">
-                                  {isDone ? (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--culina-accent-primary)]">
-                                      <CheckCircle2 className="h-3.5 w-3.5" />
-                                      <span>Repetir</span>
-                                    </span>
-                                  ) : (
-                                    <ChevronRight className="h-4 w-4 text-[var(--culina-text-secondary)]" />
-                                  )}
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
+                              <div className="relative ml-4 space-y-2 border-l-2 border-dashed border-[var(--culina-border-accent)] py-1 pl-5">
+                                {group.tutorials.map((tut) => {
+                                  const isDone = memory.completedTutorialIds.includes(tut.id);
+                                  const isRewarded = memory.rewardedTutorialIds.includes(tut.id);
+                                  const reward = getTutorialReward(tut.id);
+                                  const isHere = tut.section === snapshot.currentSection;
+                                  const isNext = nextTutorial?.id === tut.id;
+                                  return (
+                                    <button
+                                      key={tut.id}
+                                      type="button"
+                                      onClick={() => handleBeginTutorial(tut.id)}
+                                      className={`relative flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-all hover:-translate-y-0.5 hover:border-[var(--culina-accent-primary)] ${
+                                        isNext
+                                          ? 'border-[var(--culina-accent-primary)] bg-[var(--culina-bg-accent-soft)] shadow-sm'
+                                          : isDone
+                                          ? 'border-[var(--culina-border-accent)] bg-[var(--culina-bg-elevated)]'
+                                          : 'border-[var(--culina-border)] bg-[var(--culina-bg-elevated)]'
+                                      }`}
+                                    >
+                                      <span className={`absolute -left-[29px] flex h-7 w-7 items-center justify-center rounded-full border-2 bg-[var(--culina-bg-canvas)] ${
+                                        isDone
+                                          ? 'border-[var(--culina-accent-primary)] text-[var(--culina-accent-primary)]'
+                                          : isNext
+                                          ? 'border-[var(--culina-accent-primary)] text-[var(--culina-accent-primary)]'
+                                          : 'border-[var(--culina-border)] text-[var(--culina-text-muted)]'
+                                      }`}>
+                                        {isDone ? <CheckCircle2 className="h-4 w-4" /> : <span className="text-[10px] font-extrabold">{group.tutorials.indexOf(tut) + 1}</span>}
+                                      </span>
+                                      <div className="min-w-0 flex-1">
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                          <span className="text-[9px] font-bold uppercase tracking-wide text-[var(--culina-text-secondary)]">{tut.categoryLabel} · {tut.steps.length} pasos</span>
+                                          {isNext && (
+                                            <span className="rounded-md bg-[var(--culina-accent-primary)] px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-[var(--culina-accent-on-primary)]">Continuar</span>
+                                          )}
+                                          {isHere && !isNext && (
+                                            <span className="rounded-md bg-[var(--culina-bg-accent-soft)] px-1.5 py-0.5 text-[9px] font-bold text-[var(--culina-accent-primary-dark)]">Sección actual</span>
+                                          )}
+                                        </div>
+                                        <p className="mt-0.5 text-xs font-bold text-[var(--culina-text-primary)]">{tut.shortTitle || tut.title}</p>
+                                        <p className="mt-0.5 line-clamp-2 text-[10px] leading-relaxed text-[var(--culina-text-secondary)]">{tut.summary}</p>
+                                        {!isRewarded && (
+                                          <p className="mt-1 text-[10px] font-semibold text-[var(--culina-accent-gold-text)]">Recompensa: {reward.summaryLabel}</p>
+                                        )}
+                                      </div>
+                                      <span className="shrink-0">
+                                        {isDone ? (
+                                          <span className="text-[10px] font-bold text-[var(--culina-accent-primary)]">Repetir</span>
+                                        ) : (
+                                          <ChevronRight className="h-4 w-4 text-[var(--culina-text-secondary)]" />
+                                        )}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </section>
+                          );
+                        })}
                       </>
                     )}
                   </div>
