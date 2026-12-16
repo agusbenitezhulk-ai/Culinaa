@@ -125,6 +125,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
   const [lastOperationMode, setLastOperationMode] =
     useState<ProfessorOperationMode>('guia');
   const [actionDetectedNotice, setActionDetectedNotice] = useState<string | null>(null);
+  const [tutorialAnswers, setTutorialAnswers] = useState<Record<string, number>>({});
   const [chatError, setChatError] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [dismissedBannerSection, setDismissedBannerSection] = useState<string | null>(
@@ -262,6 +263,7 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
 
   const handleNextStep = () => {
     if (!activeTutorial) return;
+    if (activeStep?.knowledgeCheck && tutorialAnswers[activeStep.id] !== activeStep.knowledgeCheck.correctIndex) return;
     if (activeStepIdx < activeTutorial.steps.length - 1) {
       const next = activeStepIdx + 1;
       setActiveStepIdx(next);
@@ -833,6 +835,52 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
                           {activeStep.actionTrigger && (
                             <div className="rounded-xl border border-[var(--culina-border-gold)] bg-[var(--culina-bg-gold-soft)] px-3 py-2 text-[11px] font-semibold text-[var(--culina-accent-gold-text)]">
                               {actionDetectedNotice || activeStep.actionTrigger.instructionLabel}
+                            </div>
+                          )}
+
+                          {activeStep.knowledgeCheck && (
+                            <div className="space-y-2.5 rounded-2xl border border-[var(--culina-border-accent)] bg-[var(--culina-bg-elevated)] p-3">
+                              <div className="flex items-center gap-2">
+                                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--culina-bg-accent-soft)] text-[var(--culina-accent-primary-dark)]">
+                                  <Sparkles className="h-4 w-4" />
+                                </span>
+                                <p className="text-xs font-extrabold text-[var(--culina-text-primary)]">Comprobá lo aprendido</p>
+                              </div>
+                              <p className="text-xs font-semibold leading-relaxed text-[var(--culina-text-primary)]">{activeStep.knowledgeCheck.question}</p>
+                              <div className="space-y-2">
+                                {activeStep.knowledgeCheck.options.map((option, index) => {
+                                  const selected = tutorialAnswers[activeStep.id] === index;
+                                  const answeredCorrectly = tutorialAnswers[activeStep.id] === activeStep.knowledgeCheck!.correctIndex;
+                                  const isCorrectOption = index === activeStep.knowledgeCheck!.correctIndex;
+                                  return (
+                                    <button
+                                      key={option}
+                                      type="button"
+                                      onClick={() => setTutorialAnswers((previous) => ({ ...previous, [activeStep.id]: index }))}
+                                      className={`w-full rounded-xl border px-3 py-2.5 text-left text-[11px] font-semibold transition-colors ${
+                                        selected && isCorrectOption
+                                          ? 'border-emerald-500 bg-emerald-500/10 text-[var(--culina-text-primary)]'
+                                          : selected
+                                          ? 'border-amber-500 bg-amber-500/10 text-[var(--culina-text-primary)]'
+                                          : 'border-[var(--culina-border)] bg-[var(--culina-bg-canvas)] text-[var(--culina-text-secondary)] hover:border-[var(--culina-accent-primary)]'
+                                      }`}
+                                    >
+                                      <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full border border-current text-[9px]">{String.fromCharCode(65 + index)}</span>
+                                      {option}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              {tutorialAnswers[activeStep.id] !== undefined && (
+                                <div role="status" className={`rounded-xl p-2.5 text-[11px] leading-relaxed ${
+                                  tutorialAnswers[activeStep.id] === activeStep.knowledgeCheck.correctIndex
+                                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                    : 'bg-amber-500/10 text-[var(--culina-accent-gold-text)]'
+                                }`}>
+                                  <strong>{tutorialAnswers[activeStep.id] === activeStep.knowledgeCheck.correctIndex ? '¡Muy bien!' : 'Casi. Volvé a intentarlo.'}</strong>
+                                  {tutorialAnswers[activeStep.id] === activeStep.knowledgeCheck.correctIndex && <span> {activeStep.knowledgeCheck.explanation}</span>}
+                                </div>
+                              )}
                             </div>
                           )}
 
