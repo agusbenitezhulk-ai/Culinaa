@@ -1743,6 +1743,8 @@ export default function App() {
 
           if (!alreadyRewarded) {
             const reward = getTutorialReward(tutorialId);
+            const bonusLabels: string[] = [];
+
             if (reward.xp > 0) {
               setProgress((prev) => addXpToToday(prev, reward.xp));
             }
@@ -1752,8 +1754,41 @@ export default function App() {
                 culicoins: prev.culicoins + reward.culicoins,
               }));
             }
+
+            // Las recompensas especiales se acreditan en los inventarios reales,
+            // no quedan solamente anunciadas en el texto del tutorial.
+            if (reward.badgeId) {
+              setAcademyState((prev) => {
+                if (prev.unlockedCollectibleIds.includes(reward.badgeId!)) return prev;
+                bonusLabels.push('insignia Primer Recorrido');
+                return {
+                  ...prev,
+                  unlockedCollectibleIds: [...prev.unlockedCollectibleIds, reward.badgeId!],
+                  badgeHistory: [
+                    ...prev.badgeHistory,
+                    { badgeId: reward.badgeId!, unlockedAt: new Date().toISOString() },
+                  ],
+                };
+              });
+            }
+
+            if (reward.kitchenItemId) {
+              setKitchenState((prev) => {
+                if (
+                  prev.unlockedItemIds.includes(reward.kitchenItemId!) ||
+                  prev.purchasedItemIds.includes(reward.kitchenItemId!)
+                ) return prev;
+                bonusLabels.push('Compendio Iluminado en Cocina 3D');
+                return {
+                  ...prev,
+                  updatedAt: new Date().toISOString(),
+                  unlockedItemIds: [...prev.unlockedItemIds, reward.kitchenItemId!],
+                };
+              });
+            }
+
             setBadgeToast(
-              `Tutorial completado: ${reward.summaryLabel} (0 Prestigio)`
+              `Tutorial completado: ${reward.summaryLabel} (0 Prestigio)${bonusLabels.length ? ` · Desbloqueaste: ${bonusLabels.join(' + ')}` : ''}`
             );
           }
         }}
