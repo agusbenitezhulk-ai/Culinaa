@@ -156,17 +156,6 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
     return getTutorialById(memory.lastActiveTutorialId) || null;
   }, [memory.lastActiveTutorialId, activeTutorialId]);
 
-  const tutorialPathSections = useMemo(() => {
-    const sectionOrder = ['inicio', 'libros', 'gimnasio', 'jugar', 'comunidad', 'perfil'] as const;
-    return sectionOrder
-      .map((section) => ({
-        section,
-        title: SECTION_LABELS[section],
-        tutorials: sortedTutorials.filter((tutorial) => tutorial.section === section),
-      }))
-      .filter((group) => group.tutorials.length > 0);
-  }, [sortedTutorials]);
-
   const companionSuggestions: GuideCompanionSuggestion[] = useMemo(
     () => getCompanionRecommendations(memory, snapshot),
     [memory, snapshot]
@@ -213,6 +202,17 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
       return aDone - bDone;
     });
   }, [memory.completedTutorialIds, snapshot.currentSection]);
+
+  const tutorialPathSections = useMemo(() => {
+    const sectionOrder = ['inicio', 'libros', 'gimnasio', 'jugar', 'comunidad', 'perfil'] as const;
+    return sectionOrder
+      .map((section) => ({
+        section,
+        title: SECTION_LABELS[section],
+        tutorials: sortedTutorials.filter((tutorial) => tutorial.section === section),
+      }))
+      .filter((group) => group.tutorials.length > 0);
+  }, [sortedTutorials]);
 
   // Auto-pause active tutorial & close expanded window cleanly if evaluation/timed game starts
   useEffect(() => {
