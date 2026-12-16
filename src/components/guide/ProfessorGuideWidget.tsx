@@ -964,11 +964,14 @@ export const ProfessorGuideWidget: React.FC<ProfessorGuideWidgetProps> = ({
 
                           <button
                             type="button"
+                            disabled={Boolean(activeStep.knowledgeCheck && tutorialAnswers[activeStep.id] !== activeStep.knowledgeCheck.correctIndex)}
                             onClick={handleNextStep}
-                            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-[var(--culina-accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)]"
+                            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-[var(--culina-accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--culina-accent-on-primary)] hover:bg-[var(--culina-accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-45"
                           >
                             <span>
-                              {activeStepIdx === activeTutorial.steps.length - 1
+                              {activeStep.knowledgeCheck && tutorialAnswers[activeStep.id] !== activeStep.knowledgeCheck.correctIndex
+                                ? 'Respondé para seguir'
+                                : activeStepIdx === activeTutorial.steps.length - 1
                                 ? 'Finalizar'
                                 : 'Siguiente'}
                             </span>
