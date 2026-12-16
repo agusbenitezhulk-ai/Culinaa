@@ -64,7 +64,7 @@ jobs:
       - name: Instalar navegador de pruebas
         run: |
           mkdir /tmp/e2e && cp e2e/scenarios.mjs /tmp/e2e/
-          cd /tmp/e2e && npm init -y >/dev/null && npm install playwright@1.56.1 && npx playwright install --with-deps chromium
+          cd /tmp/e2e && npm init -y >/dev/null && npm install playwright@1.56.1 && npx playwright install chromium
       - name: Seis escenarios
         run: |
           eval "$(supabase status -o env)"
