@@ -85,8 +85,20 @@ export const BOOKS: Book[] = [
       'Combina cereales integrales, vegetales asados, proteínas limpias y emulsiones herbales llenas de sabor real.',
     coverImage: '/src/assets/images/dish_bowl_saludable_1796754479530.jpg',
     accentHex: '#0D9488',
-    recipeIds: ['rec-bowl-quinoa', 'rec-salmon', 'rec-crema-calabaza', 'rec-ensalada-pepino-pollo', 'rec-ensalada-pepino-atun'],
-    lessonIds: ['les-bowl-quinoa', 'les-salmon', 'les-crema-calabaza', 'les-ensalada-pepino-pollo', 'les-ensalada-pepino-atun'],
+    recipeIds: ['rec-bowl-quinoa', 'rec-salmon', 'rec-crema-calabaza'],
+    lessonIds: ['les-bowl-quinoa', 'les-salmon', 'les-crema-calabaza'],
+  },
+  {
+    id: 'book-agustina-liporace',
+    category: 'saludable',
+    title: 'Agustina Liporace',
+    subtitle: 'Recetas frescas, simples y llenas de sabor',
+    description:
+      'Una colección de recetas inspiradas en las preparaciones de Agustina Liporace, con ideas frescas y combinaciones prácticas para todos los días.',
+    coverImage: '/src/assets/images/dish_bowl_saludable_1796754479530.jpg',
+    accentHex: '#D9778A',
+    recipeIds: ['rec-ensalada-pepino-pollo', 'rec-ensalada-pepino-atun'],
+    lessonIds: ['les-ensalada-pepino-pollo', 'les-ensalada-pepino-atun'],
   },
 ];
 
@@ -702,7 +714,7 @@ export const RECIPES: Recipe[] = [
   // ENSALADAS FRESCAS
   {
     id: 'rec-ensalada-pepino-pollo',
-    bookId: 'book-saludable',
+    bookId: 'book-agustina-liporace',
     category: 'saludable',
     title: 'Ensalada de Pepino y Pollo',
     subtitle: 'Pollo dorado, vegetales frescos y aderezo cremoso de yogur y limón',
@@ -739,7 +751,7 @@ export const RECIPES: Recipe[] = [
   },
   {
     id: 'rec-ensalada-pepino-atun',
-    bookId: 'book-saludable',
+    bookId: 'book-agustina-liporace',
     category: 'saludable',
     title: 'Ensalada de Pepino, Atún y Palta',
     subtitle: 'Vegetales frescos, atún, palta y aderezo cítrico de yogur',
@@ -1607,7 +1619,7 @@ export const LESSONS: Lesson[] = [
 
   {
     id: 'les-ensalada-pepino-pollo',
-    bookId: 'book-saludable',
+    bookId: 'book-agustina-liporace',
     recipeId: 'rec-ensalada-pepino-pollo',
     title: 'Aderezo Cremoso y Corte Fino',
     subtitle: 'Equilibrio de acidez, dulzor y textura fresca',
@@ -1639,7 +1651,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'les-ensalada-pepino-atun',
-    bookId: 'book-saludable',
+    bookId: 'book-agustina-liporace',
     recipeId: 'rec-ensalada-pepino-atun',
     title: 'Cortes, Aderezo Cítrico y Crocante',
     subtitle: 'Frescura y contraste de texturas',
